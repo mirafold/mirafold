@@ -1,5 +1,87 @@
 # Mirafold — Build Plan
 
+## Security maintenance — December 2026 (Kyle-directed)
+
+Branch `fix/security-maintenance-2026-12-19`, based on refreshed `origin/next`
+at `2862b6b`. Scope: dependency advisories and required tooling maintenance;
+no new product features or release/deployment. Subsequent maintenance branches
+will also target `next`; release happens after the batch is ready.
+
+- [x] **Runtime dependency updates.** The baseline full
+  Yarn audit reported 95 advisory paths across 19 package names (including
+  development dependencies), not 95 demonstrated product exploits. Updated
+  MCP, Express, fast-uri, ws, Zod, the Hono adapter and affected runtime
+  transitives; the production Yarn audit is zero. Typecheck, build, focused
+  schema tests and 27 integration cases pass. Lockfile regression checks
+  cover every matching stanza, not only direct dependency selectors.
+  Cold review also found the separate consumer-upgrade blocker below.
+- [ ] **Required follow-up before release: npm 12 consumer upgrades.** An
+  existing npm consumer lock can retain vulnerable transitive copies because
+  a dependency's `overrides` do not apply to its consumer. This was proved
+  using actual script-disabled installs from the old lock, including the
+  Claude SDK's hoisted MCP peer. Raising direct minima alone still retained
+  `@hono/node-server@1.19.20`. npm 12 removed shrinkwrap support. Bundling only
+  MCP/Express fixed Mirafold's direct imports but left the Claude peer's old
+  tree; including Claude also bundled host-only executables and produced a
+  160 MB archive despite `--omit=optional`. All attempted packaging changes
+  were removed. **Reason for a separate maintenance branch:** a correct
+  distribution change must preserve the documented cross-platform native
+  engine selection; shipping the tested host-specific bundle would violate
+  that contract. Resolve the consumer lock/installation migration and verify
+  fresh plus existing consumers (including Desktop) before deployment. The
+  clean repository audit is not proof that old consumer locks are repaired.
+- [x] **Browser and development dependencies.** Updated affected Vite,
+  Electron, shell-quote, source-map-js, Undici, semver, DOMPurify and KaTeX.
+  The full Yarn audit now reports zero advisories across 473 dependencies.
+  Mermaid now builds from locked modules using the existing esbuild dependency:
+  its old 11.16.1 prebuilt runtime embedded DOMPurify 3.4.0, and 11.17.2's
+  prebuilt still embeds 3.4.12. No new direct package was added. Mermaid's
+  updated tree adds the MIT-licensed fastdom/strictdom helpers; its generated
+  lazy browser chunk is 3.49 MB (974 kB gzip). The opaque iframe, no-network
+  policy, source messaging and error fallback retain their existing behavior.
+  The provenance test verifies the installed sanitizer/math modules and a
+  single script with no external imports; real Chrome flowchart, sequence,
+  math and malformed-source checks pass. The Electron 43.10.1 render-MCP
+  handshake and six tool-contract integration tests pass.
+- [x] **Tooling and local verification.** Remaining Node 20 GitHub Actions
+  now use verified, SHA-pinned Node 24 versions. License notices are current;
+  permitted local checks and fresh cold reviews are complete. This branch's
+  integration path is a PR targeting `next`; full CI must pass before merge.
+  Kyle explicitly authorized completing this work without further routine
+  permission requests; no release or production deployment is authorized now.
+
+Validation: typecheck and production build pass; 1,484 permitted unit
+tests and all 199 server integration tests pass. The final 20-file package is
+1.48 MB compressed, contains the built diagram runtime and current notices,
+and has no dotenv paths or bundled node_modules. Cold review found a notice
+inventory error for nested D3 versions: the generator now resolves dependencies
+from each parent package and preserves each version. Its 222-version inventory
+regenerates identically; the runtime test checks every bundled version. The
+reviewer verified the correction and all six omission-test variations.
+
+The full browser run passed 165/170 cases. Its five failures were diagnosed
+and corrected, then all five passed focused reruns: three direct-esbuild
+component fixtures needed a resolver for the real Mermaid runtime, and two
+focus tests depended on Chrome permitting a cross-origin focus attempt.
+Identical probes on untouched `2862b6b` with its original dependencies and
+the candidate showed Chrome 159 blocking the attempt before Mirafold's guard;
+the prompt kept focus and directly exercising the guard worked. The tests now
+exercise that transition explicitly, establish actual frame-to-frame focus,
+and prove automatic prompt focus restoration without a compensating click.
+Product focus handling is unchanged. All 11 visual/compatibility cases pass,
+including Chromium, Firefox and WebKit; no screenshot baselines changed.
+Fresh review covered the test corrections too, with no remaining findings.
+
+Local daemon/build/browser verification uses
+`/tmp/mirafold-maintenance-validation/mirafold`, copied with `.env`, `*.env`,
+`.env.*`, and `*.env.*` excluded. Its dependencies are a physical copy for
+valid npm packaging (a node_modules symlink produces invalid archive paths).
+The existing dotenv-reading/staging unit cases remain excluded. The user's
+untracked `decks/` directory is untouched. This is a dependency-maintenance
+pass, not a fresh whole-project source-code security audit.
+
+---
+
 A faithful browser re-skin of terminal coding agents — Claude Code, Codex,
 and Gemini CLI, one adapter each (Phase P, shipped). The agent's full backend
 (filesystem, bash, tools, the warm session loop) runs behind a web front end
@@ -3214,13 +3296,14 @@ named from daily use, each pinned in Tier 3 and falsified both ways:
   PLAN-ARCHIVE.md, “Moved 2026-09-15 (prune — completed bodies).”
 
 **Open records (Kyle's calls):**
-- **Release-tooling maintenance (non-blocking):** v0.8.1 release workflow
+- **Release-tooling maintenance — addressed on the December 2026 branch:** v0.8.1 release workflow
   #33547726085 passed, but GitHub annotated the pinned
   `actions/upload-artifact` v4 commit because its declared Node 20 runtime is
   deprecated and was forcibly run on Node 24. The same advisory recurred on
-  successful v0.9.0 release workflow #34010536859. Review/update that action on
-  a normal branch; it is not a release-integrity failure and was not changed in
-  the protected DA.6 release.
+  successful v0.9.0 release workflow #34010536859. The December maintenance
+  branch updates upload-artifact, download-artifact and cache to verified
+  SHA-pinned actions declaring Node 24. Release triggers and permissions are
+  unchanged; no release workflow has been run for this branch.
 - **Intermittent:** the artifact-pin e2e failed once in eight clean
   full-suite runs (never in isolation; the failing assertion was not
   captured). Same load-sensitive family as IH.F / CR.2; recorded, not

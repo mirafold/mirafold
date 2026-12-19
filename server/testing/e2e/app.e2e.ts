@@ -1274,16 +1274,21 @@ test("navigating artifact is blanked into the navigation-blocked fallback (R.4e)
 // replayed thief re-grabs focus on every re-entry until it is blanked, and
 // the keystroke in flight during that grab is what the later `!` and caret
 // tests type. (The guard's residual is exactly that keystroke — SECURITY.md.)
-test("AUDIT 2026-08-26: an artifact that grabs keyboard focus is blanked and the prompt box keeps the keys", async () => {
+test("AUDIT 2026-08-26: unauthorized artifact focus is blanked and the prompt box keeps the keys", async () => {
   await withFreshMockSession(browser, TOKEN, async (fresh) => {
     await fresh.locator("textarea").click();
     await fresh.keyboard.type("show me a focus-stealing artifact");
     await fresh.keyboard.press("Enter");
-    // The focus grab arrives with the layer armed: the shell treats it like
-    // a navigation and takes the keys back.
+    // Chrome 158+ blocks cross-origin programmatic focus before our guard
+    // runs. If the browser kept the frame alive, inject the focus transition
+    // from the test's parent context so this still proves Mirafold's guard.
+    await fresh.waitForFunction(() =>
+      !!document.querySelector("iframe.artifact-frame") || document.body.innerText.includes("focus grab blocked"),
+    );
+    await fresh.evaluate(() => document.querySelector<HTMLIFrameElement>("iframe.artifact-frame")?.focus());
     await fresh.waitForSelector("text=focus grab blocked", { timeout: 30_000 });
     await fresh.waitForSelector("text=grabbed keyboard focus", { timeout: 5_000 });
-    await fresh.locator("textarea").click();
+    assert.equal(await fresh.evaluate(() => document.activeElement?.tagName), "TEXTAREA", "the guard returns focus without a click");
     await fresh.keyboard.type("typed after the grab");
     assert.equal(await fresh.locator("textarea").inputValue(), "typed after the grab", "the prompt box has the keys");
     assert.equal(await fresh.evaluate(() => document.activeElement?.tagName), "TEXTAREA");
@@ -1303,12 +1308,19 @@ test("AUDIT 2026-08-26: a second artifact cannot steal focus from inside a live 
     await frame!.click("#b");
     assert.equal(await fresh.evaluate(() => document.activeElement?.tagName), "IFRAME");
     await fresh.locator(".stop-btn").waitFor({ state: "detached", timeout: 30_000 });
-    // …then a second artifact arrives and grabs the keys frame-to-frame.
+    // Render a second inert frame so browser policy cannot pre-empt the
+    // transition. Re-enter the first frame before focusing the second:
+    // typing the prompt itself moved focus out of the first frame.
     await fresh.locator("textarea").click();
-    await fresh.keyboard.type("show me a focus-stealing artifact");
+    await fresh.keyboard.type("show me an artifact");
     await fresh.keyboard.press("Enter");
+    await fresh.locator("iframe.artifact-frame").nth(1).waitFor({ timeout: 30_000 });
+    await fresh.locator(".artifact-activate").first().click();
+    await frame!.click("#b");
+    assert.equal(await iframe.evaluate((el) => document.activeElement === el), true);
+    await fresh.locator("iframe.artifact-frame").nth(1).evaluate((el) => (el as HTMLIFrameElement).focus());
     await fresh.waitForSelector("text=focus grab blocked", { timeout: 30_000 });
-    await fresh.locator("textarea").click();
+    assert.equal(await fresh.evaluate(() => document.activeElement?.tagName), "TEXTAREA", "the guard returns focus without a click");
     await fresh.keyboard.type("keys stay here");
     assert.equal(await fresh.locator("textarea").inputValue(), "keys stay here");
   });

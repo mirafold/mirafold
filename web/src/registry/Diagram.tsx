@@ -7,12 +7,12 @@ import { THEMES } from "../themes/manifest";
 // under the trusted-shell rule its output is agent-derived markup, so it runs
 // where agent markup runs: an opaque-origin iframe with a no-network CSP.
 // The division of trust:
-//   - the RUNTIME (mermaid.min.js) is shell-supplied, inlined into the frame;
+//   - the RUNTIME is built from locked dependencies and inlined into the frame;
 //   - the agent's diagram SOURCE arrives by postMessage only — it is never
 //     interpolated into the document, so it cannot break out of the markup;
 //   - the frame answers on a per-mount nonce (the Artifact pattern): ready +
 //     measured height, or a parse error the shell shows with the source.
-// The runtime is a ~3.6 MB lazy chunk, loaded the first time any diagram
+// The runtime is a lazy chunk, loaded the first time any diagram
 // renders — sessions without diagrams never pay for it.
 
 const DIAGRAM_CSP =
@@ -65,7 +65,7 @@ function themeInfo(): { dark: boolean; background: string } {
 /** The lazily-loaded mermaid runtime source, shared by every diagram. */
 let runtimePromise: Promise<string> | null = null;
 function loadRuntime(): Promise<string> {
-  runtimePromise ??= import("mermaid/dist/mermaid.min.js?raw").then((m) => m.default);
+  runtimePromise ??= import("virtual:mirafold-mermaid").then((m) => m.default);
   return runtimePromise;
 }
 
