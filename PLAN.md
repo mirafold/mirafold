@@ -9,6 +9,15 @@ under that authorization; the earlier planning-only boundary is superseded.
 The target remains restrained presentation with no noticeable rendering
 delay beyond a few milliseconds. Production deployment remains later.
 
+Current state: the complete six-level design and functional verification are
+finished, but performance acceptance is unmet. PR #136 remains draft. Three
+4× conditions fail the numerical timing gate; two other numerical passes
+still lack tail precision. A fixed long-response confirmation and matching
+unchanged-build control did not resolve the concern. The remaining work is
+causal performance diagnosis and a measurement setup precise enough for the
+unchanged budget, not another visual redesign. Full evidence is in
+[the validation record](docs/RESPONSE-PRESENTATION-RESULTS.md).
+
 **Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
 four. Keep the existing proposed visual direction and make it a complete,
 coherent improvement for regular use. The familiar shell, controls, and
@@ -156,35 +165,43 @@ independent follow-up found no further blocking test issues. Streaming
 timings exclude `turn_end`; completion fidelity is checked separately by
 source inspection and the document/transcript tests.
 
-Performance acceptance remains open. The initial unchanged-build control
-was noisy and its fixed setup timer allowed entrance animations to start
-inside measured long-history work. A diagnostic probe observed 162 running
-animations at the timer boundary. The driver now waits for actual setup
-mutations and finite animation completion, without disabling animation.
-The corrected 1,000-update prose control passes, with median/p95/p99
-differences of +0.292/+0.080/+0.049ms and identical mutation-frame counts.
-The same-build 4× history control remains noisy: +1.924/-2.798/+3.472ms,
-with a 10.741ms maximum difference between separately calculated batch
-medians. Independent measurement review confirmed that this selected
-maximum does not establish reproducibility; matched confirmation is needed.
+All twelve initial timing conditions and the bounded confirmations are
+complete. Unthrottled long prose passes after sixty matched pairs; its p99
+difference is -0.943ms with uncertainty upper bound +1.899ms. Mixed paintings
+pass after forty pairs, with p99 +0.302ms and upper bound +2.669ms. All other
+unthrottled numerical gates pass, although code/table tail precision remains
+unresolved. At 4×, prose, history, and tools pass numerically; tools' p99
+precision remains unresolved. Long prose, code/tables, and paintings fail
+the 4× tail gate. First/last mutation-frame percentile gates pass, but one
+4× code/table candidate update takes two frames where its baseline samples
+take one; the outlier and its unverified cause remain in the record.
 
-The completed desktop candidate comparisons clear prose, history, wide
-code/tables, and tools. Long-prose aggregate differences are all below
-1ms, but its selected per-batch statistic needs an independent repeat and
-matching unchanged-build control. The selected indexes were recorded
-before confirmation data is collected. Mixed-painting and final 4×
-comparisons remain pending. Do not mark the phase complete or claim the
-complete three-millisecond budget passes yet.
+The fixed 4× long-prose confirmation still fails. Pooling its two complete
+blocks gives median/p95/p99 differences +0.851/+2.296/+37.015ms, with p99
+uncertainty spanning -0.484 to +93.832ms. The matching unchanged-build control
+also triggers the selected per-batch alert and cannot resolve the tail budget.
+Thread-clock diagnosis shows waiting within individual outliers but does not
+establish the cause of the population difference or clear the candidate.
+No speculative product edit or weaker threshold was introduced. Repeating
+the same matrix until it passes is not the next step.
 
-CI on `3d2ec9520a434d9bc333375e5e22c906f5e45cbe` is fully green:
-[CI run 50646183530](https://github.com/mirafold/mirafold/actions/runs/50646183530)
+The [validation record](docs/RESPONSE-PRESENTATION-RESULTS.md),
+[measurement index](docs/response-presentation-measurements.json), and
+compressed raw measurements preserve original failures, independent
+confirmations, controls, uncertainty, build identities, and limitations.
+The extra seven-theme screenshot/overflow/accessibility review passes.
+The phase remains unchecked because its performance requirement is unmet.
+
+CI on `a19b1693c45c9c015163f122a781bef110e0f67a` is fully green:
+[CI run 50649188466](https://github.com/mirafold/mirafold/actions/runs/50649188466)
 passes 1,516 unit, 199 integration, 174 browser, and 11 browser/visual cases,
 plus typecheck, production builds, consumer package checks, and notices.
-Agent compatibility also passes. Automated review completed without
+Agent compatibility and DCO also pass. Automated review completed without
 findings on the same commit. CI exposed one additional obsolete composer
 glyph assertion; the correction preserves all input behavior checks and
 passes locally as well. [PR #136](https://github.com/mirafold/mirafold/pull/136)
-remains draft for performance acceptance. No production deployment occurred.
+remains draft for performance acceptance. No merge or production deployment
+occurred.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

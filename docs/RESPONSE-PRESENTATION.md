@@ -463,3 +463,9 @@ and the production diff: this feature adds no scheduling, end-state selector,
 formatting pass, or regrouping. The only production JavaScript change removes
 the decorative glyph from ordinary submitted requests. Performance and final
 review status remain in Phase RP of `PLAN.md`.
+
+The completed implementation, visual/functional evidence, numerical failures,
+bounded confirmations, and remaining acceptance work are recorded in
+[RESPONSE-PRESENTATION-RESULTS.md](RESPONSE-PRESENTATION-RESULTS.md). The
+performance requirement is currently unmet; implementation completeness and
+green functional CI do not establish a timing pass.
