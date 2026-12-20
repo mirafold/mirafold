@@ -112,6 +112,15 @@ All seven native gate cases pass against fresh installations made with the
 CI recipe; all eight browser transcript scenarios pass. GitHub CI on the
 published branch remains the final verification step.
 
+PR #134 targets `next`. GitHub's first native run passed six cases but Codex
+reported a sandbox denial. A diagnostic-only follow-up ran
+`codex sandbox -- /bin/true` before constructing the adapter and reproduced
+`bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` on the Ubuntu
+24.04 runner (run 50583160601). This proves native sandbox initialization
+fails independently of Mirafold. The gate now selects Ubuntu 22.04; it keeps
+the preflight and workspace-write sandbox, with no host security mutations.
+The new runner's native result and final application CI are still pending.
+
 Coverage ledger: close-read `docs/ADAPTERS.md`, Codex's changed item/notice
 mapping and schema/approval seams, Claude construction/result/interrupt paths,
 OpenCode transport readiness and both native probes, Gemini startup/config

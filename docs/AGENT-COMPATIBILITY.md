@@ -21,7 +21,7 @@ fixtures and CI installation. As checked on December 19, 2026:
 
 The fixtures verify protocol and adapter behavior. They do not assess model
 quality, real account entitlement, every native command or plugin, or every
-operating system. CI runs this gate on Linux. Existing adapter unit tests
+operating system. CI runs this gate on Ubuntu 22.04. Existing adapter unit tests
 continue to cover error paths, approval denial, task attribution and other
 captured event combinations. A model-dependent live test remains separate.
 
@@ -33,7 +33,12 @@ can be supplied through `MIRAFOLD_CODEX_BIN`, `MIRAFOLD_GEMINI_BIN` and
 `OPENCODE_BIN`. A missing or mismatched required engine is a failure, not
 proof of compatibility. The native command fixture needs a host where Codex
 can initialize its own sandbox; an outer sandbox that hides Codex's socket
-directory prevents that test from executing.
+directory prevents that test from executing. The fixture first runs
+`codex sandbox -- /bin/true` so native sandbox initialization failures retain
+their diagnostics. GitHub's Ubuntu 24.04 runner failed this probe with
+`bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`; the native
+job uses Ubuntu 22.04 and does not alter host security settings or disable
+Codex's sandbox. See the [upstream sandbox issue](https://github.com/openai/codex/issues/15057).
 
 ```sh
 yarn test:agents

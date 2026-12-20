@@ -16,7 +16,9 @@ concurrency:
 jobs:
   native:
     name: Native agents with scripted local providers
-    runs-on: ubuntu-24.04
+    # Codex's native sandbox cannot initialize loopback on the 24.04 runner.
+    # Keep sandbox enforcement; verify the gate on Ubuntu 22.04.
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
