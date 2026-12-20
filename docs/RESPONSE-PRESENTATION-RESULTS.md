@@ -8,6 +8,11 @@ The agreed six-level presentation is implemented and functionally verified.
 does not clear another condition, and unresolved timing variation is not
 evidence that the candidate meets the budget. PR #136 remains draft.
 
+The subsequent [hardening record](RESPONSE-PRESENTATION-HARDENING.md)
+documents repaired measurement/test gaps, reproducible archive analysis,
+scoped security checks, and a bounded stylesheet diagnostic. It preserves
+the acceptance failures below; it does not supersede them with a pass.
+
 ## Implementation and scope
 
 Production changes are confined to five stylesheets and removal of the
@@ -95,10 +100,11 @@ text must match apart from the removed decorative glyph. No screenshot or
 geometry polling runs inside the timed interval, and other browser/test work
 is paused while timing runs.
 
-The driver unions nested main-thread work intervals from Chrome traces and
+The original driver unions nested main-thread work intervals from Chrome traces and
 reports scripting, style, layout, and paint separately. It also records first
-and last content-mutation frame offsets. Every condition passes the median,
-p95, and p99 mutation-frame gate. Tools first mutate in the dispatch frame
+and last content-mutation frame offsets. Every condition passes its median,
+p95, and p99 mutation-frame gate. The subsequent hardening adds a maximum
+check, which flags the rare code/table observation described below. Tools first mutate in the dispatch frame
 and finish in the next frame on both builds. Other samples use one frame,
 except one candidate code/table 4× sample with first/last offsets of two
 frames; all 1,000 baseline samples in that condition use one. This maximum
@@ -198,8 +204,10 @@ fresh browser per case and retain all measured traces.
 
 First-content records are the first streaming batch after a page reload and
 settled setup, using a warm browser cache. They are not cold network-load
-measurements. Streaming samples exclude `turn_end`; completion fidelity is
-covered separately by the existing tests and source review. There is no
+measurements. These original streaming samples exclude `turn_end`; completion
+fidelity is covered separately by the existing tests and source review. The
+hardening driver now records completion separately, but completion tail-budget
+acceptance remains unresolved. There is no
 physical-phone timing or universal device-latency claim.
 
 The [measurement index](response-presentation-measurements.json) contains every

@@ -24,8 +24,8 @@ function differences(runs: MatchedRuns) {
 }
 
 // A small deterministic generator for statistical resampling, never credentials.
-// Version it in the report: the historical Python draws remain archived and
-// must not be presented as identical to these newly reproducible draws.
+// Version it in the report: the archived Python method and intervals must
+// not be presented as using these newly reproducible draws.
 function randomDraw(seed: number) {
   let state = seed >>> 0;
   assert.ok(Number.isInteger(seed) && state !== 0, "nonzero integer seed required");

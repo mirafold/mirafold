@@ -203,6 +203,56 @@ passes locally as well. [PR #136](https://github.com/mirafold/mirafold/pull/136)
 remains draft for performance acceptance. No merge or production deployment
 occurred.
 
+### RP hardening pass — authorized December 20
+
+Kyle requested the focused follow-up audit on the existing branch. Modify
+the timing helper/driver and their tests; create repository-owned saved-data
+analysis tooling and targeted rendered security checks where existing tests
+do not protect the observed class. Update this plan and validation record.
+Production behavior, dependencies, the styling target, and the 3ms/5ms
+budgets stay unchanged unless a demonstrated cause justifies a scoped fix.
+
+- [x] **RP.H1 — Audit measurement and preserve reproducibility.** Prove the
+  rare-frame gap, make it require review, time completion separately, and
+  recalculate the archived comparisons from repository-owned tooling.
+- [x] **RP.H2 — Diagnose the remaining performance findings.** Inspect the
+  retained traces and use bounded, declared diagnostic comparisons. Preserve
+  failures and controls; do not repeat the original matrix until it passes
+  or replace the elapsed-work requirement with a different clock.
+- [x] **RP.H3 — Verify security and tests, then obtain cold review.** Exercise
+  hostile Markdown through the real renderer, falsify the relevant guards,
+  check the changed files' publishing/CI/dependency exposure, run the required
+  checks, and have a fresh reviewer examine the completed changes. Keep the
+  PR draft if any performance requirement remains unresolved.
+
+Starting evidence: HEAD `04f2fa1` has green full CI and code review. The
+focused timing/Markdown baseline passes 18 tests. A direct probe shows the
+existing frame gate returns true for 999 one-frame updates and one two-frame
+update against 1,000 one-frame baseline updates. The recorded code/table 4×
+outlier is run 11, batch 21: its DOM commit occurs 200.323ms after dispatch,
+after two observed animation frames. Its cause is not yet established.
+
+December 20 hardening status: H1 and the bounded investigation in H2 are
+complete in source commit `7161510`. The frame gate now detects the rare
+outlier; completion has a separate diagnostic interval; content comparisons
+preserve literal glyphs; and repository-owned analysis reproduces the saved
+point estimates. Four fixed stylesheet-isolation diagnostics retain 3,200
+streaming updates and 64 completions. Their uncertainty remains too broad
+to attribute a specific CSS cost or satisfy acceptance. H2's diagnostic work
+is complete, not the performance requirement; RP.1–RP.4 remain unchecked.
+The [hardening record](docs/RESPONSE-PRESENTATION-HARDENING.md) retains the
+findings, falsification evidence, diagnostic limits, and remaining work.
+H3 is complete: focused tests, source cold review, final evidence/documentation
+review, and automated review pass. [Full CI on `7161510`](https://github.com/mirafold/mirafold/actions/runs/50672473230)
+passes 1,521 unit, 199 integration, 177 browser, and 11 cross-browser/visual
+cases, plus typecheck, builds, package-consumer checks, and notices. Agent
+compatibility and DCO pass. The five presentation browser cases passed three
+unchanged local runs; deliberate mutations demonstrated the repaired tests
+catch their named failures. The dependency audit reports zero advisories
+across 481 dependencies. No production optimization, dependency change,
+merge, or production deployment was made in this pass. PR #136 stays draft
+until the original performance acceptance requirements are satisfied.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

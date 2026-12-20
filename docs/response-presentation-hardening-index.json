@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-hardening-measurements.json.gz",
+  "archiveSha256": "89cc97807415fe1315cfd9e0d8186ba444b455ff8e1b899f9bfdd4062be8eb33",
+  "archiveBytes": 103816,
+  "uncompressedBytes": 261993,
+  "scope": "Diagnostic stylesheet substitution with identical candidate JavaScript; eight pairs per condition, not acceptance evidence.",
+  "streamingUpdates": 3200,
+  "completionObservations": 64,
+  "conditions": [
+    "style-control-long-row-4",
+    "style-long-row-4",
+    "style-code-table-4",
+    "style-paintings-4"
+  ],
+  "limitations": [
+    "No product change or performance pass follows from these observations.",
+    "The frozen diagnostic driver recorded the first body mutation as completion commit; final settlement did wait for activity removal. The final repository driver tightens that mark.",
+    "Both sides use candidate JavaScript and omit the old ordinary-request glyph.",
+    "Brief status/source inspections and a small progress-summary read overlapped; no builds, test suites, screenshots, or heavy analysis jobs ran during collection.",
+    "Reported host load at 19:29 UTC was 13.49 on eight logical CPUs; its ownership and causal contribution were not established."
+  ]
+}

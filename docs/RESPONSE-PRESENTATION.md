@@ -447,11 +447,30 @@ Setup waits for content mutations and finite animations to settle. It does
 not suppress motion, substitute fonts, or take screenshots during timing.
 The first streaming batch after a fresh document reload is saved separately;
 this uses a warm browser cache and is not a cold network-load measurement.
-The driver rejects insufficient sample counts and exits unsuccessfully if
-either the work budget or the first/last mutation frame-count gate fails.
+The driver rejects insufficient streaming sample/run counts and exits
+unsuccessfully if either the streaming work budget or the first/last mutation
+frame-count gate fails. The frame gate checks the maximum as well as
+median/p95/p99, so a rare observation beyond the baseline maximum requires
+diagnosis even when the percentiles agree.
 `--diagnostic` explicitly permits smaller exploratory runs without claiming
 acceptance. Recorded frame counts describe mutation scheduling; commit and
 settlement timestamps are not physical display timestamps.
+The hardening pass adds a separate measured completion interval, from
+`turn_end` dispatch through activity removal and settled mutations. Its
+commit mark waits for activity removal rather than accepting an earlier
+activity tick. Completion samples are never pooled with streaming updates.
+There is only one completion per run: its output is explicitly diagnostic,
+and completion tail-budget acceptance remains unresolved.
+
+`--baseline-stylesheet` substitutes one entry stylesheet before navigation
+and records its resolved path and hash. It requires `--diagnostic`; a
+stylesheet-isolation experiment cannot certify the exact product comparison.
+Run directories with an existing metadata record cannot be overwritten.
+
+`scripts/analyze-response-presentation.ts` recalculates the committed archive
+without a browser or temporary scripts. The checksum, original point
+estimates, deterministic resampling method, and changed rare-frame check
+are described in [the hardening record](RESPONSE-PRESENTATION-HARDENING.md).
 `--all-traces` retains every measured run for diagnosing a tail observation;
 the default retains the first measured trace for each side and condition.
 Trace files are written after the timed interval, with identical browser

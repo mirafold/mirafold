@@ -1,0 +1,317 @@
+{
+  "formatVersion": 1,
+  "archiveSha256": "89cc97807415fe1315cfd9e0d8186ba444b455ff8e1b899f9bfdd4062be8eb33",
+  "scope": "Reanalysis of retained streaming samples, not a new benchmark or completion measurement.",
+  "uncertaintyNote": "Historical Python bootstrap intervals are preserved in the original archive. This deterministic TypeScript method uses newly specified draws; its intervals are not claimed to reproduce those draws.",
+  "frameNote": "Median, p95, p99 AND maximum are checked. A rare extra frame requires diagnosis; it is not automatically attributed to the presentation change.",
+  "analyses": {
+    "style-control-long-row-4": {
+      "runPairs": 8,
+      "updatesPerRun": 50,
+      "samplesPerSide": 400,
+      "baseline": {
+        "p50": 169.514,
+        "p95": 391.971,
+        "p99": 528.099,
+        "max": 579.06
+      },
+      "candidate": {
+        "p50": 173.513,
+        "p95": 397.347,
+        "p99": 530.544,
+        "max": 617.447
+      },
+      "differences": {
+        "p50": 3.9989999999999952,
+        "p95": 5.375999999999976,
+        "p99": 2.4449999999999363
+      },
+      "worstRepeatedIncrease": 130.36200000000002,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": false,
+      "workBudgetPassed": false,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired whole-run percentile bootstrap; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -14.075999999999993,
+            27.438999999999993
+          ],
+          "p95": [
+            -34.375,
+            62.517000000000024
+          ],
+          "p99": [
+            -26.805000000000007,
+            88.555
+          ]
+        }
+      },
+      "status": "insufficient run-pair evidence"
+    },
+    "style-long-row-4": {
+      "runPairs": 8,
+      "updatesPerRun": 50,
+      "samplesPerSide": 400,
+      "baseline": {
+        "p50": 170.694,
+        "p95": 274.405,
+        "p99": 402.82,
+        "max": 497.883
+      },
+      "candidate": {
+        "p50": 182.355,
+        "p95": 360.855,
+        "p99": 467.571,
+        "max": 526.803
+      },
+      "differences": {
+        "p50": 11.661000000000001,
+        "p95": 86.45000000000005,
+        "p99": 64.75100000000003
+      },
+      "worstRepeatedIncrease": 109.34100000000001,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": false,
+      "workBudgetPassed": false,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired whole-run percentile bootstrap; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -1.414999999999992,
+            43.09
+          ],
+          "p95": [
+            -1.6919999999999504,
+            160.165
+          ],
+          "p99": [
+            -51.759000000000015,
+            126.03300000000002
+          ]
+        }
+      },
+      "status": "insufficient run-pair evidence"
+    },
+    "style-code-table-4": {
+      "runPairs": 8,
+      "updatesPerRun": 50,
+      "samplesPerSide": 400,
+      "baseline": {
+        "p50": 365.473,
+        "p95": 828.378,
+        "p99": 1155.62,
+        "max": 1396.731
+      },
+      "candidate": {
+        "p50": 368.821,
+        "p95": 905.125,
+        "p99": 1144.37,
+        "max": 1659.072
+      },
+      "differences": {
+        "p50": 3.348000000000013,
+        "p95": 76.74699999999996,
+        "p99": -11.25
+      },
+      "worstRepeatedIncrease": 275.36500000000007,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": false,
+      "workBudgetPassed": false,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired whole-run percentile bootstrap; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -25.108000000000004,
+            71.72999999999996
+          ],
+          "p95": [
+            -45.289999999999964,
+            162.6719999999999
+          ],
+          "p99": [
+            -333.24299999999994,
+            258.86800000000005
+          ]
+        }
+      },
+      "status": "insufficient run-pair evidence"
+    },
+    "style-paintings-4": {
+      "runPairs": 8,
+      "updatesPerRun": 50,
+      "samplesPerSide": 400,
+      "baseline": {
+        "p50": 88.927,
+        "p95": 205.931,
+        "p99": 299.259,
+        "max": 368.639
+      },
+      "candidate": {
+        "p50": 87.172,
+        "p95": 219.438,
+        "p99": 289.96,
+        "max": 388.024
+      },
+      "differences": {
+        "p50": -1.7550000000000097,
+        "p95": 13.506999999999977,
+        "p99": -9.299000000000035
+      },
+      "worstRepeatedIncrease": 70.52700000000002,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": false,
+      "workBudgetPassed": false,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired whole-run percentile bootstrap; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -15.667000000000002,
+            15.447999999999993
+          ],
+          "p95": [
+            -38.09699999999998,
+            41.38499999999999
+          ],
+          "p99": [
+            -109.945,
+            59.894000000000005
+          ]
+        }
+      },
+      "status": "insufficient run-pair evidence"
+    }
+  }
+}
