@@ -4,9 +4,9 @@
    the rise list and the transition list override equal-specificity
    declarations in the sections above (see the header note).
 
-   Motion: everything that enters the transcript rises in — one short, soft
-   arrival, no bounce. Replay repaints use the same animation; at 160ms a
-   full-history repaint reads as a quick settle, not a shimmer storm. */
+   Output appears in its final styling immediately. Other surfaces retain
+   their existing entrance transitions; meaningful live indicators still
+   animate within the output zone. */
 
 @keyframes rise {
   from {
@@ -22,6 +22,10 @@
 .notice-line,
 .bang-block {
   animation: rise 0.16s ease-out both;
+}
+
+.output-zone :is(.turn-user, .turn-assistant, .tool-block, .thinking-block, .notice-line, .bang-block, .rc, .artifact) {
+  animation: none;
 }
 
 /* Theme switch fades instead of snapping; hover borders ride the same rule. */

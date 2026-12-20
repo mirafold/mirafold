@@ -1,5 +1,169 @@
 # Mirafold — Build Plan
 
+## Phase RP — Opinionated response presentation (active, December 2026)
+
+Kyle authorized the entire agreed feature on a new branch from `next`,
+including autonomous implementation and verification. Branch
+`feature/response-presentation` starts at `dd66015`. Execute all four Steps
+under that authorization; the earlier planning-only boundary is superseded.
+The target remains restrained presentation with no noticeable rendering
+delay beyond a few milliseconds. Production deployment remains later.
+
+**Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
+four. Keep the existing proposed visual direction and make it a complete,
+coherent improvement for regular use. The familiar shell, controls, and
+workflow remain; a later eight is a separate decision after using six, not
+the next automatic Step. This revision refines execution and acceptance,
+not the size of the redesign.
+
+The detailed intent, verified starting state, visual decisions, file scope,
+performance method, and acceptance matrix live in
+[docs/RESPONSE-PRESENTATION.md](docs/RESPONSE-PRESENTATION.md).
+Investigation used local and remote `next` at
+`dd66015a2ca5b2f4280ade932bb20d13c1048cdd`. An unchanged production build was
+observed in Chrome with four mock scenarios at desktop and phone widths.
+Existing body prose is already proportional and measured; the proposed
+improvement is coherent composition across Markdown, paintings, requests,
+and activity. That investigation did not measure per-update performance;
+the implementation validation below records the subsequent measurements.
+
+Authorized executable scope: response typography, spacing and widths, ordinary
+request styling, activity typography, component framing, and decorative
+arrival motion. Tests will deliberately revise old decorative assertions
+while preserving functional checks. Reuse existing representative
+fixtures; add only uncovered cases and a narrow browser performance driver
+using existing tooling. Agent execution, protocol, content/order,
+projection, mounted identity,
+disclosure behavior, permissions, pinning, and sandbox trust remain
+behaviorally unchanged. No dependency or additional model work is planned.
+
+This is an oversized phase split into four single-pass Steps. All four are
+authorized on `feature/response-presentation` from freshly synchronized
+`next`; finish this branch before opening another.
+
+- [ ] **RP.1 — Freeze the comparison and performance gate.** Goal: make
+  beauty, restraint, and the few-millisecond budget reviewable. Build the
+  content matrix from existing mock scenarios and a test-only browser
+  timing driver. Correct screenshot font normalization before baseline
+  capture so it preserves real proportional/monospace roles on both builds;
+  record the starting commit, real screenshots, computed styles, density,
+  and production-mode baseline. Use the same measurement setup and
+  dependency versions for the baseline and candidate. Files: existing
+  mock/browser harness, `server/testing/ui/visual-snapshot.ts`, new
+  `server/testing/fixtures/response-presentation.ts` only for uncovered cases,
+  proposed `scripts/check-response-presentation-performance.ts`, and this
+  proposal.
+  Done when short/long prose, Markdown/painting code and tables, mixed live
+  activity, failures, and long-history cases have reproducible evidence,
+  the driver separates queue wait and scripting/style/layout/paint work,
+  and its unchanged control establishes measurement noise. No presentation
+  change in this
+  Step. Static screenshot settings must not disable motion or replace
+  fonts in timed runs. Do not claim the timing target already passes.
+- [ ] **RP.2 — Compose ordinary responses.** Goal: improve everyday answers
+  without requiring richer agent output. Build the proposed heading and
+  spacing hierarchy, neutral proportional submitted-request treatment,
+  and consistent prose/rich widths for Markdown code and tables. Keep
+  short answers compact, exact content intact, and actual commands
+  distinct. Use one body-derived prose measure; preserve limits for nested
+  Markdown. Keep requests literal and their navigation usable after glyph
+  removal. Files: transcript/phone styles, minimal existing presentation
+  hooks, document/browser assertions, and relevant snapshots.
+  Done when desktop/phone before-and-after views show the intended change,
+  headings/code/copy/links/input navigation/overflow remain correct,
+  medium-length content stays within the 15% height-growth guard, and
+  the scoped performance comparison stays inside the proposal's budget.
+- [ ] **RP.3 — Align paintings and supporting activity.** Goal: make the
+  complete output zone read as one designed document. Build consistent
+  widths, headers, borders, and padding for related content, use UI type
+  for natural-language activity, and remove decorative arrival motion
+  from this scope. Preserve technical strings, failures, source
+  attribution, Show/Hide behavior, controls, and sandbox/pin boundaries.
+  Files: registry/tool/polish styles, narrow artifact overrides if needed,
+  and relevant browser tests. Done when the complete content matrix works
+  in dark/light and with side surfaces/pins, actions and mounted identity
+  survive streaming/replay, first/mid/final response states read coherently,
+  reading earlier output is not interrupted, and focused timing comparisons
+  remain within budget. Quiet styling must not obscure errors or decisions.
+- [ ] **RP.4 — Verify the whole design and prepare review.** Goal: prove
+  visual improvement without a fidelity or performance regression. Build
+  the final cross-theme/browser evidence, update the live-document and
+  architecture contracts, and simplify any styling that exceeds the
+  budget. Files: remaining browser/visual assertions and snapshots,
+  performance records, and presentation docs. Done when functional,
+  accessibility, responsive, visual, and production browser-timing gates
+  pass; an ordinary explanation, code review, and tool-heavy session show
+  the intended improvement in complete before/after views; typecheck/build
+  and required CI pass; and a signed-off PR to `next` has received review.
+  Map coverage to existing suites, adding only meaningful missing checks.
+  Report source, test, and doc changes separately. Stop at the agreed six;
+  a more ambitious restyle is not an unfinished item in this phase.
+  PR readiness is not merge approval; production deployment remains later.
+
+Proposed timing gate: at most 3ms incremental browser presentation work at
+median/p95/p99 on recorded reference conditions; any reproducible added
+cost above 5ms fails. Apply the budget per scenario and recorded condition,
+including the throttled run; do not average away a failing case. Count
+actual content-changing batches and verify equivalent rendered work.
+No extra scheduled frame or formatting wait. Report worst observations
+and measurement noise; do not claim a universal device guarantee or
+mistake animation duration for CPU
+time. Full criteria and limitations are in the proposal.
+
+Planning record, December 19: only this plan, the new presentation proposal,
+and coordination status were changed. No product code, configuration,
+tests, dependencies, or branch state were changed for the redesign.
+Refined after Kyle selected six: fixed the stylistic finish line, moved
+font normalization before baseline capture, specified realistic-use and
+density checks, and made fixture reuse and the bounded comparison method
+explicit. Implementation was unstarted at the time of that planning record.
+
+Implementation record, December 20: the agreed presentation is implemented.
+Production changes comprise five stylesheets and removal of the ordinary
+request's decorative glyph; no runtime dependency, rendering scheduler,
+protocol, projection, or agent execution change was added. The 44rem prose
+measure aligns headings and text paintings while allowing direct Markdown
+code/tables to share the 1160px technical maximum. Ordinary requests and
+activity labels use proportional type; technical strings retain monospace.
+
+Typecheck and production build pass. The permitted unit run passes 1,378
+cases; four new timing-analysis cases also pass. Ten dotenv-related or
+repository-inspection unit files remain excluded locally. Forty-five
+relevant browser cases pass across document composition, native paintings,
+disclosures, follow-tail, input navigation, phone behavior, transcript
+fidelity, and workspace links. The new two presentation cases and the
+adjusted phone-navigation fixture pass three consecutive unchanged runs.
+Chromium, Firefox, and WebKit pass the existing browser matrix; all eight
+visual cases pass against nine inspected updated PNGs. The isolated
+integration run recorded 154 passing cases before SIGTERM interrupted it;
+the unfinished filesystem-watch file and remaining files pass all 25 cases
+in a separate run (one case overlaps). Two dotenv-related integration files
+were excluded locally. No product fix was inferred from that interruption.
+
+Fixed-content before/after measurements preserve exact text and stay within
+the 15% content-height guard: desktop explanation +2.26%, review +4.97%;
+phone explanation -1.37% to -1.42%, review -0.33% to -0.36%. The corrected
+font normalization preserves proportional and monospace roles. System-font
+and normalized screenshots were inspected for full responses and activity.
+
+Test review proved and repaired a hidden-error assertion gap, verified the
+budget gate rejects forced success, and corrected the phone fixture's
+scrollback premise: six compact turns provided only 83px of scroll range,
+so eight turns are needed for its unchanged earlier-response assertions.
+Independent review also required a separate frame-scheduling gate; first
+and last mutation frame counts now participate in failure status. The final
+independent follow-up found no further blocking test issues. Streaming
+timings exclude `turn_end`; completion fidelity is checked separately by
+source inspection and the document/transcript tests.
+
+Performance acceptance remains open. The initial unchanged-build control
+was noisy and its fixed setup timer allowed entrance animations to start
+inside measured long-history work. A diagnostic probe observed 162 running
+animations at the timer boundary. The driver now waits for actual setup
+mutations and finite animation completion, without disabling animation.
+Final controls and matched baseline/candidate runs are pending. Do not mark
+the phase complete or claim the three-millisecond budget passes yet.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

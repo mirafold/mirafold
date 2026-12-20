@@ -920,7 +920,6 @@ function ZoneEntry({
   }
   return entry.role === "user" ? (
     <InputNavigationStop className="turn turn-user" navigation={inputNavigation}>
-      <span className="glyph" aria-hidden="true">❯</span>
       <span className="turn-user-text">{entry.text}</span>
     </InputNavigationStop>
   ) : (

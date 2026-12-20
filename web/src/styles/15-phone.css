@@ -67,8 +67,11 @@
     transform: translateX(-50%);
   }
 
-  .response-document {
-    gap: 12px;
+  .output-zone {
+    --response-gap: 12px;
+    --response-section-gap: 20px;
+    --response-title-size: 1.625rem;
+    --response-heading-size: 1.25rem;
   }
 
   /* The welcome lockup, scaled to the narrow canvas (same geometry). */
@@ -136,7 +139,11 @@
     display: none;
   }
 
-  .turn-user:not(.turn-bang),
+  .turn-user:not(.turn-bang) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 12px;
+  }
+
   .turn-bang.input-nav-stop {
     grid-template-columns: auto minmax(0, 1fr);
   }

@@ -224,6 +224,32 @@ tool activity, errors, and shell boundaries visible. The output zone delegates
 structured content to [`web/src/registry/`](../web/src/registry/) and arbitrary
 HTML to the sandboxed [`Artifact`](../web/src/components/Artifact.tsx) host.
 
+#### Response presentation (Phase RP)
+
+The transparent response document uses a 44rem reading measure and a 1160px
+maximum technical measure, both limited by the available output width.
+The reading length is independent of each child's font size: headings,
+paragraphs, and text paintings align without a heading's `ch` unit widening
+its column. Direct Markdown code fences and tables can use the technical
+measure; nested content stays within its list, quote, or component. CSS
+sets these widths without reparenting nodes or reparsing the response.
+
+Ordinary submitted requests use proportional text in a neutral band, retain
+literal whitespace, and keep their input-navigation controls. Bang commands
+retain their command treatment. Headings establish hierarchy through type
+and spacing; actual Markdown rules and quotes preserve their own meaning.
+Activity labels use UI type while commands, paths, and raw output retain
+monospace. Existing Show/Hide behavior and persisted choices are unchanged.
+
+Output entries and paintings appear without decorative arrival fades or
+slides. Live-state indicators and interaction feedback remain. This is a
+stylesheet change with removal of the ordinary request's decorative glyph;
+there is no new formatter, model request, parsing pass, timer, or rendering
+state. Pin-dock layout and the sandbox frame remain independent. The design
+and performance acceptance criteria are in
+[`RESPONSE-PRESENTATION.md`](RESPONSE-PRESENTATION.md); verification status
+is recorded in `PLAN.md`.
+
 #### The compact transcript (Phase TF, 2026-09-15)
 
 The projection in
