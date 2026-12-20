@@ -452,6 +452,10 @@ either the work budget or the first/last mutation frame-count gate fails.
 `--diagnostic` explicitly permits smaller exploratory runs without claiming
 acceptance. Recorded frame counts describe mutation scheduling; commit and
 settlement timestamps are not physical display timestamps.
+`--all-traces` retains every measured run for diagnosing a tail observation;
+the default retains the first measured trace for each side and condition.
+Trace files are written after the timed interval, with identical browser
+instrumentation in either mode.
 
 The final `turn_end` is outside the streaming samples. Completion behavior
 is checked separately through the existing live-document/transcript tests

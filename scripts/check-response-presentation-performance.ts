@@ -16,6 +16,7 @@ const { values } = parseArgs({ options: {
   runs: { type: "string", default: "20" }, warmups: { type: "string", default: "3" },
   updates: { type: "string", default: "50" }, cpu: { type: "string", default: "1,4" },
   diagnostic: { type: "boolean", default: false },
+  "all-traces": { type: "boolean", default: false },
   cases: { type: "string", default: PRESENTATION_CASES.join(",") },
 } });
 assert.ok(values.baseline && values.candidate && values.out, "--baseline, --candidate, and --out are required");
@@ -70,6 +71,7 @@ async function buildIdentity(root: string) {
   const html = await readFile(path.join(root, "dist/index.html"), "utf8");
   const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"/]+\.(?:js|css))"/g)].map(match => match[1]);
   assert.ok(assets.some(asset => asset.endsWith(".js")) && assets.some(asset => asset.endsWith(".css")), "built JavaScript and CSS assets required");
+  assert.ok(assets.every(asset => !/\/(?:\.env|[^/]+\.env)(?:\.|$)/.test(asset)), "dotenv filenames are excluded from build identity");
   const hashes: Record<string, string> = {};
   for (const asset of assets) hashes[asset] = createHash("sha256").update(await readFile(path.join(root, "dist", asset))).digest("hex");
   return hashes;
@@ -173,7 +175,7 @@ const pages: Awaited<ReturnType<typeof setupPage>>[] = [];
 const results: unknown[] = [];
 try {
   for (const [i, root] of [values.baseline, values.candidate].entries()) pages.push(await setupPage(path.resolve(root!), `presentation-perf-${i}`));
-  const metadata = { browser: browser.version(), platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model, runs, warmups, updates, rates, cases, diagnostic: values.diagnostic, roots: [values.baseline, values.candidate], builds: await Promise.all([values.baseline!, values.candidate!].map(buildIdentity)), lockHash: createHash("sha256").update(await readFile(path.join(values.baseline!, "yarn.lock"))).digest("hex"), locksEqual: (await readFile(path.join(values.baseline!, "yarn.lock"), "utf8")) === (await readFile(path.join(values.candidate!, "yarn.lock"), "utf8")) };
+  const metadata = { browser: browser.version(), platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model, runs, warmups, updates, rates, cases, diagnostic: values.diagnostic, allTraces: values["all-traces"], roots: [values.baseline, values.candidate], builds: await Promise.all([values.baseline!, values.candidate!].map(buildIdentity)), lockHash: createHash("sha256").update(await readFile(path.join(values.baseline!, "yarn.lock"))).digest("hex"), locksEqual: (await readFile(path.join(values.baseline!, "yarn.lock"), "utf8")) === (await readFile(path.join(values.candidate!, "yarn.lock"), "utf8")) };
   assert.ok(metadata.locksEqual, "dependency locks differ");
   await writeFile(path.join(output, "metadata.json"), JSON.stringify(metadata, null, 2));
   for (const cpu of rates) for (const kind of cases) {
@@ -194,6 +196,7 @@ try {
         pair[side] = result;
         if (run >= 0) all[side].push(result.samples);
         if (run === 0) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.trace.json`), JSON.stringify({ traceEvents: result.trace }));
+        if (values["all-traces"] && run > 0) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.run-${run}.trace.json`), JSON.stringify({ traceEvents: result.trace }));
       }
       // The ordinary request intentionally loses its decorative prompt glyph.
       assert.equal(pair[0].summary.text.replaceAll("❯", ""), pair[1].summary.text.replaceAll("❯", ""), "rendered content differs");

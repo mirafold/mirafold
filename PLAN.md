@@ -161,8 +161,30 @@ was noisy and its fixed setup timer allowed entrance animations to start
 inside measured long-history work. A diagnostic probe observed 162 running
 animations at the timer boundary. The driver now waits for actual setup
 mutations and finite animation completion, without disabling animation.
-Final controls and matched baseline/candidate runs are pending. Do not mark
-the phase complete or claim the three-millisecond budget passes yet.
+The corrected 1,000-update prose control passes, with median/p95/p99
+differences of +0.292/+0.080/+0.049ms and identical mutation-frame counts.
+The same-build 4× history control remains noisy: +1.924/-2.798/+3.472ms,
+with a 10.741ms maximum difference between separately calculated batch
+medians. Independent measurement review confirmed that this selected
+maximum does not establish reproducibility; matched confirmation is needed.
+
+The completed desktop candidate comparisons clear prose, history, wide
+code/tables, and tools. Long-prose aggregate differences are all below
+1ms, but its selected per-batch statistic needs an independent repeat and
+matching unchanged-build control. The selected indexes were recorded
+before confirmation data is collected. Mixed-painting and final 4×
+comparisons remain pending. Do not mark the phase complete or claim the
+complete three-millisecond budget passes yet.
+
+CI on `3d2ec9520a434d9bc333375e5e22c906f5e45cbe` is fully green:
+[CI run 50646183530](https://github.com/mirafold/mirafold/actions/runs/50646183530)
+passes 1,516 unit, 199 integration, 174 browser, and 11 browser/visual cases,
+plus typecheck, production builds, consumer package checks, and notices.
+Agent compatibility also passes. Automated review completed without
+findings on the same commit. CI exposed one additional obsolete composer
+glyph assertion; the correction preserves all input behavior checks and
+passes locally as well. [PR #136](https://github.com/mirafold/mirafold/pull/136)
+remains draft for performance acceptance. No production deployment occurred.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
