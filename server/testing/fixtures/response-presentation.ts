@@ -3,6 +3,17 @@ import type { SessionMsg, WireMsg } from "../../protocol";
 export const PRESENTATION_PROMPT = "Review the retry behavior.\n  Keep `literal` input and ## markers intact.";
 export const PRESENTATION_CODE = 'const policy = { attempts: 3, timeoutMs: 5000 };\nconst source = "' + "workspace/".repeat(20) + 'retry.ts";';
 
+/** Runs in the browser, after timing ends. Only the removed decoration is
+ * excluded; literal prompt, answer, and command glyphs remain content. */
+export function presentationText(root: HTMLElement): string {
+  const nodes = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let text = "";
+  for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+    if (!node.parentElement?.closest(".turn-user:not(.turn-bang) > .glyph")) text += node.textContent ?? "";
+  }
+  return text;
+}
+
 /** Fixed copy for layout/density comparisons; the general review demo varies
  * its examples and therefore cannot serve as a before/after content oracle. */
 export function presentationReviewMessages(): SessionMsg[] {

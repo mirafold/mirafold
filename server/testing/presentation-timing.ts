@@ -35,13 +35,19 @@ export function traceSamples(events: TraceEvent[], updates: number) {
   });
 }
 
-export function quantile(xs: number[], p: number) {
+function sortedSamples(xs: number[]) {
   assert.ok(xs.length > 0 && xs.every(Number.isFinite), "timing samples must be finite and nonempty");
-  const sorted = [...xs].sort((a, b) => a - b);
+  return [...xs].sort((a, b) => a - b);
+}
+function sortedQuantile(sorted: number[], p: number) {
   return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
 }
+export function quantile(xs: number[], p: number) {
+  return sortedQuantile(sortedSamples(xs), p);
+}
 export function stats(xs: number[]) {
-  return { p50: quantile(xs, .5), p95: quantile(xs, .95), p99: quantile(xs, .99), max: Math.max(...xs) };
+  const sorted = sortedSamples(xs);
+  return { p50: sortedQuantile(sorted, .5), p95: sortedQuantile(sorted, .95), p99: sortedQuantile(sorted, .99), max: sorted[sorted.length - 1] };
 }
 
 export function workBudgetPassed(differences: { p50: number; p95: number; p99: number }, worstRepeatedIncrease: number, samples: number): boolean {
@@ -49,6 +55,8 @@ export function workBudgetPassed(differences: { p50: number; p95: number; p99: n
 }
 
 export function frameBudgetPassed(baseline: number[], candidate: number[]): boolean {
-  assert.ok(baseline.length === candidate.length && baseline.every(Number.isInteger) && candidate.every(Number.isInteger), "matched frame counts required");
-  return [.5, .95, .99].every(p => quantile(candidate, p) <= quantile(baseline, p));
+  assert.ok(baseline.length === candidate.length && [baseline, candidate].every(xs => xs.every(x => Number.isInteger(x) && x >= 0)), "matched nonnegative frame counts required");
+  // A rare extra frame still needs diagnosis; percentile agreement cannot
+  // clear an observation beyond the baseline's worst recorded delay.
+  return [.5, .95, .99, 1].every(p => quantile(candidate, p) <= quantile(baseline, p));
 }

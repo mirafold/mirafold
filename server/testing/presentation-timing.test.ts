@@ -42,4 +42,9 @@ test("presentation frame gate rejects an extra frame even when CPU work is uncha
   assert.equal(frameBudgetPassed(baseline, baseline), true);
   assert.equal(frameBudgetPassed(baseline, Array(1000).fill(2)), false);
   assert.equal(frameBudgetPassed(baseline, [...Array(980).fill(1), ...Array(20).fill(2)]), false);
+  // The recorded code/table outlier was one update in 1,000. Percentiles
+  // alone passed it, despite the no-extra-frame requirement.
+  assert.equal(frameBudgetPassed(baseline, [...Array(999).fill(1), 2]), false);
+  assert.equal(frameBudgetPassed(baseline, [2, ...Array(999).fill(1)]), false);
+  assert.throws(() => frameBudgetPassed([-1], [-1]), /nonnegative/);
 });

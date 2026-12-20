@@ -1,10 +1,15 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Browser } from "playwright-core";
+import type { SessionMsg } from "../../protocol";
 import { SessionCheckpointStore } from "../../sessions/persistence/session-store";
 import { startDaemon } from "../itest-harness";
-import { PRESENTATION_CODE, PRESENTATION_PROMPT, presentationReviewMessages } from "../fixtures/response-presentation";
+import { PRESENTATION_CODE, PRESENTATION_PROMPT, presentationReviewMessages, presentationText } from "../fixtures/response-presentation";
 import { assertAxeClean, launchChrome, noSideScroll, PHONE_CONTEXT } from "./e2e-harness";
 
 let browser: Browser;
@@ -87,3 +92,118 @@ for (const phone of [false, true]) {
     }
   });
 }
+
+test("response presentation: hostile Markdown stays inert in prose, requests, and text paintings", async () => {
+  const dir = mkdtempSync("/tmp/mirafold-presentation-security-");
+  const hostile = '<script>window.__presentationPwned=1</script> <img src="/missing" onerror="window.__presentationPwned=1"> <style>body{display:none}</style>\n\n'
+    + '[bad-js](javascript:alert%281%29) [bad-case](JaVaScRiPt:alert%281%29) [bad-entity](java&#x73;cript:alert%281%29) [bad-data](data:text/html,blocked)\n\n'
+    + '![bad-image](javascript:alert%281%29) ![bad-svg](data:image/svg+xml;base64,PHN2Zz4=)\n\n'
+    + '[ordinary link](https://example.test/allowed)';
+  const messages: SessionMsg[] = [
+    { type: "user_prompt", text: hostile },
+    { type: "text_delta", text: hostile },
+    { type: "render", id: "hostile-card", component: "card", props: { title: "Untrusted input", body: hostile, kind: "info" } },
+    { type: "turn_end" },
+  ];
+  new SessionCheckpointStore(dir).write({ version: 1, id: "presentation-security", cwd: dir, bangCwd: dir, backend: { agent: "codex", kind: "none", live: false }, promptOptions: [], buffer: messages.map((m, i) => ({ ...m, seq: i + 1 })), nextSeq: messages.length + 1, name: "Untrusted Markdown", status: "idle", lastActivity: 1, createdAt: 1 });
+  const daemon = await startDaemon({ MIRAFOLD_TOKEN: "presentation-security", MIRAFOLD_SESSION_DIR: dir }, { built: true });
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.route("https://example.test/**", route => route.abort());
+    await page.goto(`http://127.0.0.1:${daemon.port}/s/presentation-security?token=presentation-security`);
+    await page.locator(".rc-card-title", { hasText: "Untrusted input" }).waitFor();
+    assert.equal(await page.locator(".turn-user-text").textContent(), hostile);
+    for (const selector of [".turn-assistant", ".rc-card"]) {
+      const content = page.locator(selector);
+      assert.equal(await content.locator("script, style, iframe, [onerror], [onclick]").count(), 0, `${selector}: raw HTML must not become elements or event handlers`);
+      for (const label of ["bad-js", "bad-case", "bad-entity", "bad-data"]) {
+        assert.equal(await content.getByText(label, { exact: true }).isVisible(), true);
+        assert.equal(await content.getByRole("link", { name: label, exact: true }).count(), 0, `${selector}: ${label} must not be a link`);
+      }
+      for (const label of ["bad-image", "bad-svg"]) assert.equal(await content.getByAltText(label).getAttribute("src"), null, `${selector}: hostile image source must be absent`);
+      assert.equal(await content.getByRole("link", { name: "ordinary link" }).getAttribute("href"), "https://example.test/allowed");
+      assert.equal(await content.getByRole("link", { name: "ordinary link" }).getAttribute("rel"), "noopener noreferrer");
+      assert.match(await content.innerText(), /<script>window\.__presentationPwned=1<\/script>/, "raw source remains readable text");
+    }
+    assert.equal(await page.evaluate(() => (window as Window & { __presentationPwned?: number }).__presentationPwned), undefined);
+    await page.locator(".prompt-box textarea").fill("The shell still works");
+    assert.equal(await page.locator(".prompt-box textarea").inputValue(), "The shell still works");
+  } finally {
+    await context.close();
+    await daemon.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("performance content comparison excludes only decoration and preserves literal glyphs", async () => {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.setContent('<main><div class="turn-user"><span class="glyph">❯</span><span>request❯literal</span></div><div class="turn-assistant">answer❯literal</div><div class="turn-user turn-bang"><span class="glyph">❯</span><span>command</span></div></main>');
+    assert.equal(await page.locator("main").evaluate(presentationText), "request❯literalanswer❯literal❯command");
+    assert.equal(await page.locator(".turn-user:not(.turn-bang) > .glyph").count(), 1, "comparison must not mutate the real transcript");
+  } finally {
+    await context.close();
+  }
+});
+
+test("presentation performance driver records real turn completion separately from streaming", { timeout: 120_000 }, async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const out = mkdtempSync("/tmp/mirafold-completion-probe-");
+  try {
+    // A body mutation is not necessarily completion: ActivityLine ticks
+    // while a turn is still live. Reproduce that ordering before delivering
+    // turn_end, without adding instrumentation to the shipped application.
+    const preload = path.join(out, "completion-noise.mjs");
+    writeFileSync(preload, `
+      import { chromium } from ${JSON.stringify(import.meta.resolve("playwright-core"))};
+      const launch = chromium.launch.bind(chromium);
+      chromium.launch = async (...args) => {
+        const browser = await launch(...args);
+        const create = browser.newContext.bind(browser);
+        browser.newContext = async (...options) => {
+          const context = await create(...options);
+          await context.addInitScript(() => {
+            const dispatch = WebSocket.prototype.dispatchEvent;
+            WebSocket.prototype.dispatchEvent = function(event) {
+              if (event instanceof MessageEvent && JSON.parse(event.data).type === 'turn_end') {
+                document.querySelector('.activity-line')?.append(document.createTextNode('probe tick'));
+                setTimeout(() => dispatch.call(this, event), 80);
+                return true;
+              }
+              return dispatch.call(this, event);
+            };
+          });
+          return context;
+        };
+        return browser;
+      };
+    `);
+    await promisify(execFile)(process.execPath, ["--import", preload, "--import", "tsx", "scripts/check-response-presentation-performance.ts",
+      "--baseline", root, "--candidate", root, "--out", out, "--cases", "prose,tools", "--cpu", "1", "--runs", "1", "--warmups", "0", "--updates", "3", "--diagnostic"],
+    { cwd: root, timeout: 100_000, maxBuffer: 1024 * 1024 });
+    const results = JSON.parse(readFileSync(path.join(out, "results.json"), "utf8"));
+    assert.equal(results.length, 2);
+    for (const result of results) {
+      assert.equal(result.sampleCount, 3, "completion is not pooled into streaming statistics");
+      assert.equal(result.completion.samplesPerSide, 1);
+      assert.equal(result.completion.diagnosticOnly, true, "smoke samples cannot certify the tail budget");
+      const samples = JSON.parse(readFileSync(path.join(out, `${result.kind}-1x.completions.json`), "utf8"));
+      assert.equal(samples.length, 2);
+      for (const side of [0, 1]) {
+        assert.equal(samples[side].length, 1);
+        assert.equal(samples[side][0].length, 1);
+        assert.ok(samples[side][0][0].total > 0);
+        assert.ok(samples[side][0][0].commitMs >= 60, "an earlier activity tick must not be recorded as completion");
+        const trace = JSON.parse(readFileSync(path.join(out, `${result.kind}-1x-${side}.trace.json`), "utf8")).traceEvents;
+        const begin = trace.find((e: { name: string }) => e.name === "rp:begin:3");
+        const commit = trace.find((e: { name: string }) => e.name === "rp:commit:3");
+        const end = trace.find((e: { name: string }) => e.name === "rp:end:3");
+        assert.ok(begin && commit && end && begin.ts < commit.ts && commit.ts <= end.ts, "turn_end must be inside a measured rendered interval");
+      }
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});

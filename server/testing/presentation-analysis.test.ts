@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { analyzePresentation, archivedRuns, presentationArchiveSchema, SAMPLE_FIELDS, validateMatchedRuns, type MatchedRuns, type PresentationSample } from "./presentation-analysis";
+
+const sample = (total: number): PresentationSample => ({ total, script: total, style: 0, layout: 0, paint: 0, firstFrameMs: 16, commitMs: 17, frameMs: 48, firstCommitFrame: 1, lastCommitFrame: 1 });
+const paired = (pairs: number, updates: number, delta: (run: number) => number): MatchedRuns => [
+  Array.from({ length: pairs }, (_, i) => Array.from({ length: updates }, () => sample(100 + i * 100))),
+  Array.from({ length: pairs }, (_, i) => Array.from({ length: updates }, () => sample(100 + i * 100 + delta(i)))),
+];
+
+test("uncertainty retains matched runs: common machine variation cannot become a build difference", () => {
+  const runs = paired(20, 50, () => 0);
+  const first = analyzePresentation(runs, 100);
+  assert.deepEqual(first.uncertainty.intervals, { p50: [0, 0], p95: [0, 0], p99: [0, 0] });
+  assert.equal(first.workBudgetPassed, true);
+  assert.deepEqual(analyzePresentation(runs, 100), first, "saved evidence must reanalyze deterministically");
+});
+
+test("whole-run uncertainty does not pretend correlated batches are independent evidence", () => {
+  const runs: MatchedRuns = [
+    [Array.from({ length: 500 }, () => sample(10)), Array.from({ length: 500 }, () => sample(10))],
+    [Array.from({ length: 500 }, () => sample(10)), Array.from({ length: 500 }, () => sample(30))],
+  ];
+  const result = analyzePresentation(runs, 200);
+  // Flattened batch resampling can give the same median interval, but its
+  // tails stay at 20. Whole-run draws can select two complete zero-cost runs.
+  assert.deepEqual(result.uncertainty.intervals, { p50: [0, 20], p95: [0, 20], p99: [0, 20] });
+  assert.equal(result.samplesPerSide, 1000);
+  assert.equal(result.sufficientEvidence, false, "1,000 batches from two runs are not twenty independent run pairs");
+});
+
+test("saved-data analysis rejects added work and exposes an isolated extra frame with its source position", () => {
+  const slow = analyzePresentation(paired(20, 50, () => 4), 100);
+  assert.deepEqual(slow.differences, { p50: 4, p95: 4, p99: 4 });
+  assert.equal(slow.workBudgetPassed, false);
+  assert.match(slow.status, /numerical failure/);
+  const rare = paired(20, 50, () => 0);
+  rare[1][11][21].firstCommitFrame = 2;
+  rare[1][11][21].lastCommitFrame = 2;
+  const result = analyzePresentation(rare, 100);
+  assert.equal(result.workBudgetPassed, true);
+  assert.equal(result.frameBudgetPassed, false);
+  assert.deepEqual(result.rareFrames, [{ pair: 11, batch: 21, first: 2, last: 2, exceeds: ["firstCommitFrame", "lastCommitFrame"] }]);
+  assert.match(result.status, /numerical failure/);
+});
+
+test("analysis refuses lost runs, batch positions, and non-finite measurements", () => {
+  const mismatch = paired(2, 3, () => 0);
+  mismatch[1].pop();
+  assert.throws(() => validateMatchedRuns(mismatch), /matched run pairs/);
+  const shorter = paired(2, 3, () => 0);
+  shorter[0][1].pop();
+  assert.throws(() => validateMatchedRuns(shorter), /ordered batch positions/);
+  const invalid = paired(2, 3, () => 0);
+  invalid[0][0][0].total = NaN;
+  assert.throws(() => validateMatchedRuns(invalid));
+});
+
+test("archive loading preserves column identity and refuses duplicated or incomplete source blocks", () => {
+  const values = paired(2, 3, () => 0).map(side => side.map(run => run.map(s => SAMPLE_FIELDS.map(key => s[key]))));
+  const archive = presentationArchiveSchema.parse({
+    formatVersion: 1, sampleFields: SAMPLE_FIELDS,
+    sources: { block: { metadata: { warmups: 3 }, samples: { "prose-1x": { values } } } },
+    analyses: { "prose-1": {
+      kind: "prose", cpu: 1, sources: [{ file: "block/prose-1x.samples.json", runPairs: 2 }],
+      baseline: { p50: 200, p95: 200, p99: 200, max: 200 },
+      candidate: { p50: 200, p95: 200, p99: 200, max: 200 },
+      differences: { p50: 0, p95: 0, p99: 0 }, worstSeparateBatchMedianDifference: 0,
+    } },
+  });
+  assert.deepEqual(archivedRuns(archive, "prose-1"), paired(2, 3, () => 0));
+  const duplicated = structuredClone(archive);
+  duplicated.analyses["prose-1"].sources.push(duplicated.analyses["prose-1"].sources[0]);
+  assert.throws(() => archivedRuns(duplicated, "prose-1"), /duplicate source/);
+  const missing = structuredClone(archive);
+  missing.sources.block.samples["prose-1x"].values[1].pop();
+  assert.throws(() => archivedRuns(missing, "prose-1"), /run count differs/);
+  const columns = structuredClone(archive);
+  columns.sampleFields.reverse();
+  assert.throws(() => archivedRuns(columns, "prose-1"), /sample columns differ/);
+});
