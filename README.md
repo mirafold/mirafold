@@ -133,6 +133,7 @@ The main verification commands are:
 | `yarn test` | Unit tests |
 | `yarn test:server` | Real daemon and WebSocket integration tests using mock agents |
 | `yarn test:e2e` | Production build and end-to-end browser tests |
+| `yarn test:package` | Build, then test fresh npm installs and upgrades from an older consumer lock |
 | `yarn test:ui` | Managed-browser compatibility and visual baselines |
 | `yarn test:live` | Opt-in tests against installed agent binaries and local models |
 
@@ -167,7 +168,7 @@ should also read the normative [adapter specification](docs/ADAPTERS.md).
 ## License
 
 Mirafold's own code is licensed under the [MIT License](LICENSE). Integrated
-agent engines and third-party packages retain their own licenses; bundled web
+agent engines and third-party packages retain their own licenses; bundled web and server
 dependencies are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 All product names and trademarks belong to their respective owners. Mirafold is

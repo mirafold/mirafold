@@ -48,17 +48,10 @@ export const CLAUDE_MESSAGE_LEDGER = {
   result: "handled",
   rate_limit_event: "handled",
   auth_status: "ignored", // login plumbing; the picker classifies credentials
-  status: "ignored", // the registry derives status from the stream itself
-  files_persisted: "ignored", // bookkeeping for the SDK's own file store
   prompt_suggestion: "ignored", // a suggestion Mirafold's prompt box does not surface
-  hook_started: "ignored", // hooks run silently in the terminal too
-  hook_response: "ignored",
-  hook_progress: "ignored",
-  compact_boundary: "handled", // the compaction notice, via handleSystemMsg (it also arrives as a system subtype)
+  tool_use_summary: "ignored", // individual calls and results already have inspectable rows
+  conversation_reset: "handled",
   tool_progress: "handled", // Phase TF: the engine's elapsed clock for a running call → tool_update.elapsedMs (never stdout)
-  task_started: "handled", // Phase TF: task lifecycle → task_update (system subtypes, via handleSystemMsg)
-  task_progress: "handled",
-  task_notification: "handled",
 } satisfies Record<SDKMessage["type"], "handled" | "ignored" | "unmapped">;
 
 // The in-process render-tools MCP server's registered name — the SDK exposes
@@ -685,8 +678,24 @@ export class ClaudeCodeSession implements AgentSession {
             break;
           }
           case "system":
-          case "compact_boundary":
             this.handleSystemMsg(msg);
+            break;
+          case "conversation_reset":
+            if (typeof msg.new_conversation_id === "string" && msg.new_conversation_id) {
+              this.providerSessionId = msg.new_conversation_id;
+              this.resumeIdState.publish(msg.new_conversation_id);
+              this.tasks.clear();
+              this.taskSeq = 0;
+              this.tasks_.clear();
+              this.hiddenTasks.clear();
+              this.permissions.denyAll("moot");
+              this.checklist.reset();
+              this.subagentProse.clear();
+              this.announcedTools.clear();
+              this.pendingRenderTools.clear();
+              this.streamedText = false;
+              this.emit({ type: "notice", text: "Claude Agent reset the conversation context.", kind: "info" });
+            }
             break;
           case "rate_limit_event":
             this.handleRateLimitMsg(msg);

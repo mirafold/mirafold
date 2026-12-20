@@ -1,18 +1,16 @@
 // Generates THIRD-PARTY-NOTICES.md — license notices for every package whose
-// code is compiled INTO the shipped browser bundle (`vite build` inlines its
-// imports; the server build uses --packages=external, so server deps stay in
-// node_modules where npm delivers their own license files).
+// code is compiled into the shipped browser or server bundles. The unmodified
+// Claude SDK and separately installed native packages retain their own notices.
 //
 // Why this exists (K.8 caveat, found 2026-07-27): the browser-side libraries
 // are classified as devDependencies — `npx license-checker --production`
 // structurally cannot see them, but they ARE distributed (published to npm in
 // dist/ and served to every viewport). MIT/BSD require the license text to
-// accompany copies; MPL-2.0 (dompurify, inside mermaid's prebuilt bundle) has
+// accompany copies; MPL-2.0 (dompurify, inside the diagram runtime) has
 // file-level notice obligations. This file is the compliance vehicle.
 //
-// Run after any web-side dependency change:  node scripts/third-party-notices.mjs
-// ROOTS = the external imports of web/src (grep for `from "` / dynamic
-// imports there) — update the list when a new browser dependency lands.
+// Run after any dependency change: node scripts/third-party-notices.mjs
+// ROOTS = the bundled external imports of web/src and server/.
 
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -27,54 +25,82 @@ const ROOTS = [
   "rehype-highlight",
   "highlight.js", // imported directly by web/src/main.tsx (its CSS theme), not only via rehype-highlight
   "qrcode-generator",
-  "mermaid", // inlined verbatim as mermaid.min.js (?raw import) — its own deps (d3, dompurify, …) are embedded in that prebuilt file
+  "mermaid", // bundled with its installed dependencies into the sandboxed diagram runtime
+  "@modelcontextprotocol/sdk",
+  "express",
+  "fast-uri",
+  "ws",
+  "zod",
 ];
 
-const seen = new Map(); // name -> {version, license, licenseText}
+const seen = new Map(); // name@version -> {name, version, license, licenseText}
+const visited = new Set(); // resolved package directories, including nested copies
 const missing = [];
-const queue = [...ROOTS];
+const queue = ROOTS.map((name) => ({ name, from: repo }));
+
+// Follow Node's package lookup from the importing package, so nested versions
+// retain their own notices instead of borrowing the hoisted version's license.
+function packageDirectory(name, from) {
+  for (let parent = from; ; parent = dirname(parent)) {
+    const candidate = join(parent, "node_modules", name);
+    if (existsSync(join(candidate, "package.json"))) return candidate;
+    if (dirname(parent) === parent) return null;
+  }
+}
 
 while (queue.length) {
-  const name = queue.shift();
-  if (seen.has(name)) continue;
-  const dir = join(repo, "node_modules", name);
-  if (!existsSync(join(dir, "package.json"))) {
+  const { name, from } = queue.shift();
+  const dir = packageDirectory(name, from);
+  if (!dir) {
     missing.push(name);
     continue;
   }
+  if (visited.has(dir)) continue;
+  visited.add(dir);
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   let licenseText = null;
   for (const f of readdirSync(dir)) {
+    if (/^(?:\.env|.*\.env)(?:\.|$)/.test(f)) continue;
     if (/^(licen[cs]e|copying)(\.|$)/i.test(f)) {
       licenseText = readFileSync(join(dir, f), "utf8").trim();
       break;
     }
   }
+  // fastdom/strictdom ship the full license in README.md, without a LICENSE file.
+  if (!licenseText && existsSync(join(dir, "README.md"))) {
+    const readme = readFileSync(join(dir, "README.md"), "utf8");
+    licenseText = readme.match(/^## Licen[cs]e\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/im)?.[1]?.trim() ?? null;
+  }
   let license = typeof pkg.license === "string" ? pkg.license : JSON.stringify(pkg.license);
   if (!license && licenseText)
     license = "no SPDX field — see license text"; // e.g. khroma: MIT license file, no package.json field
-  seen.set(name, { version: pkg.version, license, licenseText });
-  for (const dep of Object.keys(pkg.dependencies ?? {})) queue.push(dep);
+  seen.set(`${name}@${pkg.version}`, { name, version: pkg.version, license, licenseText });
+  for (const dep of Object.keys(pkg.dependencies ?? {})) queue.push({ name: dep, from: dir });
+  // debug probes supports-color and names it only in peerDependenciesMeta.
+  // Include installed optional peers even when no version range is declared.
+  for (const dep of Object.keys({ ...pkg.optionalDependencies, ...pkg.peerDependencies, ...pkg.peerDependenciesMeta })) {
+    if (packageDirectory(dep, dir)) queue.push({ name: dep, from: dir });
+  }
 }
 
 const names = [...seen.keys()].sort();
 let out = `# Third-party notices
 
-Mirafold's own code is MIT (see LICENSE). The shipped browser bundle
-(\`dist/\`, built by Vite and served to every viewport) additionally compiles
-in the open-source packages below. Their licenses and copyright notices are
-reproduced here in full, as those licenses require. Server-side dependencies
-are not bundled (installed separately by npm, each carrying its own license
-file in node_modules) and the agent engines carry their own licenses — see
+Mirafold's own code is MIT (see LICENSE). The shipped browser and server bundles
+(\`dist/\` and \`dist-server/\`) compile in the open-source packages below.
+Their licenses and copyright notices are reproduced here in full. The
+unmodified Claude SDK in \`dist-server/vendor/claude-agent-sdk/\` retains its
+own README and notices. Native packages are installed separately by npm and
+retain their own license files. Agent engines carry their own licenses — see
 the [README's License section](README.md#license).
 
 Where a package is dual-licensed with an OR expression, Mirafold elects the
-permissive option: **dompurify** (compiled inside mermaid's prebuilt bundle)
+permissive option: **dompurify** (compiled inside the diagram runtime)
 is offered under \`MPL-2.0 OR Apache-2.0\`, and Mirafold takes it under
 **Apache-2.0**.
 
 Generated by \`scripts/third-party-notices.mjs\` — regenerate after any
-web-side dependency change.
+dependency change.
 
 ## Package summary
 
@@ -83,14 +109,14 @@ web-side dependency change.
 `;
 for (const n of names) {
   const p = seen.get(n);
-  out += `| ${n} | ${p.version} | ${p.license} |\n`;
+  out += `| ${p.name} | ${p.version} | ${p.license} |\n`;
 }
 out += `\n## License texts\n`;
 for (const n of names) {
   const p = seen.get(n);
-  out += `\n---\n\n### ${n}@${p.version} (${p.license})\n\n`;
+  out += `\n---\n\n### ${n} (${p.license})\n\n`;
   out += p.licenseText
-    ? "```\n" + p.licenseText + "\n```\n"
+    ? "```\n" + p.licenseText.replace(/\r\n/g, "\n").replace(/[\t ]+$/gm, "") + "\n```\n"
     : `_No license file ships in the package; license declared as ${p.license} in its package.json._\n`;
 }
 

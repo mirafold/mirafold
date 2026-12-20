@@ -2,13 +2,14 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { envInt } from "./server/env";
+import { mermaidRuntime } from "./scripts/mermaid-runtime";
 
 export default defineConfig(() => {
   const daemonPort = envInt("PORT", 3000);
 
   return {
     root: "web",
-    plugins: [react()],
+    plugins: [react(), mermaidRuntime()],
     resolve: {
       alias: {
         "@protocol": path.resolve(import.meta.dirname, "server/protocol.ts"),

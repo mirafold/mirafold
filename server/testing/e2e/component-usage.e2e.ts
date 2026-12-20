@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
-import { build } from "esbuild";
+import { build, type Plugin } from "esbuild";
+import { buildMermaidRuntime } from "../../../scripts/mermaid-runtime";
 import { type Browser, type Page } from "playwright-core";
 import { startDaemon, createSession } from "../itest-harness";
 import { SessionCheckpointStore } from "../../sessions/persistence/session-store";
@@ -14,6 +15,26 @@ import { launchChrome, noSideScroll, assertAxeClean, PHONE_CONTEXT } from "./e2e
 let browser: Browser;
 before(async () => { browser = await launchChrome(); });
 after(async () => { await browser?.close(); });
+
+// These fixtures mount source directly with esbuild rather than through Vite.
+// Resolve the same diagram runtime instead of substituting an empty mock.
+const diagramRuntime: Plugin = {
+  name: "fixture-diagram-runtime",
+  setup(builder) {
+    builder.onResolve({ filter: /^virtual:mirafold-mermaid$/ }, () => ({ path: "mermaid", namespace: "diagram-runtime" }));
+    builder.onLoad({ filter: /.*/, namespace: "diagram-runtime" }, async () => ({
+      contents: (await buildMermaidRuntime()).outputFiles[0]!.text,
+      loader: "text",
+    }));
+  },
+};
+
+const buildComponentFixture = () => build({
+  entryPoints: ["server/testing/fixtures/component-recovery.tsx"],
+  bundle: true, write: false, format: "iife", platform: "browser",
+  define: { "process.env.NODE_ENV": '"production"' },
+  plugins: [diagramRuntime],
+});
 
 async function assertFaithfulWritesAndReplacements(page: Page) {
   const written = page.locator(".tool-block", { hasText: "written.ts" });
@@ -153,7 +174,7 @@ for (const phone of [false, true]) test(`CU native preview: ${phone ? "phone lig
 });
 
 test("CU recovery: thrown inner/outer boundaries and invalid historical charts recover under the same ID", async () => {
-  const bundle = await build({ entryPoints: ["server/testing/fixtures/component-recovery.tsx"], bundle: true, write: false, format: "iife", platform: "browser", define: { "process.env.NODE_ENV": '"production"' } });
+  const bundle = await buildComponentFixture();
   const context = await browser.newContext();
   try {
     const page = await context.newPage();
@@ -212,7 +233,7 @@ test("CU recovery: thrown inner/outer boundaries and invalid historical charts r
 // A mounted-source proof can still exercise presentation without a localhost
 // daemon. The built-daemon replay tests above remain separate acceptance gates.
 for (const phone of [false, true]) test(`CU mounted native preview: ${phone ? "phone light" : "desktop dark"}`, async () => {
-  const bundle = await build({ entryPoints: ["server/testing/fixtures/component-recovery.tsx"], bundle: true, write: false, format: "iife", platform: "browser", define: { "process.env.NODE_ENV": '"production"' } });
+  const bundle = await buildComponentFixture();
   const context = await browser.newContext(phone ? { ...PHONE_CONTEXT, colorScheme: "light" } : { viewport: { width: 1280, height: 850 }, colorScheme: "dark" });
   try {
     const page = await context.newPage();

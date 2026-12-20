@@ -520,7 +520,7 @@ test("diagram component: mermaid renders as SVG inside the sandbox; broken sourc
 
     const block = page2.locator(".rc-diagram", { hasText: "Relay pairing flow" });
     await block.waitFor({ timeout: 20_000 });
-    // The runtime is a lazy ~3.6 MB chunk — give the first render room.
+    // The runtime is a large lazy chunk — give the first render room.
     const frame = block.locator("iframe.rc-diagram-frame");
     await frame.waitFor({ timeout: 20_000 });
     const svg = page2
@@ -532,6 +532,19 @@ test("diagram component: mermaid renders as SVG inside the sandbox; broken sourc
     assert.ok(h > 130, `frame did not grow to the diagram (h=${h})`);
     // The shell-drawn chrome badges the sandbox, outside the frame.
     assert.match(await block.locator(".rc-diagram-badge").innerText(), /sandboxed/);
+
+    // Exercise additional lazy renderer modules and the overridden KaTeX
+    // dependency inside the real opaque iframe, with its no-network CSP.
+    const rendered = await svg.evaluate(async () => {
+      const runtime = (globalThis as unknown as {
+        mermaid: { render(id: string, source: string): Promise<{ svg: string }> };
+      }).mermaid;
+      const sequence = await runtime.render("sequence-check", "sequenceDiagram\nAlice->>Bob: Hello");
+      const math = await runtime.render("math-check", 'flowchart TD\nA["$$x^2$$"]-->B["Done"]');
+      return { sequence: sequence.svg, math: math.svg };
+    });
+    assert.match(rendered.sequence, /Hello/);
+    assert.match(rendered.math, /katex/);
 
     // Broken source: the failure state carries the message AND the source text.
     const failed = page2.locator(".rc-diagram-failed", { hasText: "broken diagram" });

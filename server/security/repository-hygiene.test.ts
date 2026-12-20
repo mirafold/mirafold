@@ -5,14 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { atSecurityFloor, securityFloors } from "../testing/dependency-security";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const require = createRequire(import.meta.url);
-
-const qsAtSecurityFloor = (version: string): boolean => {
-  const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
-  return major > 6 || (major === 6 && (minor > 16 || (minor === 16 && patch >= 0)));
-};
 
 test("DA.5: Git ignores dotenv secret-name variants while retaining the public root template", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mirafold-ignore-"));
@@ -46,16 +42,22 @@ test("DA.5: Git ignores dotenv secret-name variants while retaining the public r
   }
 });
 
-test("DA.5: the production lock keeps qs on the advisory-patched line", () => {
-  const lock = readFileSync(path.join(ROOT, "yarn.lock"), "utf8");
-  const locked = [...lock.matchAll(/^(?:qs@|"qs@)[^\n]*:\n  version "([^"]+)"/gm)].map(
-    (match) => match[1],
-  );
-  assert.ok(locked.length > 0, "a production qs lock entry exists");
-  for (const version of locked) {
-    assert.ok(qsAtSecurityFloor(version), `locked qs ${version} is below the 6.16.0 security floor`);
-  }
+// Check every matching stanza: upgrading a direct dependency can leave an
+// older, vulnerable copy under a different transitive selector.
+const lock = readFileSync(path.join(ROOT, "yarn.lock"), "utf8");
+for (const [name, floor] of Object.entries(securityFloors)) {
+  test(`dependency security: every locked ${name} meets ${floor}`, () => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const stanza = new RegExp(`^(?:${escaped}@|"${escaped}@)[^\\n]*:\\n  version "([^"]+)"`, "gm");
+    const locked = [...lock.matchAll(stanza)].map((match) => match[1]!);
+    assert.ok(locked.length > 0, `${name} has a lock entry`);
+    for (const version of locked) {
+      assert.ok(atSecurityFloor(version, floor), `locked ${name} ${version} is below ${floor}`);
+    }
+  });
+}
 
+test("the installed qs meets its security floor", () => {
   const installed = (require("qs/package.json") as { version: string }).version;
-  assert.ok(qsAtSecurityFloor(installed), `installed qs ${installed} is below the 6.16.0 security floor`);
+  assert.ok(atSecurityFloor(installed, securityFloors.qs!), `installed qs ${installed} is below ${securityFloors.qs}`);
 });
