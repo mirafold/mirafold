@@ -185,9 +185,13 @@ test("TF5.1 inspection during movement: an open call stays open as neighbours gr
     assert.equal(await page.locator(".tool-activity-group").count(), 1);
     assert.match(await page.locator(".tool-activity-summary").innerText(), /Read 2 files · 1 search/);
     assert.equal(await page.locator(".thinking-block").count(), 0, "interior reasoning rides inside the group");
-    // Each item opens independently, including reasoning inside a group.
+    // One expansion reveals untouched calls and reasoning; each child can
+    // still be collapsed independently and that explicit choice persists.
     await page.locator(".tool-activity-head").click();
     assert.equal(await page.locator(".tool-activity-calls .tool-block").count(), 3);
+    assert.equal(await page.locator(".tool-activity-calls .tool-body").count(), 3);
+    assert.equal(await page.locator(".tool-activity-calls .thinking-text").count(), 1);
+    await page.locator(".tool-activity-calls .thinking-head").click();
     assert.equal(await page.locator(".tool-activity-calls .thinking-text").count(), 0);
     await page.locator(".tool-activity-calls .thinking-head").click();
     assert.equal(await page.locator(".tool-activity-calls .thinking-text").count(), 1);

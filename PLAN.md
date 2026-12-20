@@ -1,5 +1,70 @@
 # Mirafold — Build Plan
 
+## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
+
+Branch `refactor/response-disclosure-controls` starts from refreshed `next`
+at `933a7de`. Kyle requested planning and implementing inline text controls
+in place of the response's small disclosure carets.
+
+Verified starting state: `OutputZone.tsx` owns `ThinkingBlock`,
+`ToolActivityGroup`, and `SubagentDeck`; `ToolBlock.tsx` owns individual
+calls and the native `details` element for original edit input. Tool and
+activity headings use triangle glyphs; reasoning uses a star and a
+"Thinking" label. Opening routine activity currently reveals calls and
+interior reasoning behind additional closed controls. Explicit choices are
+already keyed by wire identity in the per-session disclosure store.
+
+Modify those existing components, their transcript/tool styles, and the
+affected browser tests. Add regression coverage for labelled controls and
+group expansion; no new package or application subsystem is needed.
+Keep agent execution, protocol, projection/group membership, session-storage
+format, edit previews, command outcomes, error defaults, and retained output
+behaviorally unchanged. This phase does not change folder-tree/navigation
+carets, add a global disclosure setting, or introduce a separate panel.
+
+- [x] **RD.1 — Label the inline controls.** Use Show/Hide reasoning,
+  Show/Hide details for calls, routine groups and tasks (the task's title
+  specifies report and activity), and Show/Hide original input for edit arguments. Preserve
+  running state and readable summaries, native button keyboard operation,
+  expanded state, focus visibility, and phone-sized targets. Inspect the
+  current and resulting desktop/phone renderings.
+- [x] **RD.2 — Open routine group contents in one action.** Once a group
+  opens, untouched calls and interior reasoning are visible immediately.
+  Previously saved child choices still win; each child remains independently
+  collapsible, and explicit parent collapse still wins over open children.
+  Task reports remain immediately visible when their own control opens;
+  child tools retain previews and individual controls.
+- [x] **RD.3 — Verify and prepare the pull request.** Exercise keyboard and
+  touch controls, live-to-settled transitions, session switching/replay,
+  retained/truncated output, errors, edit previews, and original input. Run
+  typecheck, applicable unit/browser tests, build, accessibility checks, and
+  inspect screenshots for desktop and phone. Update the architecture's
+  disclosure contract, push a signed-off commit and PR to `next`, and address
+  confirmed review/CI findings. Leave production deployment for the later
+  release; merge follows the repository's explicit approval rule.
+
+Done when response content uses labelled controls without triangle markers,
+routine groups expose untouched contents on the first expansion, explicit
+choices survive replay, and the verification above passes.
+
+Completed December 19: typecheck and build pass. All 1,388 permitted unit
+cases pass (ten dotenv-related or repository-inspection suites excluded
+locally), including 100 focused component/projection/disclosure cases.
+Twenty browser cases pass: two new desktop-keyboard/phone-touch regressions,
+eight transcript scenarios, eight shell interaction scenarios, and two
+native edit-preview scenarios. The affected controls pass axe checks and
+horizontal-overflow checks; phone targets measure at least 44 CSS pixels.
+Before/after desktop and phone screenshots were inspected. A final layout
+adjustment keeps text actions beside their summaries; both new browser
+cases and the affected shell interaction pass on the final build.
+
+Executable changes are limited to the existing response components and
+their styles. Test changes add `response-disclosures.e2e.ts` and update two
+existing suites for direct group expansion. Documentation changes are this
+phase and the architecture's disclosure contract. No dependencies were
+added. Full remote CI and automated review remain PR merge gates, recorded
+on the pull request rather than asserted by this local validation record.
+
 ## Phase AC — Current-agent compatibility (Kyle-directed, December 2026)
 
 Branch `fix/agent-compatibility-2026-12-19` starts from `next` at `c2d292a`.

@@ -124,7 +124,7 @@ test("provider completions open before submit, transcript click focuses, and set
       const failing = page2.locator(".tool-group .tool-block.is-error");
       assert.match(await failing.innerText(), /No matching test file/);
       assert.equal(
-        await page2.locator(".thinking-block", { hasText: "Thinking" }).count(),
+        await page2.locator(".thinking-block").count(),
         0,
         "the reasoning between two routine calls rides inside the group, not loose",
       );
@@ -147,7 +147,6 @@ test("provider completions open before submit, transcript click focuses, and set
       assert.equal(await page2.locator(".tool-activity-calls .tool-block").count(), 3);
       const thinkingInGroup = page2.locator(".tool-activity-calls .thinking-block");
       assert.equal(await thinkingInGroup.count(), 1, "the group's expansion replays the reasoning in place");
-      await thinkingInGroup.locator(".thinking-head").click();
       assert.match(await thinkingInGroup.locator(".thinking-text").innerText(), /Weighing which check/);
       assert.equal(
         await page2.locator(".tool-block", { hasText: "yarn typecheck" }).locator(".tool-body").count(),

@@ -241,7 +241,7 @@ deliberately narrow:
   shell text) collapses to one line such as "Read 8 files · 3 searches"
   ([`tool-visibility.ts`](../web/src/transcript/tool-visibility.ts)). Reasoning
   between two routine calls rides inside that group; leading or trailing
-  reasoning is its own collapsed "Thinking" control.
+  reasoning is its own collapsed "Show reasoning" control.
 - **Command rows carry outcomes.** `tool_result.exitCode` and `durationMs`
   are independent of `isError` (a nonzero exit that ran is not an error); a
   collapsed row previews the last non-empty lines.
@@ -279,6 +279,13 @@ deliberately narrow:
   ([`disclosure-store.ts`](../web/src/transcript/disclosure-store.ts)). Each
   item's own default applies until the reader opens or closes it.
   Nothing about disclosure reaches other viewers or the daemon.
+  Response controls use explicit Show/Hide reasoning or details labels,
+  without triangle markers. Opening a routine group reveals untouched calls
+  and interior reasoning immediately; saved child choices still win. A
+  parent can be closed even with open descendants. Task details show the
+  report first and retain each child tool's normal preview/default. Original
+  edit arguments use a separate Show/Hide original input button, leaving the
+  readable diff primary.
 
 Browser modules follow the same ownership boundaries:
 [`transport/`](../web/src/transport/) owns daemon and relay connectivity;
