@@ -1,0 +1,7 @@
+{
+  "codex": { "package": "@openai/codex", "version": "0.179.0" },
+  "gemini": { "package": "@google/gemini-cli", "version": "0.74.1" },
+  "claude": { "package": "@anthropic-ai/claude-agent-sdk", "version": "0.3.353" },
+  "opencode": { "package": "opencode-ai", "version": "1.19.6", "linuxPackage": "opencode-linux-x64" },
+  "opencodeV2": { "package": "@opencode/cli", "version": "2.6.5", "status": "observed, unsupported; requires the adapter migration recorded in PLAN.md" }
+}

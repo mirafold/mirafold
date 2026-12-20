@@ -1875,6 +1875,42 @@ test("a retried engine error and a warning are attributed notices; the turn keep
   s.close();
 });
 
+test("provider authentication recovery is attributed progress and preserves the turn", async () => {
+  const { s, msgs, awaitTurnEnd } = makeSession([
+    ["turn/started", {}],
+    ["modelProvider/authRecoveryStarted", { provider: "fixture", message: "Refreshing credentials." }],
+    ["modelProvider/authRecoveryCompleted", { provider: "fixture", message: "Credentials refreshed." }],
+    ["modelProvider/authRecoveryStarted", { message: "" }],
+    ["modelProvider/authRecoveryCompleted", { message: { unsafe: "not text" } }],
+    ["item/completed", { item: { type: "agentMessage", id: "recovered", text: "The answer." } }],
+    DONE,
+  ]);
+  s.pushPrompt("go");
+  await awaitTurnEnd();
+  assert.deepEqual(msgs.filter((m) => m.type === "notice").map((m) => [m.text, m.kind, m.source]), [
+    ["Refreshing credentials.", "retry", "codex"],
+    ["Credentials refreshed.", "info", "codex"],
+  ]);
+  assert.ok(msgs.some((m) => m.type === "text_delta" && m.text === "The answer."));
+  assert.equal(msgs.filter((m) => m.type === "turn_end").length, 1);
+  assert.ok(!msgs.some((m) => m.type === "error"));
+  s.close();
+});
+
+test("both authentication recovery diagnostics use the provider redactor", () => {
+  const emitted: WireMsg[] = [];
+  const mapper = new CodexEventMapper({
+    emit: (m) => emitted.push(m as WireMsg), workspaceDir: tmp, modelName: () => undefined,
+    providerDiagnostic: (value) => String(value).replaceAll("private-endpoint", "[selected endpoint]"),
+  });
+  for (const state of ["Started", "Completed"]) {
+    mapper.handle(`modelProvider/authRecovery${state}`, { message: "provider private-endpoint" });
+  }
+  assert.deepEqual(emitted.map((m) => m.type === "notice" ? m.text : m.type), [
+    "provider [selected endpoint]", "provider [selected endpoint]",
+  ]);
+});
+
 test("a failed Mirafold MCP startup surfaces Codex's exact diagnostic", async () => {
   const { s, msgs, awaitTurnEnd } = makeSession([
     ["mcpServer/startupStatus/updated", {
@@ -2733,6 +2769,9 @@ test("agent-message prose carries the engine's phase; a plan streams as commenta
     ["item/started", { item: { type: "plan", id: "p1", text: "" } }],
     ["item/plan/delta", { itemId: "p1", delta: "1. read 2. fix" }],
     ["item/completed", { item: { type: "plan", id: "p1", text: "1. read 2. fix" } }],
+    ["item/started", { item: { type: "agentMessage", id: "pa1", text: "", phase: "partial_answer" } }],
+    ["item/agentMessage/delta", { itemId: "pa1", delta: "First finding. " }],
+    ["item/completed", { item: { type: "agentMessage", id: "pa1", text: "First finding. More follows.", phase: "partial_answer" } }],
     ["item/started", { item: { type: "agentMessage", id: "f1", text: "", phase: "final_answer" } }],
     ["item/agentMessage/delta", { itemId: "f1", delta: "Fixed: " }],
     ["item/completed", { item: { type: "agentMessage", id: "f1", text: "Fixed: the flush waits.", phase: "final_answer" } }],
@@ -2749,6 +2788,8 @@ test("agent-message prose carries the engine's phase; a plan streams as commenta
       ["Checking the watcher. ", "commentary"],
       ["Done.", "commentary"],
       ["1. read 2. fix", "commentary"],
+      ["First finding. ", "partial"],
+      ["More follows.", "partial"],
       ["Fixed: ", "final"],
       ["the flush waits.", "final"],
     ],
@@ -2761,6 +2802,25 @@ test("agent-message prose carries the engine's phase; a plan streams as commenta
       ["config key x is unknown", "warning", "codex"],
     ],
   );
+  s.close();
+});
+
+test("a child's partial answer keeps its phase without becoming its terminal report", async () => {
+  const { s, msgs, awaitTurnEnd } = makeSession([
+    spawned("CHILD"),
+    childItem("CHILD", { type: "agentMessage", id: "cp", text: "", phase: "partial_answer" }, "started"),
+    ["item/agentMessage/delta", { threadId: "CHILD", itemId: "cp", delta: "One finding. " }],
+    childItem("CHILD", { type: "agentMessage", id: "cp", text: "One finding. Still working.", phase: "partial_answer" }),
+    settled("CHILD"),
+    DONE,
+  ]);
+  s.pushPrompt("go");
+  await awaitTurnEnd();
+  assert.deepEqual(
+    msgs.filter((m) => m.type === "text_delta").filter((m) => m.text.includes("finding") || m.text === "Still working.").map((m) => [m.text, m.phase, m.parentId]),
+    [["One finding. ", "partial", "codex-agent:CHILD"], ["Still working.", "partial", "codex-agent:CHILD"]],
+  );
+  assert.equal(msgs.find((m) => m.type === "task_update" && m.state === "completed")?.report, undefined);
   s.close();
 });
 

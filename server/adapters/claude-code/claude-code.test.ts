@@ -585,7 +585,7 @@ test("interrupt: pending permission asks die as deny, engine interrupted, one tu
   const { s, msgs, captured, turnEnds, awaitMsg, awaitTurnEnd } = makeSession(() =>
     (async function* (): AsyncGenerator<SDKMsg> {
       decisions.push((await captured.options!.canUseTool!("Write", { file_path: "a" }, canOpts))!);
-      // The real SDK stops the turn on interrupt; the stub just stops yielding.
+      yield { type: "result", is_error: true, subtype: "error_during_execution", terminal_reason: "aborted_tools" };
     })(),
   );
   s.pushPrompt("go");
@@ -603,6 +603,35 @@ test("interrupt: pending permission asks die as deny, engine interrupted, one tu
   assert.ok(!msgs.some((m) => m.type === "error"));
   s.close();
 });
+
+for (const reason of ["aborted_streaming", "aborted_tools"]) {
+  test(`interrupt acknowledgment waits for the ${reason} result before ending the turn`, async () => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const { s, msgs, turnEnds, awaitMsg, awaitTurnEnd } = makeSession(
+      () => (async function* () {
+        yield streamDelta({ type: "text_delta", text: "starting" });
+        await pending;
+        yield { type: "result", is_error: true, subtype: "error_during_execution", terminal_reason: reason };
+      })(),
+      [assistant([{ type: "text", text: "next answer" }]), RESULT],
+    );
+    s.pushPrompt("first");
+    await awaitMsg((m) => m.type === "text_delta", "first turn text");
+    s.interrupt();
+    // Resolve the fake SDK's interrupt promise, without releasing its result.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(turnEnds(), 0, "an interrupt acknowledgment is not a completed turn");
+    release();
+    await awaitTurnEnd();
+    assert.ok(!msgs.some((m) => m.type === "error"), "native cancellation is not an execution failure");
+    s.pushPrompt("second");
+    await awaitTurnEnd(2);
+    assert.ok(msgs.some((m) => m.type === "text_delta" && m.text === "next answer"));
+    assert.equal(turnEnds(), 2);
+    s.close();
+  });
+}
 
 test("close() is quiet: no error from the ending stream, later prompts are dropped", async () => {
   const { s, msgs, captured } = makeSession();

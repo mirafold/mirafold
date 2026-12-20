@@ -98,7 +98,7 @@ const storedWireMessageSchema = z.discriminatedUnion("type", [
       type: z.literal("text_delta"),
       text: z.string(),
       parentId: idSchema.optional(),
-      phase: z.enum(["commentary", "final"]).optional(),
+      phase: z.enum(["commentary", "partial", "final"]).optional(),
       seq: sequenceSchema,
     })
     .strict(),

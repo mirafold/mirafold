@@ -1,5 +1,127 @@
 # Mirafold — Build Plan
 
+## Phase AC — Current-agent compatibility (Kyle-directed, December 2026)
+
+Branch `fix/agent-compatibility-2026-12-19` starts from `next` at `c2d292a`.
+Kyle authorized addressing upstream compatibility before further product work.
+Scope: the four existing adapters, their native protocols, render/permission/
+edit/task/interrupt/resume behavior, and recurring compatibility verification.
+No release or production deployment belongs to this pass.
+
+Verified starting state: installed Codex 0.179.0, Gemini CLI 0.74.1, and
+OpenCode 1.19.6; the repository pins Claude Agent SDK 0.3.353, which is current
+on npm. OpenCode's upstream latest release is 2.6.5 while its `opencode-ai`
+npm package remains on 1.19.6. The current Codex-generated schema differs from
+the committed digest (nine notifications, additional item fields, and the
+`partial_answer` message phase). The existing drift assertion lives only in
+the optional live suite. These are verified interface/coverage gaps;
+user-visible breakage must be reproduced before changing production behavior.
+
+Confirmed and corrected so far:
+- Codex `partial_answer` lost its phase in root and child text. Added the
+  additive `partial` phase through mapper, transcript, and checkpoint schema.
+  The failing regressions now pass; all 220 related unit cases passed.
+- Codex authentication recovery notifications became unsupported-event
+  warnings. Both now carry the engine's attributed, redacted status messages.
+- The Codex v2 aggregate omits server requests. The digest generator had
+  silently recorded zero approvals. It now reads `ServerRequest.json`, rejects
+  empty protocol surfaces, and records the approval payload fields. Current
+  digest: 19 item kinds, 88 notifications, 10 request methods. Existing
+  unsupported request surfaces remain explicitly rejected, not auto-approved.
+- OpenCode 1.19.6 retains a cancelled MCP initialization: the one-second
+  readiness abort caused persistent HTTP 499 responses. Independent native
+  probes reproduced cancellation versus successful initialization (1.77 s).
+  Readiness now uses the remaining overall startup budget. All 83 unit cases
+  and the native render/permission/edit/subagent/usage/resume flow pass.
+- Claude SDK 0.3.353 acknowledges interruption before publishing the aborted
+  result. The adapter's early `turn_end` let that late result overlap the
+  next prompt, and `aborted_streaming`/`aborted_tools` became execution errors.
+  Result events now own turn completion; those native cancellation reasons
+  are not presented as failures. All 46 Claude adapter tests and the native
+  render/edit/usage/resume/interrupt/recovery probe pass.
+
+Expanded native probes passed render, file changes, usage, resume,
+interruption and recovery on Gemini CLI 0.74.1, Codex 0.179.0 and Claude SDK
+0.3.353 using isolated state and local scripted providers. Local Codex command
+verification required execution outside the outer managed sandbox, which
+masks Codex's required socket directory as mode 000. The disposable Codex
+user explicitly selects workspace-write; an empty native config correctly
+denies the fixture's file write.
+Fresh cold review of the Codex delta reported no confirmed findings. The
+final independent review found a native-test teardown gap: killing only the
+fixture worker left Claude alive. Dedicated POSIX process groups now stop
+the whole fixture tree and await drained output; its bounded descendant
+regression passed independently. The corrected full diff has no remaining
+confirmed review findings.
+
+OpenCode 2.6.5 is a confirmed incompatible protocol, not merely a version
+number change: `/global/health` and `/mcp` serve HTML, `/api/info` identifies
+2.6.5, and `/api/mcp` returns a location-scoped data array with no injected
+renderer. The v1 `OPENCODE_CONFIG_CONTENT` injection is not honored by that
+API. Published v2 contracts replace message/part events with session text/tool/
+execution events and make permission replies session-scoped. This requires
+a transport, event mapper, configuration, provider-policy, and recovery
+migration, with v1 session-history migration handled deliberately. Do not
+describe v2 as compatible or auto-upgrade users into it. The current pass
+must report this boundary clearly and detect unsupported startup promptly;
+full v2 migration is a separate adapter redesign before claiming v2 support.
+Source: https://opencode.ai/docs/build/api (checked December 19, 2026).
+
+**Deferred redesign — OpenCode 2:** retain v1 support while implementing the
+v2 transport and event mapper, file-free render injection, provider-policy
+classification, session-scoped permissions, subagent attribution, interrupt
+recovery and deliberate v1 history migration. Done only when native v2 probes
+cover the same flows and its failures as v1. This is a full replacement of
+the adapter's engine-facing contracts, so it is split from the bounded
+maintenance fixes; it remains outstanding, not silently treated as fixed.
+Startup now rejects the incompatible API with the supported v1 path instead
+of mistaking HTTP 200 HTML for health and eventually reporting an MCP timeout.
+
+The new `test:agents` gate is separate from model-dependent Tier 4 and runs
+real pinned engines in PR CI. Weekly/manual runs compare upstream npm
+versions, including the separately recorded, unsupported OpenCode 2 package.
+No new application dependency was added. The test-only installations are
+the engines already integrated by the product, kept in runner temporary
+storage; the Linux tool installation added ten packages and measured
+774,688,285 bytes in node_modules. Gemini's upstream tree prints a deprecated
+`@github/keytar` notice; no new library enters Mirafold's shipped bundle.
+Schedule activation awaits the workflow
+reaching the repository's default branch. See `docs/AGENT-COMPATIBILITY.md`.
+
+- [x] **AC.1 — Establish current contracts and reproduce mismatches.**
+  Inspect official releases and installed schemas/source, then use isolated
+  native-agent probes with local scripted endpoints. Cover startup, render
+  tools, command/edit events, approvals, tasks, interruption, and recovery.
+  Distinguish unsupported upstream features from regressions in existing
+  behavior. No metered model calls or user agent-state changes.
+- [x] **AC.2 — Fix confirmed compatibility failures serially.** Name the
+  cause first; add regression coverage for each affected family; verify it
+  before starting the next fix. Preserve provider-native semantics and the
+  shared shell's trust boundary. Review batches of at most ten fixes cold.
+- [x] **AC.3 — Make compatibility checks routine.** Keep native protocol
+  checks separate from model-dependent tests, use exact tested versions, and
+  add a recurring way to detect supported upstream releases moving. A stale
+  fixture must not be mistaken for proof that a current engine still works.
+- [ ] **AC.4 — Validate the final branch and review.** Run appropriate local
+  checks and native CI, review the full delta independently, and record exact
+  versions, observed behaviors, and any environment-dependent limits.
+
+Local final validation: typecheck and build pass; 358 focused adapter,
+transcript and persistence cases pass, plus the process-tree regression.
+All seven native gate cases pass against fresh installations made with the
+CI recipe; all eight browser transcript scenarios pass. GitHub CI on the
+published branch remains the final verification step.
+
+Coverage ledger: close-read `docs/ADAPTERS.md`, Codex's changed item/notice
+mapping and schema/approval seams, Claude construction/result/interrupt paths,
+OpenCode transport readiness and both native probes, Gemini startup/config
+and headless event seams, the implicated transcript/checkpoint code, all new
+native fixtures and workflow, and `.github/workflows/ci.yml`. Other adapter
+event paths and existing tests were skimmed or exercised, not presented as
+a fresh line-by-line whole-adapter audit. Unrelated application code is
+outside this compatibility pass. Dotenv files and `decks/` remain excluded
+from all inspection and validation copies.
+
 ## Security maintenance — December 2026 (Kyle-directed)
 
 Branch `fix/security-maintenance-2026-12-19`, based on refreshed `origin/next`

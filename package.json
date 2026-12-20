@@ -65,7 +65,8 @@
     "test:ui": "yarn build && yarn -s test:ui:built",
     "test:ui:built": "node --import tsx --test --test-concurrency=1 \"server/**/*.uitest.ts\"",
     "test:ui:update-snapshots": "yarn build && MIRAFOLD_UPDATE_UI_SNAPSHOTS=1 node --import tsx --test --test-concurrency=1 \"server/testing/ui/ui-visual.uitest.ts\"",
-    "test:live": "node --import tsx --test --test-concurrency=1 \"server/**/*.ltest.ts\""
+    "test:live": "node --import tsx --test --test-concurrency=1 \"server/**/*.ltest.ts\"",
+    "test:agents": "node --import tsx --test --test-concurrency=1 server/testing/agent-compatibility.atest.ts server/adapters/opencode/opencode-live.ltest.ts"
   },
   "dependencies": {
     "@lydell/node-pty": "^1.2.0-beta.12",

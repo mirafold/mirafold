@@ -73,11 +73,12 @@ export type SessionMsgBody =
   // ignore the field and render the prose inline.
   // `phase` (optional/additive, TS.8): the engine's own classification of
   // this prose — "commentary" is interim narration ("I'm going to check the
-  // watcher…"), "final" is the answer. Codex declares it per message
+  // watcher…"), "partial" is answer text that may be followed by tools or
+  // more output, and "final" is the terminal answer. Codex declares it per message
   // (7 of 8 Codex messages are commentary); engines that don't leave it
   // unset and the browser falls back to its length heuristic. Old clients
   // ignore the field and render everything as prose.
-  | { type: "text_delta"; text: string; parentId?: string; phase?: "commentary" | "final" }
+  | { type: "text_delta"; text: string; parentId?: string; phase?: "commentary" | "partial" | "final" }
   // The selected provider's live prompt-completion catalog. This is shell
   // data, not agent-authored UI: the browser opens it as soon as the trigger
   // is typed, before anything is sent to the provider. A new message

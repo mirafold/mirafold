@@ -250,6 +250,8 @@ test("UX.8: strict checkpoint decoding accepts every persistable transcript fram
     // widening would silently strip a deck's replay — pinned here
     // (test-audit 2026-08-14).
     { type: "text_delta", text: "child narration", parentId: "t1" },
+    { type: "text_delta", text: "root partial answer", phase: "partial" },
+    { type: "text_delta", text: "child partial answer", phase: "partial", parentId: "t1" },
     { type: "thinking_delta", text: "child reasoning", parentId: "t1" },
     { type: "permission_request", tool: "bash", detail: "touch x", id: "p2", parentId: "t1" },
     { type: "notice", text: "retrying", kind: "retry", source: "codex" },

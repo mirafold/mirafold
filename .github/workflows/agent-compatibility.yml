@@ -1,0 +1,52 @@
+name: Agent compatibility
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native agents with scripted local providers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Install the recorded native engines into runner temporary storage
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import path from 'node:path';
+          const versions = JSON.parse(readFileSync('server/testing/agent-versions.json', 'utf8'));
+          const prefix = path.join(process.env.RUNNER_TEMP, 'mirafold-agent-tools');
+          const packages = [
+            `${versions.codex.package}@${versions.codex.version}`,
+            `${versions.gemini.package}@${versions.gemini.version}`,
+            `${versions.opencode.linuxPackage}@${versions.opencode.version}`,
+          ];
+          execFileSync('npm', ['install', '--prefix', prefix, '--ignore-scripts', '--no-audit', '--no-fund', ...packages], { stdio: 'inherit' });
+          appendFileSync(process.env.GITHUB_PATH, path.join(prefix, 'node_modules', '.bin') + '\n');
+          appendFileSync(process.env.GITHUB_ENV, 'MIRAFOLD_CODEX_BIN=' + path.join(prefix, 'node_modules', '.bin', 'codex') + '\n');
+          appendFileSync(process.env.GITHUB_ENV, 'MIRAFOLD_GEMINI_BIN=' + path.join(prefix, 'node_modules', '.bin', 'gemini') + '\n');
+          appendFileSync(process.env.GITHUB_ENV, 'OPENCODE_BIN=' + path.join(prefix, 'node_modules', versions.opencode.linuxPackage, 'bin', 'opencode') + '\n');
+          JS
+      # These tests use fresh agent homes and loopback scripted providers.
+      # They never load the model-dependent test:live suite or provider secrets.
+      - run: yarn test:agents
+      - name: Detect new upstream releases
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/check-agent-releases.mjs

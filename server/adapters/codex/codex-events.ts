@@ -22,6 +22,15 @@ export { STREAM_CAP_MARKER, streamCapMarker } from "../live-output";
 type Emit = (message: SessionMsg) => void;
 type ItemPhase = "started" | "completed";
 
+function messagePhase(phase: unknown): "commentary" | "partial" | "final" | undefined {
+  switch (phase) {
+    case "commentary": return "commentary";
+    case "partial_answer": return "partial";
+    case "final_answer": return "final";
+    default: return undefined;
+  }
+}
+
 /** One `ThreadItem` as it arrives — the fields the mapper reads, loosely
  *  typed on purpose: engine data is checked at use, never trusted by shape. */
 export type CodexItem = {
@@ -114,7 +123,7 @@ export class CodexEventMapper {
   private prose = new Map<string, { streamed: number; holding: boolean; pending: string }>();
   // agentMessage.phase per item id, learned at item/started (verified live
   // 2026-08-30: started carries it), so every delta is tagged as it streams.
-  private phaseOf = new Map<string, "commentary" | "final">();
+  private phaseOf = new Map<string, "commentary" | "partial" | "final">();
   // Subagent lane (TS.9): the collab call that first named a child thread is
   // its anchor row; the child's activity groups under it via parentId.
   private subagentAnchor = new Map<string, string>();
@@ -277,6 +286,17 @@ export class CodexEventMapper {
       case "guardianWarning":
         if (typeof p["message"] === "string" && p["message"]) {
           this.options.emit({ type: "notice", text: this.options.providerDiagnostic(p["message"]), kind: "warning", source: "codex" });
+        }
+        break;
+      case "modelProvider/authRecoveryStarted":
+      case "modelProvider/authRecoveryCompleted":
+        if (typeof p["message"] === "string" && p["message"]) {
+          this.options.emit({
+            type: "notice",
+            text: this.options.providerDiagnostic(p["message"]),
+            kind: method === "modelProvider/authRecoveryStarted" ? "retry" : "info",
+            source: "codex",
+          });
         }
         break;
       case "mcpServer/startupStatus/updated":
@@ -483,7 +503,7 @@ export class CodexEventMapper {
   }
 
   private onAgentMessage(item: CodexItem, phase: ItemPhase) {
-    const declared = item.phase === "commentary" ? "commentary" : item.phase === "final_answer" ? "final" : undefined;
+    const declared = messagePhase(item.phase);
     if (declared) this.phaseOf.set(item.id, declared);
     if (phase !== "completed") return;
     const text = typeof item.text === "string" ? item.text : "";
@@ -868,7 +888,7 @@ export class CodexEventMapper {
       case "plan": // the child's written plan: commentary in its lane, never its report
       case "agentMessage": {
         const declared =
-          item.type === "plan" || item.phase === "commentary" ? "commentary" : item.phase === "final_answer" ? "final" : undefined;
+          item.type === "plan" ? "commentary" : messagePhase(item.phase);
         if (declared) this.phaseOf.set(item.id, declared);
         if (phase !== "completed") return;
         const text = typeof item.text === "string" ? item.text : "";
