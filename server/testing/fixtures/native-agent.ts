@@ -21,6 +21,9 @@ if (engine === "codex") {
   // This fixture user explicitly permits edits inside its disposable project.
   // An empty native config defaults to read-only, correctly denying the test.
   writeFileSync(path.join(process.env.CODEX_HOME!, "config.toml"), 'sandbox_mode = "workspace-write"\napproval_policy = "on-request"\n');
+  // Report native sandbox startup errors before app-server reduces them to
+  // "Command denied by sandbox", which hides the runner's underlying cause.
+  execFileSync(process.env.MIRAFOLD_CODEX_BIN ?? "codex", ["sandbox", "--", "/bin/true"], { cwd: workspace, timeout: 10_000 });
 }
 const provider = await nativeProvider(engine, workspace);
 process.env.GOOGLE_GEMINI_BASE_URL = provider.endpoint;
