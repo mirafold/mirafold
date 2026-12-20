@@ -13,7 +13,7 @@ fixtures and CI installation. As checked on December 19, 2026:
 
 | Engine | Version | Native verification |
 | --- | --- | --- |
-| Codex | 0.179.0 | Render MCP, command/file write, usage, resume, interruption, recovery; generated protocol digest including approval requests |
+| Codex | 0.179.0 | Render MCP, command/file write, usage, resume after writer exit, interruption, recovery; generated protocol digest including approval requests |
 | Claude Agent SDK | 0.3.353 | Render MCP, approved file write, usage, resume, interruption, recovery |
 | Gemini CLI | 0.74.1 | Render MCP, inherited file-write approval, usage, resume, interruption, recovery |
 | OpenCode v1 | 1.19.6 | Render MCP, approval round trip, file write, subagent command and narration, usage, resume; published event/part schema |

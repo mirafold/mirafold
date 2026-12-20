@@ -1,4 +1,5 @@
 import path from "node:path";
+import { homedir } from "node:os";
 import { mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import type { SessionMsg } from "../../protocol";
@@ -69,6 +70,10 @@ export const CODEX_INSTRUCTIONS_VERSION = createHash("sha256").update(CODEX_DEVE
 // Gemini's folder gate uses. A person reads the ask, not a machine.
 const TRUST_PROMPT_TIMEOUT_MS = 5 * 60_000;
 const STARTUP_INTERRUPTED = Symbol("startup-interrupted");
+
+// A signalled app-server can still hold its thread's native writer lock.
+// Share teardown state across sessions so idle-unload/reopen also waits.
+const retiringWriters = new Map<string, Set<AppServerClient>>();
 
 type ThreadInfo = { id: string; model?: string };
 
@@ -372,7 +377,39 @@ export class CodexSession implements AgentSession {
       // word here instead (PR #122 review).
       if (!this.closed) this.abandonChildren();
     }
+    this.stopClient(client);
+  }
+
+  private writerKey(): string | undefined {
+    if (!this.threadId) return;
+    const env = this.spawnSpec.env ?? process.env;
+    const home = env.CODEX_HOME ?? path.join(env.HOME ?? env.USERPROFILE ?? homedir(), ".codex");
+    return JSON.stringify([path.resolve(this.spawnSpec.cwd ?? process.cwd(), home), this.threadId]);
+  }
+
+  private stopClient(client: AppServerClient) {
+    const key = this.writerKey();
+    if (key && !client.exited) {
+      let writers = retiringWriters.get(key);
+      if (!writers) retiringWriters.set(key, writers = new Set());
+      if (!writers.has(client)) {
+        writers.add(client);
+        const retiring = writers;
+        client.onExit(() => {
+          retiring.delete(client);
+          if (!retiring.size && retiringWriters.get(key) === retiring) retiringWriters.delete(key);
+        });
+      }
+    }
     client.kill();
+  }
+
+  private async awaitRetiringWriters() {
+    const key = this.writerKey();
+    if (!key) return;
+    for (const client of [...retiringWriters.get(key) ?? []]) {
+      if (!client.exited) await new Promise<void>((resolve) => client.onExit(() => resolve()));
+    }
   }
 
   /** The engine process is going or gone: every background child's deck
@@ -402,7 +439,7 @@ export class CodexSession implements AgentSession {
     // directly after close; every live-output track dies here, unemitted.
     this.eventMapper.discard();
     this.queue.push(CLOSE);
-    this.client?.kill();
+    if (this.client) this.stopClient(this.client);
   }
 
   private emit(msg: SessionMsg) {
@@ -501,6 +538,7 @@ export class CodexSession implements AgentSession {
       await client.request("initialize", {
         clientInfo: { name: "mirafold", title: "Mirafold", version: "0.0.1" },
       });
+      await this.awaitRetiringWriters();
       if (this.closed || turn.interrupted || this.client !== client || client.exited) {
         throw new Error("codex app-server startup was abandoned");
       }

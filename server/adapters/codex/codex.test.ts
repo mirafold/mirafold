@@ -589,6 +589,87 @@ test("Codex announces its provider resume id when the thread starts", async () =
   s.close();
 });
 
+for (const action of ["close", "interrupt"] as const) for (const cancel of [false, true]) {
+  test(`Codex ${action} waits for the retiring writer before ${cancel ? "cancelling resume" : "resuming"}`, async () => {
+    const server = fakeAppServer({ threadId: `writer-${action}-${cancel}`, killDefersExit: true, interruptCompletes: false });
+    server.turns.push(action === "close" ? [DONE] : async () => {}, [DONE]);
+    const first = new CodexSession({ workspaceDir: tmp, makeAppServer: server.makeAppServer, interruptGraceMs: 5 });
+    const firstMessages: Any[] = [];
+    first.onMessage((message) => firstMessages.push(message as Any));
+    let resumed = first;
+    try {
+      first.pushPrompt("initial turn");
+      await waitForCond(() => server.turnStarts().length === 1, "initial turn accepted");
+      if (action === "close") {
+        await waitForTurnEnds(firstMessages);
+        first.close();
+        resumed = new CodexSession({ workspaceDir: tmp, resumeId: first.resumeId, makeAppServer: server.makeAppServer });
+      } else {
+        first.interrupt();
+        await waitForTurnEnds(firstMessages);
+      }
+      const resumedMessages: Any[] = [];
+      resumed.onMessage((message) => resumedMessages.push(message as Any));
+      resumed.pushPrompt("resume while the old process is still exiting");
+      await waitForCond(() => server.clients.length === 2, "replacement client initialized");
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 0, "a signalled writer can still own the native thread lock");
+      if (cancel) {
+        resumed.interrupt();
+        await waitForTurnEnds(resumedMessages);
+      }
+      server.clients[0]!.exit();
+      if (cancel) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 0, "Stop while waiting must not resume a ghost turn");
+      } else {
+        await waitForTurnEnds(resumedMessages);
+        assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 1);
+        assert.equal(server.turnStarts().length, 2);
+        assert.ok(!resumedMessages.some((message) => message.type === "error"));
+      }
+    } finally {
+      first.close();
+      resumed.close();
+      for (const client of server.clients) client.exit();
+    }
+  });
+}
+
+test("relative Codex homes share retiring writers across workspaces", async () => {
+  const previousHome = process.env.CODEX_HOME;
+  const previousCwd = process.cwd();
+  process.chdir(tmp);
+  process.env.CODEX_HOME = "codex-home";
+  const server = fakeAppServer({ threadId: "relative-home-writer", killDefersExit: true });
+  server.turns.push([DONE], [DONE]);
+  const first = new CodexSession({ workspaceDir: path.join(tmp, "writer-a"), makeAppServer: server.makeAppServer });
+  const messages: Any[] = [];
+  first.onMessage((message) => messages.push(message as Any));
+  let resumed: CodexSession | undefined;
+  try {
+    first.pushPrompt("initial turn");
+    await waitForTurnEnds(messages);
+    first.close();
+    resumed = new CodexSession({ workspaceDir: path.join(tmp, "writer-b"), resumeId: first.resumeId, makeAppServer: server.makeAppServer });
+    resumed.onMessage((message) => messages.push(message as Any));
+    resumed.pushPrompt("resume from another workspace");
+    await waitForCond(() => server.clients.length === 2, "replacement client initialized");
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 0);
+    server.clients[0]!.exit();
+    await waitForTurnEnds(messages, 2);
+    assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 1);
+    assert.ok(!messages.some((message) => message.type === "error"));
+  } finally {
+    first.close();
+    resumed?.close();
+    for (const client of server.clients) client.exit();
+    process.env.CODEX_HOME = previousHome;
+    process.chdir(previousCwd);
+  }
+});
+
 for (const action of ["close", "interrupt"] as const) for (const accepted of [true, false]) {
   test(`a buffered guidance ${accepted ? "acknowledgment" : "rejection"} before ${action} cannot update a closed session`, async () => {
     let reply: (() => void) | undefined;

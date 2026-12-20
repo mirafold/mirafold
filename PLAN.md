@@ -119,7 +119,19 @@ reported a sandbox denial. A diagnostic-only follow-up ran
 24.04 runner (run 50583160601). This proves native sandbox initialization
 fails independently of Mirafold. The gate now selects Ubuntu 22.04; it keeps
 the preflight and workspace-write sandbox, with no host security mutations.
-The new runner's native result and final application CI are still pending.
+Ubuntu 22.04 passed the native sandbox and command/write steps, then exposed
+a separate immediate-resume failure: `already has an active writer` (run
+50583489311). `close()` and forced interruption signalled app-server but did
+not wait for its exit before another client resumed the same thread. Five
+unchanged local reruns passed, confirming this was timing-dependent. Four
+deterministic close/recovery/cancellation regressions failed before the fix
+and pass after it. Codex now tracks retiring writers by agent home and thread,
+and waits for their actual exit before resuming; Stop still cancels the wait.
+Cold review caught a relative-home sibling: resolve `CODEX_HOME` against the
+app-server's working directory, not the session's project directory. Its
+cross-workspace regression failed before that correction and passes after it.
+The native Codex flow and its adapter/transport unit tests pass locally.
+Final application CI and the corrected native gate remain pending.
 
 Coverage ledger: close-read `docs/ADAPTERS.md`, Codex's changed item/notice
 mapping and schema/approval seams, Claude construction/result/interrupt paths,
