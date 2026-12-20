@@ -103,12 +103,12 @@ const toolBlockProps = (call: {
 });
 
 /** Errors open by default; an explicit choice wins. */
-function DisclosedTool({ row, d }: { row: ToolRow; d: Disclosure }) {
+function DisclosedTool({ row, d, defaultOpen = false }: { row: ToolRow; d: Disclosure; defaultOpen?: boolean }) {
   const key = toolKey(row.toolId);
   return (
     <ToolBlock
       toggleKey={key}
-      expanded={isOpen(d, key, row.output !== undefined && row.isError === true)}
+      expanded={isOpen(d, key, defaultOpen || (row.output !== undefined && row.isError === true))}
       previewDefault={!d.choices.has(key)}
       onToggle={d.toggle}
       liveOutputAvailable={d.capabilities?.liveOutput}
@@ -148,10 +148,8 @@ const AssistantTurn = memo(function AssistantTurn({
 
 // Untouched entries keep their object identity across state updates, so the
 // memo comparison is the entry reference itself. Reasoning is collapsed
-// from its first delta (Phase TF R1): one quiet "Thinking" control, opened
-// by click or keyboard; the text never grows a paragraph in the default
-// view, and it is never re-titled — no engine here supplies a reasoning
-// title, so the label is the plain word.
+// from its first delta outside an opened routine group. The control names
+// the action, never an invented title for the engine's reasoning.
 const ThinkingBlock = memo(function ThinkingBlock({
   entry,
   expanded,
@@ -176,8 +174,8 @@ const ThinkingBlock = memo(function ThinkingBlock({
         aria-expanded={expanded}
         title={expanded ? "Hide the reasoning" : "Show the reasoning"}
       >
-        <span className="thinking-glyph" aria-hidden="true">✳</span>
-        <span>{entry.done ? "Thinking" : "Thinking…"}</span>
+        <span className="response-disclosure-label">{expanded ? "Hide reasoning" : "Show reasoning"}</span>
+        {!entry.done && <span className="thinking-state">Thinking…</span>}
       </button>
       {expanded && <div className="thinking-text">{entry.text}</div>}
     </div>
@@ -264,15 +262,17 @@ const SubagentDeck = memo(function SubagentDeck({
         title={open ? "Hide this task's report and activity" : "Show this task's report and activity"}
       >
         <span className="subagent-dot" aria-hidden="true" />
-        {s.agentType && <span className="subagent-type">{s.agentType}</span>}
-        <span className="subagent-desc">{s.description}</span>
-        <span
-          className={"subagent-live" + (s.reported ? "" : " subagent-live-inferred")}
-          title={s.reported ? undefined : "inferred from the spawn call's result — the engine reported no task state"}
-        >
-          {stateWord}
+        <span className="subagent-heading">
+          {s.agentType && <span className="subagent-type">{s.agentType}</span>}
+          <span className="subagent-desc">{s.description}</span>
+          <span
+            className={"subagent-live" + (s.reported ? "" : " subagent-live-inferred")}
+            title={s.reported ? undefined : "inferred from the spawn call's result — the engine reported no task state"}
+          >
+            {stateWord}
+          </span>
         </span>
-        <span className="subagent-caret" aria-hidden="true">{open ? "▾" : "▸"}</span>
+        <span className="response-disclosure-label">{open ? "Hide details" : "Show details"}</span>
       </button>
       <div className="subagent-deck-meta">
         <GearGlyph size="1em" /> {s.toolCount} tool{s.toolCount === 1 ? "" : "s"}
@@ -341,28 +341,30 @@ function ToolActivityGroup({ row, d }: { row: ToolFoldRow; d: Disclosure }) {
         className="tool-activity-head"
         onClick={() => d.toggle(key, !open)}
         aria-expanded={open}
-        aria-label={`${label}: ${row.summary}`}
+        aria-label={`${open ? "Hide details" : "Show details"}: ${label}, ${row.summary}`}
         title={open ? "Hide the individual calls" : "Show the individual calls"}
       >
-        <span className="subagent-caret" aria-hidden="true">{open ? "▾" : "▸"}</span>
-        <span className="tool-activity-label">
-          <GearGlyph size="1em" /> {label}
+        <span className="tool-activity-overview">
+          <span className="tool-activity-label">
+            <GearGlyph size="1em" /> {label}
+          </span>
+          <span className="tool-activity-summary">{row.summary}</span>
+          {row.targets.length > 0 && (
+            <span className="tool-activity-targets">{row.targets.map(visibleControls).join(" · ")}</span>
+          )}
         </span>
-        <span className="tool-activity-summary">{row.summary}</span>
-        {row.targets.length > 0 && (
-          <span className="tool-activity-targets">{row.targets.map(visibleControls).join(" · ")}</span>
-        )}
+        <span className="response-disclosure-label">{open ? "Hide details" : "Show details"}</span>
       </button>
       {open && (
         <div className="tool-activity-calls">
           {items.map((item) =>
             item.kind === "tool" ? (
-              <DisclosedTool key={item.tool.id} row={item.tool} d={d} />
+              <DisclosedTool key={item.tool.id} row={item.tool} d={d} defaultOpen />
             ) : (
               <ThinkingBlock
                 key={item.thinking.id}
                 entry={item.thinking}
-                expanded={isOpen(d, thinkKey(item.thinking))}
+                expanded={isOpen(d, thinkKey(item.thinking), true)}
                 onToggle={d.toggle}
               />
             ),

@@ -422,9 +422,8 @@
 }
 
 /* ---- Thinking ------------------------------------------------
-   The model's reasoning, full fidelity: streams dim and italic while the
-   turn runs, folds to one clickable line once real output starts.
-   Collapsed is fine — invisible is not. */
+   Reasoning stays behind a labelled control until requested, or until its
+   routine activity group opens. Streaming state remains visible. */
 
 /* Engine-declared commentary (Codex's `phase: commentary`) that nothing
    followed, so it never folded into an activity record: narration, not the
@@ -446,19 +445,17 @@
   border-left: 2px solid var(--border-2);
 }
 
-/* Phase TF R1: reasoning is collapsed from its first delta — one quiet
-   "Thinking" line, a control the reader opens; the text never grows a
-   paragraph in the default view. */
 .thinking-head {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 0;
+  min-height: 28px;
+  padding: 4px 0;
   background: transparent;
   border: 0;
   color: var(--fg-dimmer);
-  font-family: var(--font-mono);
-  font-size: 0.8em;
+  font-family: var(--font-ui);
+  font-size: 0.9em;
   cursor: pointer;
   text-align: left;
 }
@@ -467,7 +464,12 @@
   color: var(--fg-dim);
 }
 
-.thinking-streaming .thinking-glyph {
+.thinking-state {
+  margin-left: 4px;
+  font-size: 0.9em;
+}
+
+.thinking-streaming .thinking-state {
   animation: pulse 1.4s ease-in-out infinite;
 }
 

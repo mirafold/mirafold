@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import type { ToolAction } from "@protocol";
 import { prepareEditInput, editPreview, type EditInput, type EditFile } from "./edit-input";
 import { visibleControls } from "../visible-controls";
@@ -97,7 +97,6 @@ export const ToolBlock = memo(function ToolBlock({
         aria-expanded={expanded}
         title={expanded ? "Hide this call's details" : "Show this call's details"}
       >
-        <span className="tool-caret" aria-hidden="true">{running ? "•" : expanded ? "▾" : "▸"}</span>
         <span className="tool-name">{visibleControls(name)}</span>
         {detail && <span className="tool-detail">{visibleControls(detail)}</span>}
         {change && (
@@ -113,6 +112,7 @@ export const ToolBlock = memo(function ToolBlock({
         {!running && durationMs !== undefined && (
           <span className="tool-duration" title="duration reported by the engine">{formatDuration(durationMs)}</span>
         )}
+        <span className="response-disclosure-label">{expanded ? "Hide details" : "Show details"}</span>
       </button>
       {showEdit && (
         <div className="tool-edit-preview">
@@ -253,11 +253,21 @@ function EditFileView({ file, applied }: { file: EditFile; applied: boolean }) {
 }
 
 function ToolInput({ input, prepared, applied }: { input: Record<string, unknown>; prepared?: EditInput; applied: boolean }) {
+  const [showOriginal, setShowOriginal] = useState(false);
   return (
     <div className="tool-input">
       {prepared && !prepared.unavailable ? <>
         {prepared.files.map((file, i) => <EditFileView key={i} file={file} applied={applied} />)}
-        <details className="tool-parameters"><summary>Original input</summary><pre className="tool-code">{visibleControls(JSON.stringify(input, null, 2))}</pre></details>
+        <div className="tool-parameters">
+          <button
+            className="tool-parameters-toggle response-disclosure-label"
+            aria-expanded={showOriginal}
+            onClick={() => setShowOriginal(!showOriginal)}
+          >
+            {showOriginal ? "Hide original input" : "Show original input"}
+          </button>
+          {showOriginal && <pre className="tool-code">{visibleControls(JSON.stringify(input, null, 2))}</pre>}
+        </div>
       </> : <pre className="tool-code">{visibleControls(JSON.stringify(input, null, 2))}</pre>}
     </div>
   );
