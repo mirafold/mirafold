@@ -14,25 +14,33 @@ will also target `next`; release happens after the batch is ready.
   transitives; the production Yarn audit is zero. Typecheck, build, focused
   schema tests and 27 integration cases pass. Lockfile regression checks
   cover every matching stanza, not only direct dependency selectors.
-  Cold review also found the separate consumer-upgrade blocker below.
-- [ ] **Required follow-up before release: npm 12 consumer upgrades.** An
-  existing npm consumer lock can retain vulnerable transitive copies because
-  a dependency's `overrides` do not apply to its consumer. This was proved
-  using actual script-disabled installs from the old lock, including the
-  Claude SDK's hoisted MCP peer. Raising direct minima alone still retained
-  `@hono/node-server@1.19.20`. npm 12 removed shrinkwrap support. Bundling only
-  MCP/Express fixed Mirafold's direct imports but left the Claude peer's old
-  tree; including Claude also bundled host-only executables and produced a
-  160 MB archive despite `--omit=optional`. All attempted packaging changes
-  were removed. **Reason for a separate maintenance branch:** a correct
-  distribution change must preserve the documented cross-platform native
-  engine selection; shipping the tested host-specific bundle would violate
-  that contract. Resolve the consumer lock/installation migration and verify
-  fresh plus existing consumers (including Desktop) before deployment. The
-  clean repository audit is not proof that old consumer locks are repaired.
+  Cold review also identified the consumer-upgrade issue addressed below.
+- [x] **npm consumer upgrades.** A consumer lock could retain vulnerable
+  transitive copies because dependency-level overrides do not apply. The
+  server now bundles locked JavaScript dependencies and carries the Claude
+  SDK's files unchanged under `dist-server/vendor/claude-agent-sdk/`. Native
+  PTY/watcher packages remain normal runtime dependencies; all eight Claude
+  platform packages are optional dependencies pinned to SDK 0.3.353. Existing
+  adapter event handling was adjusted to the SDK's current event types, and
+  conversation reset events update the persisted provider identity and clear
+  stale per-conversation tool state. No new direct library was added.
+  The actual npm 12 upgrade test first installs MCP 1.29.0, Hono 4.13.7,
+  its adapter 1.19.20 and qs 6.16.0 from the old lock; upgrading removes that
+  external tree. Both upgraded and fresh consumers load the SDK and native
+  modules. The regression driver and old lock fixture now run in CI.
+- [ ] **Desktop test-harness follow-up before release.** Linux Electron
+  Builder preserves the final bundle and SDK files. The packaged daemon,
+  native modules, render-MCP handshake, authentication, and process-tree
+  shutdown passed the existing Desktop probes with test clients resolved from
+  the test checkout. Desktop's current smoke script and one test import `ws`
+  and MCP from Mirafold's former hoisted transitive dependencies. A subsequent
+  Desktop maintenance branch must declare those test dependencies and resolve
+  them from its test installation. The product artifact required no Desktop
+  runtime changes. Native Windows packaging remains a Windows-runner check.
 - [x] **Browser and development dependencies.** Updated affected Vite,
   Electron, shell-quote, source-map-js, Undici, semver, DOMPurify and KaTeX.
-  The full Yarn audit now reports zero advisories across 473 dependencies.
+  The full Yarn audit now reports zero advisories across 481 dependencies
+  after the SDK update.
   Mermaid now builds from locked modules using the existing esbuild dependency:
   its old 11.16.1 prebuilt runtime embedded DOMPurify 3.4.0, and 11.17.2's
   prebuilt still embeds 3.4.12. No new direct package was added. Mermaid's
@@ -50,14 +58,20 @@ will also target `next`; release happens after the batch is ready.
   Kyle explicitly authorized completing this work without further routine
   permission requests; no release or production deployment is authorized now.
 
-Validation: typecheck and production build pass; 1,484 permitted unit
-tests and all 199 server integration tests pass. The final 20-file package is
-1.48 MB compressed, contains the built diagram runtime and current notices,
-and has no dotenv paths or bundled node_modules. Cold review found a notice
-inventory error for nested D3 versions: the generator now resolves dependencies
-from each parent package and preserves each version. Its 222-version inventory
-regenerates identically; the runtime test checks every bundled version. The
-reviewer verified the correction and all six omission-test variations.
+Validation of the installation follow-up: typecheck, the server build,
+1,490 permitted unit tests, all 44 Claude adapter cases, the real npm 10 and 12
+fresh/upgrade gate, the packaged checkpoint/recovery case and all six
+Electron render-MCP cases pass. The server inventory contains 78 JavaScript
+packages; generated notices cover 319 package versions including installed
+optional peers. The SDK's source and license files retain their original
+bytes. The full source Yarn audit reports zero advisories across 481 packages.
+The measured 54-file archive is 3,807,807 bytes compressed; native engines are
+selected at install time and are not embedded in the portable archive.
+Cold review found and verified corrections for stale checklist/task identities
+after a conversation reset and Windows npm test launching. The upgrade gate
+checks every remaining lock entry, including nested copies. All 199 server
+integration cases pass. GitHub CI for the new commit must pass before merge;
+its result is recorded on PR #133.
 
 The full browser run passed 165/170 cases. Its five failures were diagnosed
 and corrected, then all five passed focused reruns: three direct-esbuild

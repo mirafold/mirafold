@@ -150,6 +150,8 @@ jobs:
       # daemon's header never reaches the probe (first CI run, 2026-08-04).
       # Dev machines always have a build; CI checkouts start without one.
       - run: yarn build
+      - name: Fresh and existing npm consumers
+        run: npm exec --yes --package=npm@12.2.3 -- yarn tsx scripts/check-package-upgrade.ts
       # Tier 2, complete — including relay-service.itest.ts, which runs a real
       # daemon against the real sibling relay and carries the contract guard.
       - name: Tier 2 (integration, real daemon + sockets)

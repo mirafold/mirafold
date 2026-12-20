@@ -67,7 +67,7 @@ Three mechanics to know:
    holds the release you want.
 2. **Cut the release branch**: `git switch -c release/x.y.z origin/next`.
    On it, regenerate the bundled-license notices and commit any change —
-   `node scripts/third-party-notices.mjs` (required whenever a browser-side
+   `node scripts/third-party-notices.mjs` (required whenever a bundled
    dependency moved; CI fails the release if the file is stale).
 3. **Bump the version** in `package.json` to `x.y.z` on that branch — commit
    `release: vx.y.z` (signed off). npm refuses to republish an existing

@@ -1029,6 +1029,70 @@ test("TS.12: an SDK message kind the ledger leaves unmapped is reported once, ne
   s.close();
 });
 
+test("SDK conversation resets replace the resume identity and discard old tool state", async () => {
+  const freshId = "22222222-2222-4222-8222-222222222222";
+  const { s, msgs, awaitTurnEnd } = makeSession([
+    { type: "system", subtype: "init", session_id: "old-session" },
+    assistant([{ type: "tool_use", id: "old-call", name: "Read", input: { file_path: "old.txt" } }]),
+    assistant([{ type: "tool_use", id: "old-task", name: "TaskCreate", input: { subject: "old task" } }]),
+    { type: "system", subtype: "task_started", task_id: "reused", tool_use_id: "old-anchor" },
+    { type: "system", subtype: "task_started", task_id: "hidden", skip_transcript: true },
+    streamDelta({ type: "text_delta", text: "old context" }),
+    { type: "conversation_reset", new_conversation_id: freshId, trigger: "clear" },
+    user([{ type: "tool_result", tool_use_id: "old-call", content: "stale result" }]),
+    assistant([{ type: "tool_use", id: "new-task", name: "TaskCreate", input: { subject: "new task" } }]),
+    assistant([{ type: "tool_use", id: "update-task", name: "TaskUpdate", input: { taskId: "1", status: "completed" } }]),
+    { type: "system", subtype: "task_started", task_id: "reused", tool_use_id: "new-anchor" },
+    { type: "system", subtype: "task_started", task_id: "hidden", tool_use_id: "visible-anchor" },
+    assistant([{ type: "text", text: "new context" }]),
+    { type: "tool_use_summary", summary: "already displayed" },
+    RESULT,
+  ]);
+  const ids: string[] = [];
+  s.onResumeId((id) => ids.push(id));
+  try {
+    s.pushPrompt("go");
+    await awaitTurnEnd();
+    assert.equal(s.resumeId, freshId);
+    assert.deepEqual(ids, ["old-session", freshId]);
+    assert.equal(msgs.some((m) => m.type === "tool_result" && m.id === "old-call"), false);
+    const list = msgs.filter((m) => m.type === "render" && m.component === "todo-list").at(-1);
+    assert.deepEqual(list?.props.todos, [{ content: "new task", status: "completed" }]);
+    assert.deepEqual(msgs.filter((m) => m.type === "task_update").map((m) => m.id), ["old-anchor", "new-anchor", "visible-anchor"]);
+    assert.ok(msgs.some((m) => m.type === "text_delta" && m.text === "new context"));
+    assert.deepEqual(msgs.filter((m) => m.type === "notice").map((m) => m.text), [
+      "Claude Agent reset the conversation context.",
+    ]);
+  } finally {
+    s.close();
+  }
+});
+
+test("SDK conversation resets deny pending permissions even for an unrecognized reset trigger", async () => {
+  const decisions: { behavior: string }[] = [];
+  const canOpts = { signal: new AbortController().signal, toolUseID: "old-call", requestId: "old-ask" };
+  const { s, msgs, captured, awaitMsg, awaitTurnEnd } = makeSession(() =>
+    (async function* (): AsyncGenerator<SDKMsg> {
+      const pending = captured.options!.canUseTool!("Write", { file_path: "a" }, canOpts);
+      await awaitMsg((m) => m.type === "permission_request", "permission_request");
+      yield { type: "conversation_reset", new_conversation_id: "new-conversation", trigger: "future-reset" };
+      decisions.push((await pending)!);
+      yield RESULT;
+    })(),
+  );
+  try {
+    s.pushPrompt("go");
+    await awaitTurnEnd();
+    assert.equal(decisions[0].behavior, "deny");
+    const ask = msgs.find((m) => m.type === "permission_request")!;
+    assert.deepEqual(msgs.filter((m) => m.type === "permission_resolved").map((m) => [m.id, m.allow]), [[ask.id, false]]);
+    s.resolvePermission(ask.id, true);
+    assert.equal(decisions[0].behavior, "deny");
+  } finally {
+    s.close();
+  }
+});
+
 test("TF2.1: TaskOutput and TaskStop are ordinary calls with inspectable results; checklist CRUD still folds", async () => {
   const { s, msgs, awaitTurnEnd } = makeSession([
     assistant([{ type: "tool_use", id: "c1", name: "TaskCreate", input: { subject: "run the suite" } }]),

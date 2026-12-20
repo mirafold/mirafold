@@ -18,5 +18,5 @@
       "@relay-crypto": ["./server/relay/relay-crypto.ts"]
     }
   },
-  "include": ["server", "web/src", "vite.config.ts"]
+  "include": ["server", "web/src", "vite.config.ts", "scripts/check-package-upgrade.ts"]
 }

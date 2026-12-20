@@ -10,59 +10,59 @@
     package-manager-detector "^1.3.0"
     tinyexec "^1.0.1"
 
-"@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-darwin-arm64/-/claude-agent-sdk-darwin-arm64-0.3.201.tgz#25b8ba6edfb2254d5d1ccef5a03b65e516a0915f"
-  integrity sha512-8Mcb3BDyKUGfJWFFTWwt+at37lbDH3ZwVtUNPWGG1toZ75RDCJry5U4kXRvQ2xokvJQlA0E+eNp6keWe5ZH22Q==
+"@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-darwin-arm64/-/claude-agent-sdk-darwin-arm64-0.3.353.tgz#c7e5fa9e58ff0b35543e10bcae5ee3b4320401da"
+  integrity sha512-PrZoJvdaWRwgDa/9bxAuXzeuYWcK4p833K5q9q9ESGD6MXEgEnwzNzgLdzQS6nZE+t67Dh8i6Gi2GZDd9+DlCg==
 
-"@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-darwin-x64/-/claude-agent-sdk-darwin-x64-0.3.201.tgz#d0972fc08a46df46b745b763ba2cb211d67421b3"
-  integrity sha512-TFR2bu0+ml3RHoMrtsgD0qDK5Oknw8kYGBV7qpQHn+IWmE96gnHhogG1LpJwpHtni08XkJIjfWk1DdlsUYtRkQ==
+"@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-darwin-x64/-/claude-agent-sdk-darwin-x64-0.3.353.tgz#292961ebe45f1226101fd7b79438720502bdeaea"
+  integrity sha512-HAikHkZy0gjDn+70ivuB1PipiUOvdbIG3nRZ5yn69fcinG2b+++UOFs6DE9BcLfSLRHRUILP1kFgVwiiVMDx5w==
 
-"@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-arm64-musl/-/claude-agent-sdk-linux-arm64-musl-0.3.201.tgz#cddc09de53e60ddd8189bf41c0590ffde8744223"
-  integrity sha512-EiqbpfJIpChfkn+8Uj061Qjyw0eaRcOXtdrvVuHANyj8ZErVOr8HlH6op9PSeIUa9TX0m2+tNgKPQvOGseQckA==
+"@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-arm64-musl/-/claude-agent-sdk-linux-arm64-musl-0.3.353.tgz#79e2a9d4a2f67ef086bd09138f9604a63f77a454"
+  integrity sha512-1Zdt+d5+pcHVR10cjx1EU0HydXZCm6e50dP89lJU9oF0/IFUK/6+As0CgL90ivKuicnpbyZjesXYDDrXldIOtg==
 
-"@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-arm64/-/claude-agent-sdk-linux-arm64-0.3.201.tgz#a0d1af38c67252b8d00daee9ce3425b67802652c"
-  integrity sha512-mShTo3MwF0gkN4dDw78wWJiB6aBDVRkl81cnApvoBofpdyUBYgm9Gw16CCjDTgelMKeBFqN6ErJpwjI3wbP00A==
+"@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-arm64/-/claude-agent-sdk-linux-arm64-0.3.353.tgz#a57b69ddb23906d65ec7c9740f89d1edce17070d"
+  integrity sha512-H0/BS6MeTSNRFuza4Pd1fw5X7L5zyz+vP6P6fpI+FTXN2oS8lpGVecwblvet7oy7hx5VZ1TpGCYrq7GhtuaTkw==
 
-"@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-x64-musl/-/claude-agent-sdk-linux-x64-musl-0.3.201.tgz#ca10e1e16049774ff2b4d574cee22d2ce0bb880b"
-  integrity sha512-IbxnzO5UCbqbm2TnzCHkSyJorAFw2isdKdIsFCTxJJjSs3ZC+v3LC1QSUiVCx0qi+CV6w3MKx6mLI11mrvhbbQ==
+"@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-x64-musl/-/claude-agent-sdk-linux-x64-musl-0.3.353.tgz#183321f8e3b035c96eec719e8b7cf7ef24324224"
+  integrity sha512-8tZv/e2Z76SZPXGBFglnVD1Fir4Z1cz4EggXgFdiMIhP1w3D+aK8AIqkRq7xYUfRMnpKWOo2EtBA9hOIX18H3g==
 
-"@anthropic-ai/claude-agent-sdk-linux-x64@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-x64/-/claude-agent-sdk-linux-x64-0.3.201.tgz#8680737bfbce6a250b1d724382708c515cbd3cf5"
-  integrity sha512-jrJBrRWrSuoFKIgjyqxHqmfd6Pb3Bs5Bvakg0knXCTC4fbUXGnC9Q6u7gdDwgXohUNP6/DD+s8U7bivvvVv0dg==
+"@anthropic-ai/claude-agent-sdk-linux-x64@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-linux-x64/-/claude-agent-sdk-linux-x64-0.3.353.tgz#6619afee4a499b02e37d454f40d738b77b5a6c43"
+  integrity sha512-AF7R6OtP+8PDb9+NomBUjWR32hPpbZyKaSDd5ZKqEbtfV8K8SAxZvKqyeOE7bfO+G9TwkNmjZDhuLjqzllS5Mw==
 
-"@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-win32-arm64/-/claude-agent-sdk-win32-arm64-0.3.201.tgz#e7648a36f5e6137f0c883565f4700240b8dfd0f5"
-  integrity sha512-UsoytRJ/037uHpb3ATrIoe+AgwTf+PwKuFLGjddHAV/11wERJs0hlrnSmcnp43kf0PFxoSNinngme96YYASmQg==
+"@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-win32-arm64/-/claude-agent-sdk-win32-arm64-0.3.353.tgz#ec42a08bc2f14f782bef9cad5b4b04b1799cae05"
+  integrity sha512-GX0IrLl78Lo94tTu9fmob4rLa2VMKsv16/RAFJ2CukwcVPAhgMYp4FdBeaFmz6VMiQGmQrnhT+pbM4BV/YEITw==
 
-"@anthropic-ai/claude-agent-sdk-win32-x64@0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-win32-x64/-/claude-agent-sdk-win32-x64-0.3.201.tgz#a4df4ee74e71fa78a8fa2602a895d51dd0f4f596"
-  integrity sha512-PhalN/0cWcqDfbx7iwoLNR2gurjTiqhBk1G6K+NRScxEcQjWuu5xKXCcdbX8ePVpT+nbEMmFEFpn2y+8V8hIdA==
+"@anthropic-ai/claude-agent-sdk-win32-x64@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk-win32-x64/-/claude-agent-sdk-win32-x64-0.3.353.tgz#3d138f2ccf67c0e220262d177b8c67a1ee41d423"
+  integrity sha512-7+i/KMr108ITvmdzM/+lSqwkvkorcXYPsL001VAxZkkIH6v+7x2H3eHJ3O5mUgm7vGPKt8DB64ARl+Tp8xev8Q==
 
-"@anthropic-ai/claude-agent-sdk@^0.3.201":
-  version "0.3.201"
-  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk/-/claude-agent-sdk-0.3.201.tgz#6b30cbca92ec190b22627149d8bd25e058676db3"
-  integrity sha512-InT1XLmf2QpldWdtznKDWEoGJT4p+sXh24yxbeBQ++lMJCzMrI0W27MEmmmDWx0otpa+ubdHCF5YQ6oiNt7cmg==
+"@anthropic-ai/claude-agent-sdk@0.3.353":
+  version "0.3.353"
+  resolved "https://registry.yarnpkg.com/@anthropic-ai/claude-agent-sdk/-/claude-agent-sdk-0.3.353.tgz#8630b230fa37f31bb099c41765474d928c4fcce8"
+  integrity sha512-hdFaGUX33nWSO+jr3wkwv48JOYfmWsyetA6u6HB5P9ig925ImL1qh613YZDW0Ut/dF5Qi1MX9kyrYA5s/fJ6qw==
   optionalDependencies:
-    "@anthropic-ai/claude-agent-sdk-darwin-arm64" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-darwin-x64" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-linux-arm64" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-linux-arm64-musl" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-linux-x64" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-linux-x64-musl" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-win32-arm64" "0.3.201"
-    "@anthropic-ai/claude-agent-sdk-win32-x64" "0.3.201"
+    "@anthropic-ai/claude-agent-sdk-darwin-arm64" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-darwin-x64" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-linux-arm64" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-linux-arm64-musl" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-linux-x64" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-linux-x64-musl" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-win32-arm64" "0.3.353"
+    "@anthropic-ai/claude-agent-sdk-win32-x64" "0.3.353"
 
 "@braintree/sanitize-url@^7.1.2":
   version "7.1.2"

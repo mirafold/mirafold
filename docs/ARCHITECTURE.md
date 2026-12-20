@@ -74,6 +74,22 @@ The daemon delegates by responsibility:
 The server is bundled to `dist-server/` for the published package. The browser
 bundle is emitted to `dist/` and served by the same daemon outside development.
 
+The server build includes its JavaScript dependencies from `yarn.lock`, so an
+existing npm consumer's lock cannot substitute older transitive versions.
+`dist-server/runtime-dependencies.json` records the packages actually included.
+The Claude SDK's files are copied unchanged to `dist-server/vendor/claude-agent-sdk/`;
+its eight platform executables remain ordinary optional npm dependencies,
+pinned to the SDK version. The PTY and filesystem-watcher native packages also
+remain npm-installed. `THIRD-PARTY-NOTICES.md` covers the compiled dependencies;
+the SDK retains its own README and notices. Audit the complete source lock:
+an installed consumer's `npm audit` cannot inspect code compiled into bundles.
+
+`yarn test:package` installs a fresh tarball and upgrades an actual older npm
+lock, checks that the old dependency trees are removed, and loads the SDK and
+native modules. Desktop must package the complete `dist-server/` tree. Test
+clients should declare their own dependencies rather than import Mirafold's
+transitive packages from a hoisted `node_modules` directory.
+
 ### Agent adapters
 
 [`AgentSession`](../server/adapters/types.ts) is the provider-neutral seam. Its
