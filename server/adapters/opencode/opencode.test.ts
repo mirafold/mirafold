@@ -2,11 +2,12 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import os from "node:os";
+import http from "node:http";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import type { WireMsg } from "../../protocol";
 import { MIRAFOLD_CONTEXT, RENDER_GUIDANCE } from "../../render-guidance";
 import { OpenCodeSession, openCodeRenderMcpConfig } from "./opencode";
-import { OpenCodeServerProcess, type OpenCodeEvent, type OpenCodeTransport } from "./opencode-client";
+import { OpenCodeServerProcess, requireOpenCodeV1Health, type OpenCodeEvent, type OpenCodeTransport } from "./opencode-client";
 import { MIRAFOLD_MCP } from "../render-mcp-cmd";
 import { waitFor } from "../../testing/wait-for";
 import { OPENCODE_SUBAGENT_EVENTS } from "../../testing/fixtures/opencode-subagent-fixture";
@@ -31,6 +32,14 @@ after(() => {
   rmSync(tmp, { recursive: true, force: true });
 });
 const SES = "ses_test";
+
+test("OpenCode readiness requires a v1 health response, not an HTML success or a different protocol", () => {
+  assert.equal(requireOpenCodeV1Health({ healthy: true, version: "1.19.6" }), true);
+  assert.equal(requireOpenCodeV1Health({ healthy: false, version: "1.19.6" }), false);
+  for (const body of [null, "<!doctype html>", {}, { healthy: true }, { healthy: true, version: "2.6.5" }]) {
+    assert.throws(() => requireOpenCodeV1Health(body), /does not provide the v1 API.*OPENCODE_BIN/);
+  }
+});
 
 class FakeTransport implements OpenCodeTransport {
   onEvent: (ev: OpenCodeEvent) => void = () => {};
@@ -1815,6 +1824,35 @@ test("an injected renderer that never connects fails OpenCode startup at the dea
   } finally {
     globalThis.fetch = realFetch;
     transport.close();
+  }
+});
+
+test("slow renderer initialization is allowed to finish within the startup deadline", { timeout: 10_000 }, async () => {
+  let abandoned = false;
+  let requests = 0;
+  const server = http.createServer((req, res) => {
+    requests++;
+    if (abandoned) { res.writeHead(499); res.end(); return; }
+    // OpenCode 1.19.6 retains a cancelled initialization. Retrying the HTTP
+    // request cannot recover it; the original read must be allowed to finish.
+    const timer = setTimeout(() => {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ [MIRAFOLD_MCP]: { status: "connected" } }));
+    }, 1_250);
+    res.on("close", () => { clearTimeout(timer); if (!res.writableEnded) abandoned = true; });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const transport = new OpenCodeServerProcess({ bin: "unused", cwd: tmp, configContent: { mcp: { [MIRAFOLD_MCP]: {} } } });
+  const internals = transport as unknown as { base: string; waitForInjectedMcp(deadline: number): Promise<void> };
+  internals.base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  try {
+    await internals.waitForInjectedMcp(Date.now() + 3_000);
+    assert.equal(abandoned, false);
+    assert.equal(requests, 1, "initialization was not cancelled and retried");
+  } finally {
+    transport.close();
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
 

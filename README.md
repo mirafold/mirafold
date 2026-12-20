@@ -136,6 +136,7 @@ The main verification commands are:
 | `yarn test:package` | Build, then test fresh npm installs and upgrades from an older consumer lock |
 | `yarn test:ui` | Managed-browser compatibility and visual baselines |
 | `yarn test:live` | Opt-in tests against installed agent binaries and local models |
+| `yarn test:agents` | Native compatibility with scripted local providers; [versions and limits](docs/AGENT-COMPATIBILITY.md) |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules and the required
 test tier for a change.

@@ -19,7 +19,10 @@ export function generateDigest(codexBin = process.env.MIRAFOLD_CODEX_BIN ?? "cod
   try {
     execFileSync(codexBin, ["app-server", "generate-json-schema", "--out", dir], { stdio: "ignore", timeout: 60_000 });
     const doc = JSON.parse(readFileSync(path.join(dir, "codex_app_server_protocol.v2.schemas.json"), "utf8"));
-    return digestFrom(doc);
+    // The v2 aggregate omits server requests. Their standalone schema covers
+    // both v2 and the legacy approval methods; never record an empty check.
+    const requests = JSON.parse(readFileSync(path.join(dir, "ServerRequest.json"), "utf8"));
+    return digestFrom(doc, requests);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -53,7 +56,7 @@ function describeType(schema, defs, depth = 0) {
   return schema.type ?? "?";
 }
 
-export function digestFrom(doc) {
+export function digestFrom(doc, requestSchema) {
   const defs = doc.definitions ?? doc.$defs ?? {};
   const items = {};
   for (const v of variants(defs.ThreadItem)) {
@@ -61,7 +64,10 @@ export function digestFrom(doc) {
     if (tag) items[tag] = Object.keys(v.properties ?? {}).filter((k) => k !== "type").sort();
   }
   const notifications = variants(defs.ServerNotification).map(tagOf).filter(Boolean).sort();
-  const requests = variants(defs.ServerRequest).map(tagOf).filter(Boolean).sort();
+  const requests = variants(requestSchema ?? defs.ServerRequest).map(tagOf).filter(Boolean).sort();
+  if (!Object.keys(items).length || !notifications.length || !requests.length) {
+    throw new Error("Codex schema omitted thread items, notifications, or server requests; refusing an empty protocol check");
+  }
   // The field shapes the adapter reads. Each entry is "definition.property"
   // → a compact type string; a change here is exactly the bug class that
   // hid a month of diffs.
@@ -74,11 +80,22 @@ export function digestFrom(doc) {
     ["CommandExecutionOutputDeltaNotification", "delta"],
     ["FileChangePatchUpdatedNotification", "changes"],
     ["TurnDiffUpdatedNotification", "diff"],
+    ["AuthRecoveryNotification", "message"],
+    ["AuthRecoveryNotification", "threadId"],
   ];
   for (const [def, prop] of want) {
     const d = defs[def];
     if (!d) { fields[`${def}${prop ? "." + prop : ""}`] = "MISSING"; continue; }
     fields[`${def}${prop ? "." + prop : ""}`] = prop ? describeType(d.properties?.[prop], defs) : describeType(d, defs);
+  }
+  // Pin the request payloads at the approval boundary.
+  const requestDefs = requestSchema?.definitions ?? requestSchema?.$defs ?? defs;
+  for (const name of ["CommandExecutionRequestApprovalParams", "FileChangeRequestApprovalParams", "PermissionsRequestApprovalParams"]) {
+    const definition = requestDefs[name];
+    if (!definition) throw new Error(`Codex schema omitted ${name}`);
+    for (const [key, schema] of Object.entries(definition.properties ?? {})) {
+      fields[`${name}.${key}`] = describeType(schema, requestDefs);
+    }
   }
   for (const tag of ["fileChange", "commandExecution", "agentMessage", "mcpToolCall"]) {
     const v = variants(defs.ThreadItem).find((x) => tagOf(x) === tag);

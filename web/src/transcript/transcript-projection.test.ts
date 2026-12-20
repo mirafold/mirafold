@@ -743,6 +743,8 @@ test("a phase change starts a new prose row; trailing commentary keeps its phase
     [
       { type: "user_prompt", text: "go" },
       { type: "text_delta", text: "Looking… ", phase: "commentary" },
+      { type: "text_delta", text: "First finding.", phase: "partial" },
+      { type: "text_delta", text: " More follows.", phase: "partial" },
       { type: "text_delta", text: "Here it is.", phase: "final" },
       { type: "text_delta", text: " More.", phase: "final" },
       { type: "text_delta", text: "One more check.", phase: "commentary" },
@@ -755,6 +757,7 @@ test("a phase change starts a new prose row; trailing commentary keeps its phase
     texts.map((r) => [r.text, r.phase]),
     [
       ["Looking… ", "commentary"],
+      ["First finding. More follows.", "partial"],
       ["Here it is. More.", "final"],
       ["One more check.", "commentary"],
     ],

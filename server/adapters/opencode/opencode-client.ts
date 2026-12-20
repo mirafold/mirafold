@@ -77,6 +77,20 @@ const CONTROL_REQUEST_TIMEOUT_MS = envInt("MIRAFOLD_OPENCODE_CONTROL_TIMEOUT_MS"
 // SSE accumulator before any event mapper gets a chance to do that work.
 const EVENT_FRAME_MAX_CHARS = 32 * 1024 * 1024;
 
+export function requireOpenCodeV1Health(value: unknown): boolean {
+  const health = value as { healthy?: unknown; version?: unknown } | null;
+  if (health && typeof health.healthy === "boolean" && typeof health.version === "string" && /^1\./.test(health.version)) {
+    return health.healthy;
+  }
+  throw new UnsupportedOpenCodeError(
+    "This OpenCode server does not provide the v1 API Mirafold supports. " +
+    "OpenCode 2 requires a separate adapter migration. Use OpenCode 1.19.6 " +
+    "(opencode-ai@1.19.6), or point OPENCODE_BIN at an existing v1 executable.",
+  );
+}
+
+class UnsupportedOpenCodeError extends Error {}
+
 /** One agent from `GET /agent` — `hidden: true` marks the engine's internal
  *  primaries (compaction/summary/title), which no picker should offer. */
 export type OpenCodeAgentEntry = {
@@ -222,8 +236,17 @@ export class OpenCodeServerProcess implements OpenCodeTransport {
           headers: { authorization: this.auth },
           signal: AbortSignal.timeout(1_000),
         });
-        if (res.ok) break;
-      } catch {
+        if (res.ok) {
+          // OpenCode 2 returns its HTML application with status 200 at the
+          // old health URL. HTTP success alone is not protocol readiness.
+          const body: unknown = await res.json().catch((error: unknown) => {
+            if (error instanceof SyntaxError) return null;
+            throw error; // an interrupted body read is still a transient health failure
+          });
+          if (requireOpenCodeV1Health(body)) break;
+        }
+      } catch (err) {
+        if (err instanceof UnsupportedOpenCodeError) throw err;
         // not up yet (or the wedged-connection abort above)
       }
       if (Date.now() > deadline)
@@ -262,7 +285,11 @@ export class OpenCodeServerProcess implements OpenCodeTransport {
       try {
         const res = await fetch(`${this.base}/mcp`, {
           headers: { authorization: this.auth },
-          signal: AbortSignal.timeout(1_000),
+          // This request initializes the engine's MCP services. Cancelling
+          // after one second can retain a failed initialization in OpenCode
+          // 1.19.6 (subsequent reads return 499). Give that first read the
+          // remaining startup budget; the health poll above stays short.
+          signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
         });
         if (res.ok) {
           statuses = (await res.json()) as Record<

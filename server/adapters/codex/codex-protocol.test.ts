@@ -7,6 +7,8 @@ import {
   CODEX_HANDLED_METHODS,
   CODEX_IGNORED_ITEMS,
   CODEX_IGNORED_METHODS,
+  CODEX_HANDLED_REQUESTS,
+  CODEX_REJECTED_REQUESTS,
 } from "./codex-ledger";
 
 // The vendored digest of Codex's app-server protocol (scripts/
@@ -29,6 +31,11 @@ const digest = JSON.parse(
 // ignored. A protocol bump that adds a kind lands here first, with its step.
 const UNMAPPED_ITEMS_WITH_A_PLAN_STEP: Record<string, string> = {};
 const UNMAPPED_METHODS_WITH_A_PLAN_STEP: Record<string, string> = {};
+
+test("Codex server requests are accounted for, including explicitly rejected surfaces", () => {
+  assert.ok(digest.requests.length >= 10, "approval requests must not be an empty check");
+  assert.deepEqual([...CODEX_HANDLED_REQUESTS, ...Object.keys(CODEX_REJECTED_REQUESTS)].sort(), digest.requests);
+});
 
 test("every Codex thread-item kind is handled, deliberately ignored, or unmapped with a plan step", () => {
   const kinds = Object.keys(digest.items).sort();
@@ -72,7 +79,9 @@ test("the field shapes the adapter reads are what the protocol says they are", (
   assert.equal(f["ThreadItem.commandExecution.exitCode"], "integer|null");
   assert.match(f["ThreadItem.commandExecution.status"], /inProgress\|completed\|failed\|declined/);
   assert.equal(f["ThreadItem.agentMessage.text"], "string");
-  assert.match(f["ThreadItem.agentMessage.phase"], /commentary.*final_answer/);
+  assert.match(f["ThreadItem.agentMessage.phase"], /commentary.*partial_answer.*final_answer/);
+  assert.equal(f["AuthRecoveryNotification.message"], "string");
+  assert.equal(f["AuthRecoveryNotification.threadId"], "string");
   assert.equal(f["ThreadItem.mcpToolCall.server"], "string");
   assert.equal(f["ThreadItem.mcpToolCall.tool"], "string");
   assert.match(f["ThreadItem.mcpToolCall.result"], /content,structuredContent/);

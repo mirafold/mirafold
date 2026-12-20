@@ -440,11 +440,11 @@ export class ClaudeCodeSession implements AgentSession {
     // A pending permission prompt would keep the aborted turn hanging —
     // interrupt means the user walked away from it: deny.
     this.permissions.denyAll();
-    // The SDK also emits a result for the aborted turn; the extra turn_end
-    // after the abort settles is a client-side no-op, kept as a guarantee.
+    // The acknowledgment precedes the aborted turn's result. Only that
+    // result may end the turn: ending here lets its later result/error close
+    // a newly submitted prompt instead (SDK 0.3.353 native probe).
     this.engine
       ?.interrupt()
-      .then(() => this.emit({ type: "turn_end" }))
       .catch(() => {}); // interrupting an idle session is not an error
   }
 
@@ -764,7 +764,8 @@ export class ClaudeCodeSession implements AgentSession {
   private handleResultMsg(msg: SDKResultMessage) {
     // Spawns don't outlive their turn; the narration ledger resets with it.
     this.subagentProse.clear();
-    if (msg.is_error) {
+    const cancelled = msg.terminal_reason === "aborted_streaming" || msg.terminal_reason === "aborted_tools";
+    if (msg.is_error && !cancelled) {
       const detail = "result" in msg ? msg.result : msg.subtype;
       this.emit({ type: "error", message: this.safeEngineText(detail) });
     }

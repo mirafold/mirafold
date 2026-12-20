@@ -23,7 +23,7 @@ export type TextRow = {
   done: boolean;
   /** The engine's own classification (text_delta.phase): commentary is
    *  narration, final is the answer. Unset → the length heuristic decides. */
-  phase?: "commentary" | "final";
+  phase?: "commentary" | "partial" | "final";
 };
 
 export type RenderRow = {
@@ -535,7 +535,7 @@ export function createTranscriptProjection(): TranscriptProjection {
   let streamingId: number | null = null;
   // The phase the open prose row was started with (text_delta.phase); a
   // delta declaring a different phase closes the row and opens a new one.
-  let streamingPhase: "commentary" | "final" | undefined;
+  let streamingPhase: TextRow["phase"];
   let thinkingId: number | null = null;
   const subtextIds = new Map<string, number>();
   let openToolBatches: number[] = [];

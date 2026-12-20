@@ -293,7 +293,7 @@ test(
 
 
 test("the vendored protocol digest matches the installed Codex (TS.7)", { skip: !HAVE_CODEX && "codex not installed" }, async () => {
-  type Digest = { items: Record<string, unknown>; notifications: string[]; fields: Record<string, unknown> };
+  type Digest = { items: Record<string, unknown>; notifications: string[]; requests: string[]; fields: Record<string, unknown> };
   // A plain .mjs script with no declaration file; the specifier is widened so
   // TypeScript does not try to type it.
   const { generateDigest } = (await import("../../../scripts/codex-protocol-digest.mjs" as string)) as {
@@ -310,6 +310,7 @@ test("the vendored protocol digest matches the installed Codex (TS.7)", { skip: 
     ...diff(live.items, vendored.items, "items"),
     ...diff(live.fields, vendored.fields, "fields"),
     ...(JSON.stringify(live.notifications) === JSON.stringify(vendored.notifications) ? [] : ["notifications"]),
+    ...(JSON.stringify(live.requests) === JSON.stringify(vendored.requests) ? [] : ["requests"]),
   ];
   assert.deepEqual(
     drift,
