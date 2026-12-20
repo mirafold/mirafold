@@ -77,6 +77,20 @@ export function analyzePresentation(input: unknown, resamples = 2000, seed = 202
   };
 }
 
+export function analyzePresentationControl(input: unknown, resamples = 2000, seed = 20261220) {
+  const runs = validateMatchedRuns(input);
+  const forward = analyzePresentation(runs, resamples, seed);
+  const reverse = analyzePresentation([runs[1], runs[0]], resamples, seed);
+  // An identical build appearing faster is also measurement variation.
+  const precise = [forward, reverse].every(result =>
+    Object.values(result.uncertainty.intervals).every(([low, high]) => low >= -3 && high <= 3));
+  return {
+    forward, reverse, precise,
+    stable: precise && forward.workBudgetPassed && reverse.workBudgetPassed
+      && forward.frameBudgetPassed && reverse.frameBudgetPassed,
+  };
+}
+
 const packedRuns = z.tuple([z.array(z.array(z.array(z.number().nonnegative()))), z.array(z.array(z.array(z.number().nonnegative())))]);
 export const presentationArchiveSchema = z.object({
   formatVersion: z.literal(1), sampleFields: z.array(z.string()),

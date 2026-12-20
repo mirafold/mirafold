@@ -253,6 +253,55 @@ across 481 dependencies. No production optimization, dependency change,
 merge, or production deployment was made in this pass. PR #136 stays draft
 until the original performance acceptance requirements are satisfied.
 
+### RP performance investigation — authorized December 20, 23:09 UTC
+
+Kyle requested the next work needed to establish a trustworthy performance
+comparison. Starting state is `c2afa65`, with green functional CI and the
+unresolved findings above. The existing production browser driver and both
+isolated builds remain available. Reported host load is now 0.77 on eight
+logical CPUs, versus 13.49 during the previous diagnostic; this observation
+does not itself establish adequate timing precision.
+
+- [ ] **RP.P1 — Characterize the environment and investigate timing.** Begin
+  with an unchanged candidate/candidate long-response control at 4× CPU
+  throttling: three warmups, twenty matched pairs, fifty updates per run,
+  all traces retained, followed by the existing whole-run uncertainty
+  analysis. For identical builds require both comparison directions to pass
+  the unchanged 3ms/5ms work and frame gates, with all three uncertainty
+  intervals contained in [-3ms, +3ms], before using this environment for an
+  acceptance comparison. This prevents a large negative control difference
+  from being mistaken for precision. Retain failures. If the control is sufficiently
+  precise, compare `next` and candidate on the affected conditions, with
+  matched controls and completion recorded separately. If it is not,
+  diagnose the measured variation and evaluate a distinct, justified setup;
+  do not repeat runs until one passes. Change production code only after
+  observing a cause, then verify the class and obtain independent review.
+  Save the plan, measurements, analysis, conclusions, and any remaining
+  limitation. No merge or production deployment is part of this step.
+
+Initial file boundary: update this plan and the evidence documents; create
+new retained measurement records. The first control uses the existing
+benchmark without executable changes. Any later instrumentation or product
+change must be justified by an observed finding before it is made.
+
+The quiet local control completed all twenty pairs and failed: p50/p95/p99
+differences +0.201/+6.961/+8.555ms; p99 uncertainty [-41.417,+53.371]ms;
+matching one-frame summaries. Its two inspected largest scheduler callbacks
+also have large recorded thread durations, so scheduling delay alone is not
+an established explanation. No baseline/candidate comparison was run in
+that environment after calibration failed.
+
+The distinct second setup is an explicitly triggered GitHub Actions job on
+a fresh standard Ubuntu 24.04 runner. Scope is long-response at 1× and 4×,
+with an identical-build control before and after any attempted comparison,
+on the same runner and at the same rate. Builds and installs finish first.
+Freeze explicit baseline/head commits, retain every result, and record a
+blocked comparison as not measured. This creates a bounded opt-in workflow
+and a single-run analysis CLI, extends the existing analysis helper/tests
+for symmetric control checks, and adds the CLI to typecheck. It does not
+change product code, packages, or acceptance thresholds. Independent method
+review required the workload-matched surrounding controls and frozen commits.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

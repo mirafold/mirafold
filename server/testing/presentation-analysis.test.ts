@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyzePresentation, archivedRuns, presentationArchiveSchema, SAMPLE_FIELDS, validateMatchedRuns, type MatchedRuns, type PresentationSample } from "./presentation-analysis";
+import { analyzePresentation, analyzePresentationControl, archivedRuns, presentationArchiveSchema, SAMPLE_FIELDS, validateMatchedRuns, type MatchedRuns, type PresentationSample } from "./presentation-analysis";
 
 const sample = (total: number): PresentationSample => ({ total, script: total, style: 0, layout: 0, paint: 0, firstFrameMs: 16, commitMs: 17, frameMs: 48, firstCommitFrame: 1, lastCommitFrame: 1 });
 const paired = (pairs: number, updates: number, delta: (run: number) => number): MatchedRuns => [
@@ -14,6 +14,36 @@ test("uncertainty retains matched runs: common machine variation cannot become a
   assert.deepEqual(first.uncertainty.intervals, { p50: [0, 0], p95: [0, 0], p99: [0, 0] });
   assert.equal(first.workBudgetPassed, true);
   assert.deepEqual(analyzePresentation(runs, 100), first, "saved evidence must reanalyze deterministically");
+});
+
+test("identical-build calibration rejects apparent improvements as well as slowdowns", () => {
+  assert.equal(analyzePresentationControl(paired(20, 50, () => 0), 100).stable, true);
+  for (const difference of [-4, 4]) {
+    assert.equal(analyzePresentationControl(paired(20, 50, () => difference), 100).stable, false);
+  }
+  const rare = paired(20, 50, () => 0);
+  rare[0][3][7].lastCommitFrame = 2;
+  assert.equal(analyzePresentationControl(rare, 100).stable, false, "an extra baseline frame is still control variation");
+  for (const position of [0, 49]) {
+    const repeated: MatchedRuns = [0, 1].map(() =>
+      Array.from({ length: 20 }, () => Array.from({ length: 50 }, () => sample(100)))) as MatchedRuns;
+    for (const run of repeated[1]) run[position] = sample(94);
+    const result = analyzePresentationControl(repeated, 100);
+    assert.equal(result.forward.workBudgetPassed, true);
+    assert.equal(result.reverse.worstRepeatedIncrease, 6);
+    assert.equal(result.stable, false, "a repeated batch difference can exceed 5ms while global quantiles match");
+  }
+});
+
+test("matching control point estimates cannot hide uncertainty beyond the budget", () => {
+  const runs = paired(20, 50, () => 0);
+  runs[1].reverse();
+  const result = analyzePresentationControl(runs, 100);
+  assert.equal(result.forward.workBudgetPassed, true);
+  assert.equal(result.reverse.workBudgetPassed, true);
+  assert.deepEqual(result.forward.differences, { p50: 0, p95: 0, p99: 0 });
+  assert.equal(result.precise, false);
+  assert.equal(result.stable, false);
 });
 
 test("whole-run uncertainty does not pretend correlated batches are independent evidence", () => {

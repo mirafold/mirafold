@@ -1,0 +1,149 @@
+name: Presentation performance investigation
+
+# Explicit opt-in avoids repeatedly collecting timings after unrelated pushes.
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      baseline_sha:
+        description: Full baseline commit SHA
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: presentation-performance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  investigate:
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'presentation-performance' && github.event.pull_request.head.repo.full_name == github.repository)
+    name: Long response at ${{ matrix.cpu }}x
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: [1, 4]
+    env:
+      BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PERF_CPU: ${{ matrix.cpu }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: candidate-source
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.BASELINE_SHA }}
+          path: baseline-source
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: candidate-source/yarn.lock
+      - name: Prepare isolated builds and record the declared comparison
+        run: |
+          export PERF_ROOT="$RUNNER_TEMP/presentation"
+          echo "PERF_ROOT=$PERF_ROOT" >> "$GITHUB_ENV"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import os from 'node:os';
+          for (const [side, sha] of [['baseline', process.env.BASELINE_SHA], ['candidate', process.env.CANDIDATE_SHA]]) {
+            assert.match(sha, /^[0-9a-f]{40}$/);
+            assert.equal(execFileSync('git', ['-C', side + '-source', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sha);
+          }
+          mkdirSync(process.env.PERF_ROOT + '/results', { recursive: true });
+          writeFileSync(process.env.PERF_ROOT + '/results/plan.json', JSON.stringify({
+            baseline: process.env.BASELINE_SHA, candidate: process.env.CANDIDATE_SHA,
+            workload: 'long-row', cpu: Number(process.env.PERF_CPU), runs: 20, warmups: 3, updates: 50,
+            order: ['candidate/candidate control', 'baseline/candidate comparison only if control passes', 'candidate/candidate control after any attempted comparison'],
+            calibration: 'Both directional original work/frame gates and all whole-run 95% intervals within [-3,+3]ms',
+            acceptance: 'Comparison must independently satisfy original gates and uncertainty; both surrounding controls must pass. Completion remains separate and uncertified.',
+            platform: os.platform(), release: os.release(), cpuModel: os.cpus()[0]?.model,
+            logicalCpus: os.cpus().length, created: new Date().toISOString(),
+          }, null, 2), { flag: 'wx' });
+          JS
+          mkdir -p "$PERF_ROOT/baseline" "$PERF_ROOT/candidate"
+          for side in baseline candidate; do
+            rsync -a --exclude='.env' --exclude='*.env' --exclude='.env.*' --exclude='*.env.*' --exclude='decks/' --exclude='.git/' --exclude='node_modules/' --exclude='dist/' --exclude='dist-server/' "$side-source/" "$PERF_ROOT/$side/"
+          done
+          cmp "$PERF_ROOT/baseline/yarn.lock" "$PERF_ROOT/candidate/yarn.lock"
+          yarn --cwd "$PERF_ROOT/candidate" install --frozen-lockfile
+          ln -s ../candidate/node_modules "$PERF_ROOT/baseline/node_modules"
+          yarn --cwd "$PERF_ROOT/baseline" build
+          yarn --cwd "$PERF_ROOT/candidate" build
+          chrome_bin="$(command -v google-chrome || command -v google-chrome-stable)"
+          echo "CHROME_BIN=$chrome_bin" >> "$GITHUB_ENV"
+          "$chrome_bin" --version
+      - name: Measure identical builds before comparison
+        id: before_measure
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/before" --cases long-row --cpu "$PERF_CPU" --runs 20 --warmups 3 --updates 50 --all-traces
+      - name: Check control precision in both directions
+        id: before_analysis
+        if: ${{ !cancelled() && steps.before_measure.outcome != 'skipped' }}
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/before" --kind long-row --cpu "$PERF_CPU" --control
+      - name: Measure baseline against candidate
+        id: comparison_measure
+        if: steps.before_measure.outcome == 'success' && steps.before_analysis.outcome == 'success'
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/baseline" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/comparison" --cases long-row --cpu "$PERF_CPU" --runs 20 --warmups 3 --updates 50 --all-traces
+      - name: Measure identical builds after comparison
+        id: after_measure
+        if: ${{ !cancelled() && steps.comparison_measure.outcome != 'skipped' }}
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/after" --cases long-row --cpu "$PERF_CPU" --runs 20 --warmups 3 --updates 50 --all-traces
+      - name: Check final control precision
+        id: after_analysis
+        if: ${{ !cancelled() && steps.after_measure.outcome != 'skipped' }}
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/after" --kind long-row --cpu "$PERF_CPU" --control
+      - name: Analyze the measured comparison
+        id: comparison_analysis
+        if: ${{ !cancelled() && steps.comparison_measure.outcome != 'skipped' }}
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/comparison" --kind long-row --cpu "$PERF_CPU"
+      - name: Record an explicit outcome
+        if: ${{ !cancelled() }}
+        env:
+          BEFORE_MEASURE: ${{ steps.before_measure.outcome }}
+          BEFORE_ANALYSIS: ${{ steps.before_analysis.outcome }}
+          COMPARISON_MEASURE: ${{ steps.comparison_measure.outcome }}
+          COMPARISON_ANALYSIS: ${{ steps.comparison_analysis.outcome }}
+          AFTER_MEASURE: ${{ steps.after_measure.outcome }}
+          AFTER_ANALYSIS: ${{ steps.after_analysis.outcome }}
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs';
+          const keys = ['BEFORE_MEASURE', 'BEFORE_ANALYSIS', 'COMPARISON_MEASURE', 'COMPARISON_ANALYSIS', 'AFTER_MEASURE', 'AFTER_ANALYSIS'];
+          const steps = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+          const passed = Object.values(steps).every(value => value === 'success');
+          const outcome = passed ? 'supports streaming budget in this condition only' : steps.COMPARISON_MEASURE === 'skipped' ? 'comparison not measured: control or setup insufficient' : 'comparison attempted; performance acceptance not established';
+          const result = { outcome, passed, steps, completionAccepted: false };
+          writeFileSync(process.env.PERF_ROOT + '/results/outcome.json', JSON.stringify(result, null, 2), { flag: 'wx' });
+          console.log(JSON.stringify(result));
+          if (!passed) process.exitCode = 1;
+          JS
+      - name: Retain measurements and all traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: presentation-long-row-${{ matrix.cpu }}x-${{ github.run_id }}
+          path: ${{ runner.temp }}/presentation/results
+          if-no-files-found: warn
+          retention-days: 1
