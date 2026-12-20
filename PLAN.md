@@ -102,15 +102,22 @@ reaching the repository's default branch. See `docs/AGENT-COMPATIBILITY.md`.
   checks separate from model-dependent tests, use exact tested versions, and
   add a recurring way to detect supported upstream releases moving. A stale
   fixture must not be mistaken for proof that a current engine still works.
-- [ ] **AC.4 — Validate the final branch and review.** Run appropriate local
+- [x] **AC.4 — Validate the final branch and review.** Run appropriate local
   checks and native CI, review the full delta independently, and record exact
   versions, observed behaviors, and any environment-dependent limits.
+  Completed December 19: the final executable change (`75b1d97`) passes all
+  seven native CI cases and all 1,512 application unit cases with typecheck.
+  Independent review of the writer-retirement correction has no remaining
+  confirmed findings. Integration/browser CI remains a separate merge gate;
+  [PR #134](https://github.com/mirafold/mirafold/pull/134) carries its current status.
 
 Local final validation: typecheck and build pass; 358 focused adapter,
 transcript and persistence cases pass, plus the process-tree regression.
 All seven native gate cases pass against fresh installations made with the
-CI recipe; all eight browser transcript scenarios pass. GitHub CI on the
-published branch remains the final verification step.
+CI recipe; all eight browser transcript scenarios pass. The final Codex
+adapter/transport run passes 141 cases, including five new writer-retirement
+regressions. Native CI run 50584505121 and the typecheck/unit job in run
+50584505024 passed on `75b1d97`.
 
 PR #134 targets `next`. GitHub's first native run passed six cases but Codex
 reported a sandbox denial. A diagnostic-only follow-up ran
@@ -131,7 +138,9 @@ Cold review caught a relative-home sibling: resolve `CODEX_HOME` against the
 app-server's working directory, not the session's project directory. Its
 cross-workspace regression failed before that correction and passes after it.
 The native Codex flow and its adapter/transport unit tests pass locally.
-Final application CI and the corrected native gate remain pending.
+The corrected native gate passed on Ubuntu 22.04. Full integration/browser
+CI must pass before merge; no merge or production release belongs to this
+verification record.
 
 Coverage ledger: close-read `docs/ADAPTERS.md`, Codex's changed item/notice
 mapping and schema/approval seams, Claude construction/result/interrupt paths,
