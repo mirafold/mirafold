@@ -24,6 +24,7 @@ export function traceSamples(events: TraceEvent[], updates: number) {
 }
 
 function samplesFromTrace(events: TraceEvent[], updates: number, legacy: boolean) {
+  let previousEnd = -Infinity;
   return Array.from({ length: updates }, (_, i) => {
     const marker = (name: string) => {
       const matches = events.filter(e => e.name === `rp:${name}:${i}`);
@@ -36,6 +37,9 @@ function samplesFromTrace(events: TraceEvent[], updates: number, legacy: boolean
     const start = marker("begin"), end = marker("end"), commit = marker("commit"), frame = marker("frame");
     assert.ok([end, commit, frame].every(e => e.pid === start.pid && e.tid === start.tid), `rendered batch markers cross renderer threads at ${i}`);
     assert.ok(start.ts <= commit.ts && commit.ts <= end.ts && start.ts <= frame.ts && frame.ts <= end.ts, `invalid batch interval ${i}`);
+    // The driver settles each batch before starting the next, including completion.
+    assert.ok(start.ts >= previousEnd, `overlapping or out-of-order rendered batch ${i}`);
+    previousEnd = end.ts;
     const relevant = events.filter(e => e.ph === "X" && e.dur! > 0 && e.pid === start.pid && e.tid === start.tid && e.ts < end.ts && e.ts + e.dur! > start.ts);
     const clipped = (e: TraceEvent): Interval => [Math.max(start.ts, e.ts), Math.min(end.ts, e.ts + e.dur!)];
     const intervals = (names: Set<string>): Interval[] => relevant.filter(e => names.has(e.name)).map(clipped);

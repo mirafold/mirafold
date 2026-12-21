@@ -18,9 +18,10 @@ lacked calibration precision; no new baseline/candidate result clears the
 original findings.
 
 The later [independent controlled comparisons](RESPONSE-PRESENTATION-CONTROLLED.md)
-establish passing normal-speed results for four workloads, retain two failed
-pre-controls with unmeasured comparisons, and document the larger throttled
-calibration and bounded continuation. Full performance acceptance remains open.
+support the streaming budget for four workloads at each speed. Three
+comparisons were skipped when identical builds varied too much. At 4×,
+long-response p99 increased by 0.896ms with a 95% upper bound of 3.320ms.
+Full performance acceptance and completion latency remain open.
 
 The later hundred-pair study also established that repetitions inside one
 fixed browser/page pair cannot estimate variation between browser instances.

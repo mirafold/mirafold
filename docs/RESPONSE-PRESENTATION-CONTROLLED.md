@@ -5,11 +5,11 @@ Product assets remain the same throughout this investigation. Changes since
 the initial presentation implementation concern measurement, tests, workflow
 execution and evidence; no speculative product optimization was made.
 
-**Four normal-speed workloads pass their controlled streaming comparisons.
-Full performance acceptance remains open.** Prose and code/table failed their
-hosted pre-control precision checks, so those hosted comparisons were not
-measured. The throttled comparisons are a separate study in progress.
-Completion remains separately diagnostic.
+**Eight of twelve workload and speed combinations support the streaming
+budget. Full performance acceptance remains open.** Three comparisons were
+skipped because identical builds varied too much. The throttled long-response
+comparison passed the numerical checks but missed the precision requirement.
+Completion latency remains separately diagnostic.
 
 [Full functional CI on `de9abd8`](https://github.com/mirafold/mirafold/actions/runs/50722757920)
 passes 1,532 unit, 199 integration, 177 browser and eleven cross-browser/visual
@@ -106,17 +106,105 @@ ZIPs for both studies are copied with verified SHA-256 checksums into the
 umbrella project's `.cache/core-response-presentation-evidence/`. This is
 local retention outside temporary storage, not an offsite backup.
 
-## Bounded continuation
+## Completed 4× comparison
 
 [Run 50722142470](https://github.com/mirafold/mirafold/actions/runs/50722142470)
-is the first six-workload 4× comparison study under this sampling design,
-on frozen source `f1572da23bc57ce2c32704a2d7354f8ed0b3ec81`. Each block uses
-eighty pairs; each workload needs its own passing pre-control before A/B,
-and every attempted comparison retains its post-control. It runs once,
-without automatic repeats or pooling. The measured calibration block took
-67m39s, projecting 202m57s for three blocks before setup/analysis. Only manual
-eighty-pair comparisons receive a 240-minute job allowance; other selections
-retain 180 minutes. No performance threshold changed.
+finished on frozen source `f1572da23bc57ce2c32704a2d7354f8ed0b3ec81`.
+Each of the sixteen blocks used eighty independent browser pairs, twenty
+per order cell. All five attempted comparisons passed their own controls
+with identical builds before and after measurement. No workload was repeated.
+The job allowance was 240 minutes. All performance limits stayed in force.
+
+| Workload | Median | p95 | p99 | p99 95% interval | Largest batch median increase | Streaming result |
+|---|---:|---:|---:|---:|---:|---|
+| Prose | +0.255 | +0.425 | +0.066 | [-0.764,+1.214] | +2.095 | Pass |
+| Long response | +0.234 | +0.364 | +0.896 | [-1.949,+3.320] | +4.113 | Precision unresolved |
+| Conversation history | -3.672 | -3.896 | -6.568 | [-8.064,-4.648] | -0.420 | Pass |
+| Tool activity | -2.262 | -5.137 | -9.587 | [-10.979,-7.909] | -0.207 | Pass |
+| Structured cards | +0.137 | -0.332 | -0.114 | [-1.175,+0.947] | +3.445 | Pass |
+| Code/table | — | — | — | — | — | Comparison skipped |
+
+All differences are candidate minus baseline in milliseconds. Prose,
+long response and tools ran on AMD EPYC 9V74, history and code/table on
+Intel Xeon 6975P-C, and cards on AMD EPYC 9V45. Every measured comparison
+passed the frame checks and the numerical work limits.
+
+| Worst single streaming update (ms) | Baseline | Candidate |
+|---|---:|---:|
+| Prose | 35.958 | 74.521 |
+| Long response | 91.836 | 92.491 |
+| Conversation history | 70.049 | 60.500 |
+| Tool activity | 68.883 | 63.861 |
+| Structured cards | 42.974 | 43.737 |
+
+**Prose.** The maxima can come from different pairs and updates. The three
+slowest candidate observations (74.521, 61.856 and 40.504ms) all occurred
+in zero-based pair 50. Its slowest update, index 13, measured 13.369ms on
+the matched baseline. The candidate trace shows a 42.915ms FunctionCall
+before the observed mutation and 5.805ms of MinorGC afterward. The single slow pair
+does not establish why those events occurred. All observations were kept.
+The largest increase in the median at any update position was 2.095ms.
+
+**Code/table.** The identical-build check passed both directional work and
+frame checks. Its p99 difference was -0.212ms, but the forward interval
+[-8.573,+6.021]ms and reverse interval [-5.960,+8.638]ms both exceeded
+the allowed ±3ms. The workflow skipped the comparison and final control.
+Neither side in this measurement ran the baseline.
+
+**Long response.** The p99 upper bound exceeded the 3ms limit by 0.320ms.
+The median and p95 intervals were [-0.140,+0.508]ms and [-0.632,+1.356]ms.
+The largest separate-batch median increase was at zero-based update 14
+(41.129ms to 45.242ms), inside the 5ms limit. The 40 slowest of 4,000
+updates on each side included 13 instances of update 42 on the baseline and
+21 on the candidate. The same position appeared 21 times on each side of
+the preceding identical-build control and 15 and 14 times in the following
+control. On both sides of the comparison, the largest recorded complete
+scope in all 40 slowest updates was a JavaScript FunctionCall. That scope
+includes nested work. Its duration alone cannot identify a styling cost.
+No measured result here justifies a production optimization.
+
+**Completion.** Each side has only eighty observations per comparison.
+Long-response completion differences were +1.079/+3.592/+0.603ms at
+median/p95/p99. The p95 corresponds to the fourth slowest observation on
+each side and p99 to the maximum. The p95 difference warrants attention.
+These observations cannot certify a 1,000-sample tail budget. They remain
+separate from streaming and from every other workload and control.
+
+The [4× index](response-presentation-controlled-4x-index.json),
+[compressed measurements](response-presentation-controlled-4x-measurements.json.gz)
+and [numerical reanalysis](response-presentation-controlled-4x-reanalysis.json)
+preserve 128,000 streaming observations, 2,560 separate completions and all
+six outcomes. The six original ZIPs in the local evidence cache total
+382,673,379 bytes. Each matches the size and SHA-256 digest published by
+GitHub. The compressed record includes the original analyses, pair identities,
+plans, driver summaries and checksums for each block's source files.
+Use the saved two-direction analyses for control decisions. The archive
+command reproduces the forward statistics only.
+
+**Trace verification.** On `1d46a6f`, the analyzer accepted a copy of the
+normal-speed history comparison with all measured trace files omitted.
+It checked the metadata flag without reading the files. The corrected
+analyzer rejects the same input and replays the retained traces one at a
+time, including the last completion on both sides. The new regression test
+failed on the old analyzer and passes on the corrected one. Replaying all
+2,560 traces and 130,560 timing windows from the 4× ZIPs reproduced all
+sixteen original analysis files byte for byte, including both failed results.
+Mutation-frame counts are the page observer's recorded values. They cannot
+be reconstructed from these traces. Numerical reanalysis of the compressed
+archive separately reproduced all sixteen forward analyses.
+
+Independent review also reproduced a trace with 51 differently labelled
+windows over the same millisecond of work. Individual marker checks allowed
+that interval to count 51 times. The shared timing reader now checks that
+each window begins at or after the previous end, including completion.
+Across the study's 128,000 transitions, the smallest recorded gap was
+597 microseconds. The analyzer also rejects a whole batch moving to a
+different thread even when its internal markers agree. All 522,240 markers
+belong to the expected renderer and one thread per trace.
+Independent review verified the six ZIP digests, 3,952
+block file hashes, packed samples, reports and slowest-update observations.
+
+## Local diagnostics for the two skipped normal-speed comparisons
 
 Two separate twenty-pair local diagnostics completed the declared prose/code-table
 A/B observations without claiming acceptance. Prose streaming differences

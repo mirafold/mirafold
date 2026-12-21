@@ -33,6 +33,21 @@ test("presentation timing refuses unrendered, empty, or incorrectly ordered batc
   }
 });
 
+test("timing windows cannot reuse work across batches or completion", () => {
+  const batch = (index: number, offset: number) => [
+    ...markers.map(e => ({ ...e, name: e.name.replace(/:0$/, `:${index}`), ts: e.ts + offset })),
+    event("FunctionCall", 1000 + offset, 1000),
+  ];
+  const first = batch(0, 10000);
+  for (const offset of [0, 10000, 17999]) {
+    assert.throws(() => traceSamples([...first, ...batch(1, offset)], 2), /overlapping or out-of-order rendered batch 1/);
+  }
+  // Trace storage order is immaterial. Adjacent windows may touch.
+  const second = batch(1, 18000);
+  assert.deepEqual(traceSamples([...second, ...first], 2).map(x => x.total), [1, 1]);
+  assert.throws(() => traceSamples([...first, ...second, ...batch(2, 18000)], 3), /overlapping or out-of-order rendered batch 2/);
+});
+
 test("presentation timing includes complete renderer work outside callbacks without counting asynchronous waiting or other threads", () => {
   // Hosted traces contained GC, dispatch and hit testing outside callbacks.
   // A name whitelist understated work despite complete marks and frames.

@@ -9,14 +9,14 @@ under that authorization; the earlier planning-only boundary is superseded.
 The target remains restrained presentation with no noticeable rendering
 delay beyond a few milliseconds. Production deployment remains later.
 
-Current state: the complete six-level design and functional verification are
-finished, but performance acceptance is unmet. PR #136 remains draft. Three
-4× conditions fail the numerical timing gate; two other numerical passes
-still lack tail precision. A fixed long-response confirmation and matching
-unchanged-build control did not resolve the concern. The remaining work is
-causal performance diagnosis and a measurement setup precise enough for the
-unchanged budget, not another visual redesign. Full evidence is in
-[the validation record](docs/RESPONSE-PRESENTATION-RESULTS.md).
+**December 21 status.** The six-level design and functional verification are
+complete. PR #136 remains draft. The [controlled comparisons](docs/RESPONSE-PRESENTATION-CONTROLLED.md)
+support the streaming budget in eight of twelve conditions. Identical-build
+variation prevented comparison of prose at 1× and code/table at both rates.
+The 4× long-response comparison missed the p99 precision requirement.
+Completion latency remains uncertified. Keep the original thresholds and
+all results, including [earlier fixed-page findings](docs/RESPONSE-PRESENTATION-RESULTS.md).
+No further browser study is scheduled.
 
 **Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
 four. Keep the existing proposed visual direction and make it a complete,
@@ -529,7 +529,7 @@ twenty pairs per order cell. Artifact `17404261883` has SHA-256
 and is retained in the local evidence cache. This validates that recorded
 control, not the styling or completion latency.
 
-- [ ] **RP.P6 — One controlled throttled comparison study.** After verifying
+- [x] **RP.P6 — One controlled throttled comparison study.** After verifying
   the completed eighty-pair calibration's retained evidence, run one fresh
   six-workload comparison at 4×, eighty independent pairs per block, twenty
   per order cell, three warmups per side inside each pair and fifty updates.
@@ -584,8 +584,40 @@ archive review verified all 135 source hashes, 138 ZIP members, both complete
 analyses and the GC diagnosis. Full CI on `de9abd8` passes 1,532 unit, 199
 integration, 177 browser and eleven cross-browser/visual cases, plus agent
 compatibility and automated review. The earlier `f1572da` CI was superseded
-and canceled by the next push, not reported as passed. RP.P6 remains running
-on its independently frozen `f1572da` source.
+and canceled by the next push, not reported as passed. RP.P6 was still
+running on its independently frozen `f1572da` source at that checkpoint.
+
+**RP.P6 completed December 21.** [Run 50722142470](https://github.com/mirafold/mirafold/actions/runs/50722142470)
+passed for prose, history, tools and paintings. Code/table compared identical
+builds only. Its p99 interval [-8.573,+6.021]ms exceeded the ±3ms control
+limit. Long response passed both controls and measured +0.896ms at p99.
+Its upper bound of +3.320ms exceeded the 3ms limit. The long-response
+completion p95 difference was +3.592ms with only eighty observations per
+side. No causal regression was established. The [4× archive](docs/response-presentation-controlled-4x-index.json)
+retains every outcome, 128,000 streaming updates and 2,560 completions.
+All six original ZIPs match GitHub's sizes and SHA-256 digests in the local
+evidence cache. No repeat, pooling or production change followed.
+
+- [x] **RP.P8 — Verify retained traces before accepting a run.** The
+  [review finding](https://github.com/mirafold/mirafold/pull/136#discussion_r4996134003)
+  reproduced on `1d46a6f`. A copy of the passing normal-speed history
+  comparison with no trace files still passed because the CLI trusted
+  `allTraces` and read only metadata, pair records and samples. The CLI
+  now requires each measured trace, verifies its renderer and reproduces
+  the recorded timing fields for streaming and completion before analysis.
+  Browser-observed frame counts remain separate. The new test covers missing
+  files, malformed events, a swapped renderer, a mismatched completion and
+  an intact run. The test failed against the original analyzer.
+  Independent review reproduced another gap when 51 batches reused one
+  time interval. The shared timing reader now rejects overlapping and
+  out-of-order windows, including the final completion. The second regression
+  test failed on the original reader. The minimum gap across 128,000 real
+  transitions was 597 microseconds. A second review showed that moving a
+  whole batch to another thread could pass the per-batch checks. The CLI
+  and regression test now require one renderer thread throughout each trace.
+  All 522,240 markers match the recorded renderer and a single thread per
+  trace. Valid measurements, statistics, limits and production code remain
+  behaviorally unchanged.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

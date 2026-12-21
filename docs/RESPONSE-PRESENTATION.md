@@ -493,8 +493,13 @@ and measurement order, and fifty measured updates per build. Uncertainty
 resamples complete pairs within the four order cells and recomputes pooled
 quantiles. Browser/renderer identities accompany every pair. The acceptance
 CLI refuses old fixed-page results, incomplete assignments, a changed
-schedule, or reused browser identities. Historical fixed-page studies remain
-descriptive even after timing correction. The causes and retained evidence
+schedule, or reused browser identities. Before writing an analysis, it reads
+each measured trace, checks the renderer against the pair record and replays
+all timing fields for streaming and completion. Each batch must begin at or
+after the preceding batch ends. A missing or mismatched trace
+blocks analysis even if the metadata declares full retention. The page
+observer supplies the mutation-frame counts separately. Historical fixed-page
+studies remain descriptive even after timing correction. The causes and retained evidence
 are documented in [the environment investigation](RESPONSE-PRESENTATION-ENVIRONMENT.md).
 
 The final `turn_end` is outside the streaming samples. Completion behavior
