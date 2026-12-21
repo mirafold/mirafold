@@ -349,3 +349,16 @@ Functional CI on `da92d5b` passed 1,525 unit, 199 integration, 177 browser and
 review reported no major issues. The new sampling implementation has separate
 focused verification and will receive CI on its own commit. PR #136 stays
 draft; no merge or production deployment has occurred.
+
+## Diagnostic compatibility follow-up
+
+The forty-pair calibration started in run
+[50708132884](https://github.com/mirafold/mirafold/actions/runs/50708132884)
+on frozen source `5c6785e`. Automated review subsequently identified an
+existing one-run completion E2E invocation rejected by the new unconditional
+four-cell rule. An isolated reproduction failed before measurement with
+“run count must be a positive multiple of four.” Diagnostic mode now permits
+a prefix of a balanced shuffled schedule; acceptance still refuses partial
+cells. The existing completion E2E passes unchanged, twenty focused tests
+pass, and typecheck passes. This repair does not change the forty-pair
+acceptance sampling path, and the hosted study continues without a restart.

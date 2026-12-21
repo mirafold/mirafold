@@ -417,6 +417,17 @@ guarantee. Only after calibrated evidence should normal or throttled
 comparisons resume. Interrupted controls and all original/corrected results
 remain evidence, never selected out to obtain a pass.
 
+The declared forty-pair calibration is running as `50708132884` on frozen
+source `5c6785e`, one long-response job at each rate. Automated PR review
+then found that the existing completion E2E invokes a one-run diagnostic,
+which the new unconditional four-cell schedule rejected before measurement.
+That exact failure was reproduced. Diagnostic mode now permits a partial
+shuffled schedule; acceptance still requires all four balanced cells. The
+unchanged targeted completion E2E passes, all twenty focused tests pass,
+and typecheck passes. The forty-pair study's accepted sampling path is
+behaviorally unchanged by this compatibility repair and continues; it is
+not restarted to seek a passing result.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

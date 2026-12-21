@@ -26,6 +26,18 @@ test("acceptance requires full trace retention and the declared seeded shuffle",
   assert.throws(() => validatePresentationSampling({ ...metadata, pairSchedule: blocked }), /declared shuffled/);
 });
 
+test("small diagnostic schedules preserve the one-run completion probe without relaxing acceptance", () => {
+  for (const pairs of [1, 3, 39]) {
+    const schedule = presentationSchedule(pairs, PRESENTATION_SAMPLING_SEED, true);
+    assert.equal(schedule.length, pairs);
+    assert.deepEqual(schedule, presentationSchedule(Math.ceil(pairs / 4) * 4).slice(0, pairs));
+    assert.throws(() => presentationSchedule(pairs), /multiple of four/);
+    assert.throws(() => validatePresentationSampling({ samplingDesign: PRESENTATION_SAMPLING_DESIGN,
+      samplingSeed: PRESENTATION_SAMPLING_SEED, runs: pairs, allTraces: true, pairSchedule: schedule }), /complete four-cell/);
+  }
+  for (const pairs of [0, -1, 1.5, NaN]) assert.throws(() => presentationSchedule(pairs, PRESENTATION_SAMPLING_SEED, true), /positive integer/);
+});
+
 test("acceptance requires every declared browser pair and refuses reused process identities or changed assignments", () => {
   const schedule = presentationSchedule(40);
   const pairs = schedule.map((order, pair) => ({ ...order, pair, browserPid: 100 + pair, rendererPids: [200 + pair * 2, 201 + pair * 2] }));

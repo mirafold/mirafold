@@ -35,7 +35,11 @@ export function validatePresentationSchedule(input: unknown, pairs: number): Pre
   return schedule;
 }
 
-export function presentationSchedule(pairs: number, seed = PRESENTATION_SAMPLING_SEED): PresentationOrder[] {
+export function presentationSchedule(pairs: number, seed = PRESENTATION_SAMPLING_SEED, diagnostic = false): PresentationOrder[] {
+  assert.ok(Number.isInteger(pairs) && pairs > 0, "positive integer run count required");
+  // Small lifecycle/completion diagnostics are not acceptance studies. Keep
+  // their existing one-run contract without permitting an unbalanced gate.
+  if (diagnostic && pairs % 4 !== 0) return presentationSchedule(Math.ceil(pairs / 4) * 4, seed).slice(0, pairs);
   assert.ok(Number.isInteger(pairs) && pairs > 0 && pairs % 4 === 0, "run count must be a positive multiple of four");
   const cells: PresentationOrder[] = [
     { creationFirst: 0, measurementFirst: 0 }, { creationFirst: 0, measurementFirst: 1 },

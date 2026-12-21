@@ -25,7 +25,7 @@ const { values } = parseArgs({ options: {
 assert.ok(values.baseline && values.candidate && values.out, "--baseline, --candidate, and --out are required");
 const runs = Number(values.runs), warmups = Number(values.warmups), updates = Number(values.updates);
 assert.ok(Number.isInteger(runs) && runs > 0 && Number.isInteger(warmups) && warmups >= 0 && Number.isInteger(updates) && updates > 0);
-const pairSchedule = presentationSchedule(runs);
+const pairSchedule = presentationSchedule(runs, PRESENTATION_SAMPLING_SEED, values.diagnostic);
 const cases = values.cases!.split(",") as PresentationCase[];
 assert.ok(cases.every(x => PRESENTATION_CASES.includes(x)));
 const rates = values.cpu!.split(",").map(Number);
