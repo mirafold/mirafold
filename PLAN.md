@@ -452,7 +452,7 @@ completions from both controls. Full trace ZIPs are copied with verified
 checksums into the umbrella project's `.cache/core-response-presentation-evidence/`
 alongside the earlier hosted and local diagnostic archives.
 
-- [ ] **RP.P4 — One larger independent 4× calibration.** Run one fresh,
+- [x] **RP.P4 — One larger independent 4× calibration.** Run one fresh,
   fixed eighty-pair long-response control at 4×, twenty pairs per order cell,
   with the same per-pair warmups, fifty updates, retained traces and unchanged
   gates. Keep the failed forty-pair study separate; no pooling, favorable
@@ -467,6 +467,83 @@ alongside the earlier hosted and local diagnostic archives.
   supports proceeding to separately controlled comparisons; it never certifies
   the styling. The six normal-speed comparisons continue on frozen `29c1a29`
   in run `50711366788`.
+
+RP.P4 was dispatched successfully with `cpu_rate=4`, `pairs=80` and
+`study=calibration` as run `50712595331`, on frozen source
+`b4e32fb00dc6d560841dfb912521605340078438`. It has one 4× long-response job.
+The direct dispatch works on this registered feature-branch workflow;
+no default-branch merge or additional label was needed. Independent review
+verified the final workflow choices, all 254 new source hashes, both control
+analyses and sixteen local trace ZIPs. Automated review of `b4e32fb` reported
+no major issues. Collection and the six normal-speed comparisons continue.
+
+Normal-speed run `50711366788`: history, paintings, long-row and tools
+passed their own pre-controls and began baseline/candidate collection.
+Prose and code/table completed their controls but failed only precision;
+both work/frame gates pass in both directions, and their A/B/post-control
+steps were explicitly skipped. Prose (AMD EPYC 9V45) records differences
+-0.015/-0.100/-2.443ms with p99 interval [-3.313,-0.638]ms, reverse upper
++3.316ms. Code/table (Intel Xeon 6973P-C) records +0.038/-0.040/+0.412ms,
+p99 interval [-3.347,+3.981]ms. These identical-build differences do not
+establish styling regressions. Both full trace artifacts are retained locally
+and are under independent review; no repeat of these failed controls has
+been started. The four comparisons and the declared eighty-pair 4× control
+continue.
+
+- [ ] **RP.P5 — First diagnostic comparisons for skipped workloads.**
+  Run the existing driver locally at 1× for prose and code/table, as two
+  sequential invocations: twenty independently launched pairs per workload,
+  three warmups per side inside each pair, fifty updates and all traces.
+  Use explicit `--diagnostic` with exact frozen baseline/candidate assets.
+  This is the first A/B collection for these skipped workloads, not another
+  control attempt. No sampler/product change, stylesheet substitution,
+  pooling with hosted runs, or performance-acceptance claim is permitted.
+  Keep both complete results, favorable or unfavorable, and stop after these
+  two invocations. A corrective change still needs a demonstrated mechanism;
+  numerical differences alone do not identify one. Local load was 1.89 on
+  eight logical CPUs and 60-second CPU pressure 0.00% before preparation;
+  this helps collection but does not establish calibration. Driver/helper
+  bytes and actual built asset hashes match the frozen sources. Estimated
+  runtime is roughly thirteen minutes per workload before local-machine
+  variation. During each collection, avoid local builds, bulk archive
+  analysis and reviewer work; perform hosted-result validation between
+  invocations. Independent review approved this bounded diagnostic scope.
+
+RP.P5 prose finished all twenty pairs. Streaming differences are
+-0.070/-0.468/-0.614ms, all mutation-frame counts one. These are local
+diagnostic estimates, not acceptance. Separate completion p95/p99 differences
+are +9.336ms from twenty observations per side, with candidate maximum
+16.859ms versus baseline 7.523ms; this tail is under trace review. Hosted
+normal-speed long-row, history, paintings and tools completed with passing
+before/after controls and passing comparisons. Prose and code/table remain
+unmeasured in that hosted study because their pre-controls failed precision.
+
+RP.P4 completed on AMD EPYC 7763: differences +0.461/-0.397/+0.502ms,
+p99 interval [-2.658,+2.715]ms, with both directional gates and precision
+passing. Independent review reproduced all 160 traces / 8,160 windows and
+the full analyses, verified eighty distinct browsers / 160 renderers and
+twenty pairs per order cell. Artifact `17404261883` has SHA-256
+`50fdc43470975c4b4157b479125f238e06d798613f0a420022f7d3b01db77dc0`
+and is retained in the local evidence cache. This validates that recorded
+control, not the styling or completion latency.
+
+- [ ] **RP.P6 — One controlled throttled comparison study.** After verifying
+  the completed eighty-pair calibration's retained evidence, run one fresh
+  six-workload comparison at 4×, eighty independent pairs per block, twenty
+  per order cell, three warmups per side inside each pair and fifty updates.
+  Every workload must pass its own pre-control before A/B collection; every
+  attempted comparison must retain its post-control. Preserve all failed,
+  skipped and completed results; no automatic repeats or cross-study pooling.
+  The eighty-pair calibration took 67m39s, projecting 3h22m57s for three
+  blocks before setup/analysis. Increase only the manually selected
+  eighty-pair comparison job timeout from 180 to 240 minutes; leave other
+  jobs at 180. This is an execution allowance, not a change to performance
+  limits. Product source, driver, analysis and sample thresholds remain
+  behaviorally unchanged. Completion remains separately diagnostic.
+  Independent review approved this bounded scope and workflow change after
+  reproducing the larger calibration. YAML parsing and all nine timeout
+  selection combinations pass; no new functional suite is needed for this
+  execution-time allowance alone.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

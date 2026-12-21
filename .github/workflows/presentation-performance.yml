@@ -37,7 +37,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (contains(fromJSON('["presentation-performance","presentation-comparison-1x","presentation-comparison-4x"]'), github.event.label.name) && github.event.pull_request.head.repo.full_name == github.repository)
     name: ${{ matrix.workload }} at ${{ matrix.cpu }}x
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    # An 80-pair block took 67m39s; a comparison needs three complete blocks.
+    timeout-minutes: ${{ inputs.pairs == '80' && inputs.study == 'comparison' && 240 || 180 }}
     strategy:
       fail-fast: false
       matrix:
