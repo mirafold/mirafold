@@ -413,3 +413,7 @@ roughly 55 minutes plus queueing. There is no automatic further attempt.
 The workflow exposes explicit CPU-rate and 40/80-pair dispatch choices while
 ordinary label-triggered studies retain forty pairs. Passing calibration
 still requires subsequent comparisons with their own surrounding controls.
+
+The [completed independent-control and comparison record](RESPONSE-PRESENTATION-CONTROLLED.md)
+now records the normal-speed outcomes, verified eighty-pair calibration,
+retained evidence and separately declared throttled comparison study.

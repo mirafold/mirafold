@@ -510,10 +510,12 @@ continue.
   invocations. Independent review approved this bounded diagnostic scope.
 
 RP.P5 prose finished all twenty pairs. Streaming differences are
--0.070/-0.468/-0.614ms, all mutation-frame counts one. These are local
+-0.070/-0.468/-0.614ms, all streaming mutation-frame counts one. These are local
 diagnostic estimates, not acceptance. Separate completion p95/p99 differences
 are +9.336ms from twenty observations per side, with candidate maximum
-16.859ms versus baseline 7.523ms; this tail is under trace review. Hosted
+16.859ms versus baseline 7.523ms. Independent trace review found garbage
+collection within that outlier, after the completion mutation; no
+presentation-induced allocation regression is established. Hosted
 normal-speed long-row, history, paintings and tools completed with passing
 before/after controls and passing comparisons. Prose and code/table remain
 unmeasured in that hosted study because their pre-controls failed precision.
@@ -544,6 +546,16 @@ control, not the styling or completion latency.
   reproducing the larger calibration. YAML parsing and all nine timeout
   selection combinations pass; no new functional suite is needed for this
   execution-time allowance alone.
+
+RP.P6 dispatched successfully as run `50722142470` on frozen source
+`f1572da23bc57ce2c32704a2d7354f8ed0b3ec81`. All six cases are preparing or
+collecting their pre-controls. RP.P5 prose has been independently reproduced;
+the completion outlier contains garbage collection after the completion
+mutation, without evidence of a presentation-induced allocation regression.
+No product change follows. Full normal-speed trace and analysis reproduction
+completed, and independent review verified both new archives and the narrative
+record before the second local diagnostic starts. Both archive reanalyses
+reproduce their numerical summaries. Performance acceptance remains open.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

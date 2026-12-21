@@ -17,6 +17,11 @@ tested a quieter local setup and fresh hosted runners. Both attempts still
 lacked calibration precision; no new baseline/candidate result clears the
 original findings.
 
+The later [independent controlled comparisons](RESPONSE-PRESENTATION-CONTROLLED.md)
+establish passing normal-speed results for four workloads, retain two failed
+pre-controls with unmeasured comparisons, and document the larger throttled
+calibration and bounded continuation. Full performance acceptance remains open.
+
 The later hundred-pair study also established that repetitions inside one
 fixed browser/page pair cannot estimate variation between browser instances.
 These historical comparisons remain descriptive after any timing correction;

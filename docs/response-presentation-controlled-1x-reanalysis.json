@@ -1,0 +1,1761 @@
+{
+  "formatVersion": 1,
+  "archiveSha256": "764caaefd51690a2b7bce4306e8445d76cfcb56fed9ae42ae2f605871d4b0fad",
+  "scope": "Reanalysis of retained streaming samples, not a new benchmark or completion measurement.",
+  "measurementScope": "Independent browser-pair studies with exact retained analyses, metadata and samples. Failed controls and skipped comparisons remain explicit; completion is diagnostic.",
+  "acceptanceNote": "Numerical reproduction only. This command does not validate browser-pair independence or surrounding controls and cannot establish acceptance; fixed-page archives remain descriptive even when their numerical limits pass.",
+  "uncertaintyNote": "Historical Python bootstrap intervals are preserved in the original archive. This deterministic TypeScript method uses newly specified draws; its intervals are not claimed to reproduce those draws.",
+  "frameNote": "Median, p95, p99 AND maximum are checked. A rare extra frame requires diagnosis; it is not automatically attributed to the presentation change.",
+  "analyses": {
+    "controlled-1x-prose-before": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 4.031,
+        "p95": 5.779,
+        "p99": 8.804,
+        "max": 14.64
+      },
+      "candidate": {
+        "p50": 4.016,
+        "p95": 5.679,
+        "p99": 6.361,
+        "max": 12.499
+      },
+      "differences": {
+        "p50": -0.01499999999999968,
+        "p95": -0.09999999999999964,
+        "p99": -2.4430000000000005
+      },
+      "worstRepeatedIncrease": 0.22299999999999986,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.133,
+            0.08199999999999985
+          ],
+          "p95": [
+            -0.2370000000000001,
+            0.052999999999999936
+          ],
+          "p99": [
+            -3.3130000000000006,
+            -0.6379999999999999
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-code-table-before": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 12.276,
+        "p95": 19.923,
+        "p99": 28.878,
+        "max": 50.952
+      },
+      "candidate": {
+        "p50": 12.314,
+        "p95": 19.883,
+        "p99": 29.29,
+        "max": 52.872
+      },
+      "differences": {
+        "p50": 0.038000000000000256,
+        "p95": -0.03999999999999915,
+        "p99": 0.41199999999999903
+      },
+      "worstRepeatedIncrease": 2.0440000000000005,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.20999999999999908,
+            0.31299999999999883
+          ],
+          "p95": [
+            -0.9200000000000017,
+            0.4609999999999985
+          ],
+          "p99": [
+            -3.3470000000000013,
+            3.9810000000000016
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "numerical pass; tail precision unresolved"
+    },
+    "controlled-1x-long-row-before": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 9.175,
+        "p95": 14.766,
+        "p99": 17.991,
+        "max": 20.571
+      },
+      "candidate": {
+        "p50": 9.281,
+        "p95": 14.803,
+        "p99": 17.434,
+        "max": 20.614
+      },
+      "differences": {
+        "p50": 0.10599999999999987,
+        "p95": 0.03700000000000081,
+        "p99": -0.5569999999999986
+      },
+      "worstRepeatedIncrease": 1.205,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.02099999999999902,
+            0.17799999999999905
+          ],
+          "p95": [
+            -0.40300000000000047,
+            0.37100000000000044
+          ],
+          "p99": [
+            -1.3180000000000014,
+            0.15200000000000102
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-long-row-comparison": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 8.946,
+        "p95": 14.833,
+        "p99": 17.647,
+        "max": 25.651
+      },
+      "candidate": {
+        "p50": 8.988,
+        "p95": 14.537,
+        "p99": 18.119,
+        "max": 23.214
+      },
+      "differences": {
+        "p50": 0.041999999999999815,
+        "p95": -0.2959999999999994,
+        "p99": 0.4720000000000013
+      },
+      "worstRepeatedIncrease": 2.622,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.051000000000000156,
+            0.18400000000000105
+          ],
+          "p95": [
+            -0.6029999999999998,
+            0.08599999999999852
+          ],
+          "p99": [
+            -0.6400000000000006,
+            1.277000000000001
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-long-row-after": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 8.689,
+        "p95": 14.452,
+        "p99": 17.318,
+        "max": 22.672
+      },
+      "candidate": {
+        "p50": 8.844,
+        "p95": 14.397,
+        "p99": 17.502,
+        "max": 21.583
+      },
+      "differences": {
+        "p50": 0.15499999999999936,
+        "p95": -0.054999999999999716,
+        "p99": 0.1839999999999975
+      },
+      "worstRepeatedIncrease": 2.071999999999999,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            0.0070000000000014495,
+            0.25900000000000034
+          ],
+          "p95": [
+            -0.34299999999999997,
+            0.3509999999999991
+          ],
+          "p99": [
+            -0.3979999999999997,
+            0.8140000000000001
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-history-before": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 7.442,
+        "p95": 13.578,
+        "p99": 17.196,
+        "max": 22.268
+      },
+      "candidate": {
+        "p50": 7.492,
+        "p95": 14.097,
+        "p99": 17.077,
+        "max": 23.979
+      },
+      "differences": {
+        "p50": 0.04999999999999982,
+        "p95": 0.5190000000000001,
+        "p99": -0.11899999999999977
+      },
+      "worstRepeatedIncrease": 1.8309999999999995,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.07200000000000006,
+            0.19099999999999984
+          ],
+          "p95": [
+            0.004999999999999005,
+            0.9759999999999991
+          ],
+          "p99": [
+            -0.8240000000000016,
+            1.5489999999999995
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-history-comparison": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 8.761,
+        "p95": 12.244,
+        "p99": 17.295,
+        "max": 22.131
+      },
+      "candidate": {
+        "p50": 7.927,
+        "p95": 14.132,
+        "p99": 17.735,
+        "max": 21.818
+      },
+      "differences": {
+        "p50": -0.8339999999999996,
+        "p95": 1.888,
+        "p99": 0.4399999999999977
+      },
+      "worstRepeatedIncrease": 2.84,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.9420000000000002,
+            -0.7190000000000003
+          ],
+          "p95": [
+            1.359,
+            2.221
+          ],
+          "p99": [
+            -0.32399999999999807,
+            1.6189999999999998
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-history-after": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 7.578,
+        "p95": 14.119,
+        "p99": 17.468,
+        "max": 24.838
+      },
+      "candidate": {
+        "p50": 7.503,
+        "p95": 13.628,
+        "p99": 17.35,
+        "max": 21.319
+      },
+      "differences": {
+        "p50": -0.07500000000000018,
+        "p95": -0.49099999999999966,
+        "p99": -0.11799999999999855
+      },
+      "worstRepeatedIncrease": 0.6270000000000007,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.19899999999999984,
+            0.07099999999999973
+          ],
+          "p95": [
+            -0.8629999999999995,
+            0.02999999999999936
+          ],
+          "p99": [
+            -1.3419999999999987,
+            0.7829999999999977
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-tools-before": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 6.675,
+        "p95": 8.442,
+        "p99": 9.106,
+        "max": 13.745
+      },
+      "candidate": {
+        "p50": 6.762,
+        "p95": 8.518,
+        "p99": 9.164,
+        "max": 12.747
+      },
+      "differences": {
+        "p50": 0.08699999999999974,
+        "p95": 0.07600000000000051,
+        "p99": 0.05799999999999983
+      },
+      "worstRepeatedIncrease": 0.4939999999999998,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.04099999999999948,
+            0.2060000000000004
+          ],
+          "p95": [
+            0.005000000000000782,
+            0.1609999999999996
+          ],
+          "p99": [
+            -0.10299999999999976,
+            0.27200000000000024
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-tools-comparison": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 6.844,
+        "p95": 10.149,
+        "p99": 14.638,
+        "max": 16.316
+      },
+      "candidate": {
+        "p50": 6.018,
+        "p95": 8.2,
+        "p99": 8.912,
+        "max": 9.581
+      },
+      "differences": {
+        "p50": -0.8260000000000005,
+        "p95": -1.9489999999999998,
+        "p99": -5.725999999999999
+      },
+      "worstRepeatedIncrease": 0.06400000000000006,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.9710000000000001,
+            -0.6949999999999994
+          ],
+          "p95": [
+            -2.157,
+            -1.7279999999999998
+          ],
+          "p99": [
+            -6.0969999999999995,
+            -5.325000000000001
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-tools-after": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 4.711,
+        "p95": 6.06,
+        "p99": 6.865,
+        "max": 8.944
+      },
+      "candidate": {
+        "p50": 4.701,
+        "p95": 6.09,
+        "p99": 6.64,
+        "max": 8.008
+      },
+      "differences": {
+        "p50": -0.010000000000000675,
+        "p95": 0.03000000000000025,
+        "p99": -0.22500000000000053
+      },
+      "worstRepeatedIncrease": 0.5059999999999993,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.06300000000000061,
+            0.0600000000000005
+          ],
+          "p95": [
+            -0.13999999999999968,
+            0.19500000000000028
+          ],
+          "p99": [
+            -0.3979999999999997,
+            0.17300000000000004
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-paintings-before": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 5.599,
+        "p95": 7.35,
+        "p99": 8.122,
+        "max": 19.75
+      },
+      "candidate": {
+        "p50": 5.63,
+        "p95": 7.288,
+        "p99": 8.141,
+        "max": 49.53
+      },
+      "differences": {
+        "p50": 0.030999999999999694,
+        "p95": -0.06199999999999939,
+        "p99": 0.019000000000000128
+      },
+      "worstRepeatedIncrease": 0.19199999999999928,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.06200000000000028,
+            0.1120000000000001
+          ],
+          "p95": [
+            -0.2519999999999998,
+            0.1039999999999992
+          ],
+          "p99": [
+            -0.4350000000000005,
+            0.3600000000000012
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-paintings-comparison": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 5.526,
+        "p95": 7.241,
+        "p99": 8.341,
+        "max": 19.83
+      },
+      "candidate": {
+        "p50": 5.529,
+        "p95": 7.243,
+        "p99": 8.036,
+        "max": 12.896
+      },
+      "differences": {
+        "p50": 0.0030000000000001137,
+        "p95": 0.002000000000000668,
+        "p99": -0.3049999999999997
+      },
+      "worstRepeatedIncrease": 1.0350000000000006,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.07500000000000018,
+            0.14100000000000001
+          ],
+          "p95": [
+            -0.1900000000000004,
+            0.2160000000000002
+          ],
+          "p99": [
+            -1.5730000000000004,
+            0.5499999999999989
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    },
+    "controlled-1x-paintings-after": {
+      "runPairs": 40,
+      "updatesPerRun": 50,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 5.633,
+        "p95": 7.335,
+        "p99": 8.152,
+        "max": 19.549
+      },
+      "candidate": {
+        "p50": 5.584,
+        "p95": 7.322,
+        "p99": 8.23,
+        "max": 16.39
+      },
+      "differences": {
+        "p50": -0.04900000000000038,
+        "p95": -0.0129999999999999,
+        "p99": 0.07800000000000118
+      },
+      "worstRepeatedIncrease": 0.6699999999999999,
+      "frames": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "rareFrames": [],
+      "sufficientEvidence": true,
+      "workBudgetPassed": true,
+      "frameBudgetPassed": true,
+      "uncertainty": {
+        "method": "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.14999999999999947,
+            0.052999999999999936
+          ],
+          "p95": [
+            -0.23799999999999955,
+            0.1800000000000006
+          ],
+          "p99": [
+            -0.3210000000000006,
+            1.4459999999999997
+          ]
+        },
+        "strata": [
+          "0:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "1:1",
+          "1:0",
+          "0:1",
+          "1:0",
+          "1:1",
+          "1:1",
+          "0:0",
+          "1:0",
+          "0:1",
+          "1:1",
+          "1:1",
+          "0:1",
+          "0:0",
+          "0:1",
+          "0:1",
+          "1:0",
+          "0:0",
+          "0:1",
+          "1:0",
+          "0:0",
+          "1:0",
+          "1:0",
+          "0:0",
+          "0:0",
+          "1:1",
+          "1:0"
+        ],
+        "cellSizes": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "status": "supports the budget in this recorded condition"
+    }
+  }
+}
