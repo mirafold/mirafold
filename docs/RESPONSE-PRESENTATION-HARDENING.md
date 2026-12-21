@@ -5,6 +5,10 @@ from `04f2fa1`. This pass audits the presentation change and its verification
 tooling. It is not a whole-project security certification or a new design.
 The subsequent [environment investigation](RESPONSE-PRESENTATION-ENVIRONMENT.md)
 records the quieter local control, fresh-runner controls, and their limits.
+Subsequent inspection also established that these historical version 1
+totals omit some recorded renderer work outside named callbacks. The
+environment record describes version 2 and separate trace recalculation;
+this record is preserved, not retroactively presented as corrected timing.
 
 The project rules used here are: “New code lands with tests in the matching
 tier” and “agent output never renders, wraps, or intercepts the prompt box,

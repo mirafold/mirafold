@@ -24,19 +24,21 @@ concurrency:
 
 jobs:
   investigate:
-    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'presentation-performance' && github.event.pull_request.head.repo.full_name == github.repository)
-    name: Long response at ${{ matrix.cpu }}x
+    if: github.event_name == 'workflow_dispatch' || (contains(fromJSON('["presentation-performance","presentation-comparison-1x","presentation-comparison-4x"]'), github.event.label.name) && github.event.pull_request.head.repo.full_name == github.repository)
+    name: ${{ matrix.workload }} at ${{ matrix.cpu }}x
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        cpu: [1, 4]
+        cpu: ${{ fromJSON(github.event.label.name == 'presentation-comparison-1x' && '[1]' || github.event.label.name == 'presentation-comparison-4x' && '[4]' || '[1,4]') }}
+        workload: ${{ fromJSON((inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
     env:
       BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
       CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PERF_CPU: ${{ matrix.cpu }}
-      PERF_STUDY: ${{ inputs.study || 'calibration' }}
+      PERF_CASE: ${{ matrix.workload }}
+      PERF_STUDY: ${{ inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
       PERF_RUNS: 100
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -72,7 +74,7 @@ jobs:
           writeFileSync(process.env.PERF_ROOT + '/results/plan.json', JSON.stringify({
             baseline: process.env.BASELINE_SHA, candidate: process.env.CANDIDATE_SHA,
             study: process.env.PERF_STUDY,
-            workload: 'long-row', cpu: Number(process.env.PERF_CPU), runs: Number(process.env.PERF_RUNS), warmups: 3, updates: 50,
+            workload: process.env.PERF_CASE, cpu: Number(process.env.PERF_CPU), runs: Number(process.env.PERF_RUNS), warmups: 3, updates: 50,
             order: process.env.PERF_STUDY === 'calibration' ? ['candidate/candidate control only; no build comparison'] : ['candidate/candidate control', 'baseline/candidate comparison only if control passes', 'candidate/candidate control after any attempted comparison'],
             calibration: 'Both directional original work/frame gates and all whole-run 95% intervals within [-3,+3]ms',
             acceptance: 'Comparison must independently satisfy original gates and uncertainty; both surrounding controls must pass. Completion remains separate and uncertified.',
@@ -96,37 +98,37 @@ jobs:
         id: before_measure
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/before" --cases long-row --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/before" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
       - name: Check control precision in both directions
         id: before_analysis
         if: ${{ !cancelled() && steps.before_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/before" --kind long-row --cpu "$PERF_CPU" --control
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/before" --kind "$PERF_CASE" --cpu "$PERF_CPU" --control
       - name: Measure baseline against candidate
         id: comparison_measure
         if: env.PERF_STUDY == 'comparison' && steps.before_measure.outcome == 'success' && steps.before_analysis.outcome == 'success'
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/baseline" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/comparison" --cases long-row --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/baseline" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/comparison" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
       - name: Measure identical builds after comparison
         id: after_measure
         if: ${{ !cancelled() && steps.comparison_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/after" --cases long-row --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/after" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
       - name: Check final control precision
         id: after_analysis
         if: ${{ !cancelled() && steps.after_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/after" --kind long-row --cpu "$PERF_CPU" --control
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/after" --kind "$PERF_CASE" --cpu "$PERF_CPU" --control
       - name: Analyze the measured comparison
         id: comparison_analysis
         if: ${{ !cancelled() && steps.comparison_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/comparison" --kind long-row --cpu "$PERF_CPU"
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/comparison" --kind "$PERF_CASE" --cpu "$PERF_CPU"
       - name: Record an explicit outcome
         if: ${{ !cancelled() }}
         env:
@@ -157,7 +159,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: presentation-long-row-${{ matrix.cpu }}x-${{ github.run_id }}
+          name: presentation-${{ matrix.workload }}-${{ matrix.cpu }}x-${{ github.run_id }}
           path: ${{ runner.temp }}/presentation/results
           if-no-files-found: warn
           retention-days: 1

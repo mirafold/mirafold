@@ -438,8 +438,18 @@ The browser driver runs two already-built isolated copies with identical
 dependency locks. Browser-local wire messages pass through the production
 WebSocket handler, delta queue, projection, React rendering, and CSS. Every
 batch must change the output; final text must match apart from the deliberately
-removed request glyph. Chrome traces count the union of main-thread work
-intervals so nested events are not counted twice. Output includes each
+removed request glyph. Timing version 2 counts the union of all recorded
+positive-duration complete Chrome scopes on the measurement marker's exact
+renderer process/thread, clipped to its window. Nested events are counted
+once. These are recorded elapsed work durations, not literal CPU time or
+physical display timestamps. The historical `script` field is residual
+main-thread work, including JavaScript, garbage collection and dispatch.
+The initial event-name whitelist omitted work outside its named callbacks;
+historical version 1 totals cannot certify acceptance. The run analyzer
+requires version 2. `scripts/recalculate-response-presentation-run.ts` can
+derive it from a complete trace set while retaining the original files and
+verifying that each trace exactly reproduces its legacy measurements.
+Output includes each
 phase, median/p95/p99, maximum, per-update samples, build asset hashes,
 browser/OS/CPU details, and the lock hash.
 

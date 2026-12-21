@@ -11,27 +11,59 @@ function unionLength(intervals: Interval[]): number {
   }
   return total / 1000;
 }
-const SCRIPT = new Set(["FunctionCall", "EvaluateScript", "RunMicrotasks", "EventDispatch"]);
 const STYLE = new Set(["UpdateLayoutTree", "RecalculateStyles"]);
 const LAYOUT = new Set(["Layout"]);
 const PAINT = new Set(["PrePaint", "Paint", "Layerize", "CompositeLayers"]);
-const WORK = new Set([...SCRIPT, ...STYLE, ...LAYOUT, ...PAINT]);
+export const PRESENTATION_TIMING_VERSION = 2;
+// Used only to verify that a retained trace reproduces the historical record
+// before deriving version 2. It must never select new measurement totals.
+const LEGACY_WORK = new Set(["FunctionCall", "EvaluateScript", "RunMicrotasks", "EventDispatch", ...STYLE, ...LAYOUT, ...PAINT]);
 
 export function traceSamples(events: TraceEvent[], updates: number) {
+  return samplesFromTrace(events, updates, false);
+}
+
+function samplesFromTrace(events: TraceEvent[], updates: number, legacy: boolean) {
   return Array.from({ length: updates }, (_, i) => {
-    const start = events.find(e => e.name === `rp:begin:${i}`);
-    const end = events.find(e => e.name === `rp:end:${i}`);
-    const commit = events.find(e => e.name === `rp:commit:${i}`);
-    const frame = events.find(e => e.name === `rp:frame:${i}`);
-    assert.ok(start && end && commit && frame, `missing rendered batch ${i}`);
+    const marker = (name: string) => {
+      const matches = events.filter(e => e.name === `rp:${name}:${i}`);
+      assert.ok(matches.length > 0, `missing rendered batch ${i}: ${name}`);
+      assert.equal(matches.length, 1, `duplicate rendered batch marker ${i}: ${name}`);
+      const match = matches[0];
+      assert.ok(["I", "R"].includes(match.ph) && Number.isFinite(match.ts) && Number.isInteger(match.pid) && Number.isInteger(match.tid), `invalid rendered batch marker ${i}: ${name}`);
+      return match;
+    };
+    const start = marker("begin"), end = marker("end"), commit = marker("commit"), frame = marker("frame");
+    assert.ok([end, commit, frame].every(e => e.pid === start.pid && e.tid === start.tid), `rendered batch markers cross renderer threads at ${i}`);
     assert.ok(start.ts <= commit.ts && commit.ts <= end.ts && start.ts <= frame.ts && frame.ts <= end.ts, `invalid batch interval ${i}`);
-    const relevant = events.filter(e => e.ph === "X" && e.dur && e.pid === start.pid && e.tid === start.tid && e.ts < end.ts && e.ts + e.dur > start.ts);
-    const intervals = (names: Set<string>): Interval[] => relevant.filter(e => names.has(e.name)).map(e => [Math.max(start.ts, e.ts), Math.min(end.ts, e.ts + e.dur!)]);
+    const relevant = events.filter(e => e.ph === "X" && e.dur! > 0 && e.pid === start.pid && e.tid === start.tid && e.ts < end.ts && e.ts + e.dur! > start.ts);
+    const clipped = (e: TraceEvent): Interval => [Math.max(start.ts, e.ts), Math.min(end.ts, e.ts + e.dur!)];
+    const intervals = (names: Set<string>): Interval[] => relevant.filter(e => names.has(e.name)).map(clipped);
     const style = unionLength(intervals(STYLE)), layout = unionLength(intervals(LAYOUT)), paint = unionLength(intervals(PAINT));
-    // Union removes nested trace-event overlap, including forced layout in JS.
-    const total = unionLength(intervals(WORK));
+    // Recorded complete scopes include GC, dispatch and hit testing outside
+    // JS callbacks. A name whitelist silently lost that work. Union all
+    // scopes on this renderer thread; asynchronous waiting has no X scope.
+    // These are elapsed durations, not literal CPU time. The historical
+    // script field is residual main-thread work, including JS, GC and dispatch.
+    const total = unionLength((legacy ? relevant.filter(e => LEGACY_WORK.has(e.name)) : relevant).map(clipped));
     assert.ok(total > 0, `no main-thread work recorded for batch ${i}`);
     return { total, style, layout, paint, script: Math.max(0, total - style - layout - paint), firstFrameMs: (frame.ts - start.ts) / 1000, commitMs: (commit.ts - start.ts) / 1000, frameMs: (end.ts - start.ts) / 1000 };
+  });
+}
+
+type RecordedSample = ReturnType<typeof traceSamples>[number] & { firstCommitFrame: number; lastCommitFrame: number };
+
+/** Recalculate work from retained traces while preserving the browser's
+ * mutation-frame observations. Mismatched traces must never become evidence. */
+export function recalculateTraceSamples(events: TraceEvent[], recorded: readonly RecordedSample[]): RecordedSample[] {
+  const original = samplesFromTrace(events, recorded.length, true);
+  const calculated = traceSamples(events, recorded.length);
+  return recorded.map((previous, i) => {
+    const next = calculated[i];
+    for (const key of ["total", "script", "style", "layout", "paint", "firstFrameMs", "commitMs", "frameMs"] as const) {
+      assert.equal(original[i][key], previous[key], `trace differs from recorded batch ${i}: ${key}`);
+    }
+    return { ...previous, ...next };
   });
 }
 

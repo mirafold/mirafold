@@ -17,6 +17,13 @@ tested a quieter local setup and fresh hosted runners. Both attempts still
 lacked calibration precision; no new baseline/candidate result clears the
 original findings.
 
+Later trace inspection confirmed that the version 1 totals recorded below
+omit some main-thread garbage collection, dispatch and hit testing. They
+remain historical measurements, not acceptance evidence. The environment
+record documents the version 2 correction and separate recalculation of
+complete retained trace sets. Earlier runs without every trace cannot be
+silently converted or reported as passing under the corrected metric.
+
 ## Implementation and scope
 
 Production changes are confined to five stylesheets and removal of the

@@ -324,8 +324,8 @@ status. It must not be reported as all checks green.
   fresh hosted runners, retaining three warmups and fifty updates per run.
   This study is control-only: no automatic build comparison, no relaxed
   threshold, and no reruns selected for a pass. Modify the existing opt-in
-  workflow and evidence documents; the production code and measurement
-  driver remain behaviorally unchanged. Archive every result. If controls
+  workflow and evidence documents; the initial study keeps production code
+  and the measurement driver behaviorally unchanged. Archive every result. If controls
   establish precision, proceed to baseline/candidate comparisons with
   surrounding controls. Otherwise diagnose the measurement variation and
   correct its demonstrated cause. A confirmed product slowdown calls for
@@ -333,6 +333,44 @@ status. It must not be reported as all checks green.
   if needed to retain the design within budget. Neither more repetitions
   alone nor calibration success establishes feature acceptance. Continue
   under Kyle's existing authorization; no merge or deployment is included.
+
+During RP.P2, retained traces established a measurement defect: the named
+event whitelist omitted independent garbage collection, callback dispatch,
+and hit testing. Hosted 4× side 0/run 15/batch 5 records 35.073ms under the
+old metric but 61.740ms when all recorded main-thread complete scopes are
+clipped and unioned. This is an accounting defect, not attribution of a
+product regression. Timing version 2 counts all such scopes; its `script`
+field is residual main-thread work. These are elapsed durations, not literal
+CPU time. Marker uniqueness, phase and thread identity are checked.
+
+The new trace-recalculation CLI preserves originals, requires every measured
+trace, reproduces all legacy fields exactly, then derives version 2 totals
+and carries forward the browser's mutation-frame counts. The acceptance CLI
+refuses legacy totals. Historical reports stay intact; records lacking full
+traces cannot be silently converted. Thirteen focused tests pass, and an
+independent reviewer confirmed four deliberate regressions are caught.
+Product code, dependencies, rendering behavior and thresholds remain
+behaviorally unchanged. The 100-pair study retains full traces, so correcting
+its accounting does not require rerunning the browser.
+
+The 100-pair normal-speed control now passes under timing version 2:
+differences +0.154/-0.223/-0.756ms; whole-run intervals
+[+0.047,+0.238], [-0.706,+0.145], and [-1.410,-0.081]ms. Both directions
+pass the unchanged work/frame checks and precision limit. All recorded
+mutation-frame counts are one. This certifies that control, not the styling.
+
+- [ ] **RP.P3 — Compare the complete normal-speed workload set.** Run one
+  fixed comparison of `next` against the candidate for prose, long response,
+  history, code/table, tools, and paintings at 1×. Each fresh runner uses
+  timing version 2 and its own before/after identical-build controls, with
+  100 matched pairs, three warmups and fifty updates per block. A failed
+  pre-control skips that workload's comparison; every attempted comparison
+  retains its post-control. Keep every result, with no retry-for-pass or
+  threshold change. The long-response projection is about 48–51 minutes
+  for three blocks plus setup/analysis; six jobs run independently in
+  parallel, and other workloads may differ. Throttled and completion
+  acceptance remain separate. This is authorized continuation of the
+  presentation verification, not a merge or deployment.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

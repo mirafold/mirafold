@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { frameBudgetPassed, traceSamples, workBudgetPassed, type TraceEvent } from "./presentation-timing";
+import { frameBudgetPassed, recalculateTraceSamples, traceSamples, workBudgetPassed, type TraceEvent } from "./presentation-timing";
 
 const event = (name: string, ts: number, dur?: number, tid = 1): TraceEvent => ({ name, ts, dur, tid, pid: 1, ph: dur === undefined ? "R" : "X" });
 const markers = [event("rp:begin:0", 1000), event("rp:commit:0", 2000), event("rp:frame:0", 3000), event("rp:end:0", 9000)];
@@ -23,6 +23,35 @@ test("presentation timing refuses unrendered, empty, or incorrectly ordered batc
   assert.throws(() => traceSamples(markers, 1), /no main-thread work/);
   assert.throws(() => traceSamples([...markers, event("FunctionCall", 1000, 1000)], 2), /missing rendered batch 1/);
   assert.throws(() => traceSamples([event("rp:begin:0", 10000), ...markers.slice(1)], 1), /invalid batch interval/);
+  const work = event("FunctionCall", 1000, 1000);
+  for (let i = 0; i < markers.length; i++) {
+    assert.throws(() => traceSamples([...markers, markers[i], work], 1), /duplicate rendered batch marker/);
+    for (const change of [{ pid: 2 }, { tid: 2 }]) {
+      assert.throws(() => traceSamples([...markers.map((e, j) => j === i ? { ...e, ...change } : e), work], 1), /cross renderer threads/);
+    }
+    assert.throws(() => traceSamples([...markers.map((e, j) => j === i ? { ...e, ph: "X", dur: 1 } : e), work], 1), /invalid rendered batch marker/);
+  }
+});
+
+test("presentation timing includes complete renderer work outside callbacks without counting asynchronous waiting or other threads", () => {
+  // Hosted traces contained GC, dispatch and hit testing outside callbacks.
+  // A name whitelist understated work despite complete marks and frames.
+  for (const name of ["MinorGC", "MajorGC", "V8.GC_MC_INCREMENTAL", "FireAnimationFrame", "TimerFire", "HitTest", "FutureRendererScope"]) {
+    const [sample] = traceSamples([
+      ...markers,
+      event("FunctionCall", 1000, 2000),
+      event(name, 2000, 2000), // overlaps the callback, extends beyond it
+      event(name, 5000, 1000), // independent collection
+      event("V8.GC_MC_MARK", 5200, 300), // nested collection, counted once
+      event(name, 8000, 4000), // clipped to the batch end
+      event(name, 1000, 100000, 2), // another renderer thread
+      { ...event(name, 1000, 100000), pid: 2 }, // another process
+      { ...event(name, 1000, 100000), ph: "b" }, // asynchronous scope includes waiting
+      event(name, 6000, 0),
+    ], 1);
+    assert.equal(sample.total, 5, name);
+    assert.equal(sample.script, 5, name);
+  }
 });
 
 test("presentation gate rejects insufficient evidence, tail regressions, and repeated spikes", () => {
@@ -35,6 +64,19 @@ test("presentation gate rejects insufficient evidence, tail regressions, and rep
   assert.equal(workBudgetPassed(zero, NaN, 1000), false);
   assert.equal(workBudgetPassed({ p50: 3, p95: 3, p99: 3 }, 5, 1000), true);
   assert.equal(workBudgetPassed({ p50: -10, p95: -5, p99: -2 }, 0, 1000), true);
+});
+
+test("trace recalculation preserves observed frames and rejects traces from a different recorded batch", () => {
+  const trace = [...markers, event("FunctionCall", 1000, 2000), event("MajorGC", 5000, 2000)];
+  const old = { total: 2, script: 2, style: 0, layout: 0, paint: 0, firstFrameMs: 2, commitMs: 1, frameMs: 8, firstCommitFrame: 1, lastCommitFrame: 2 };
+  assert.deepEqual(recalculateTraceSamples(trace, [old]), [{ ...old, total: 4, script: 4 }]);
+  for (const key of ["total", "script", "style", "layout", "paint", "firstFrameMs", "commitMs", "frameMs"] as const) {
+    assert.throws(() => recalculateTraceSamples(trace, [{ ...old, [key]: old[key] + 1 }]), /trace differs/);
+  }
+  // A new GC interval cannot replace lost original work and still establish
+  // that this is the recorded trace. Keep a partial callback so it is nonempty.
+  assert.throws(() => recalculateTraceSamples([...markers, event("FunctionCall", 1000, 1000), event("MajorGC", 5000, 2000)], [old]), /trace differs/);
+  assert.throws(() => recalculateTraceSamples(trace, [old, old]), /missing rendered batch/);
 });
 
 test("presentation frame gate rejects an extra frame even when CPU work is unchanged", () => {

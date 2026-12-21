@@ -8,7 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium, type CDPSession, type Page } from "playwright-core";
-import { frameBudgetPassed, traceSamples, stats, quantile, workBudgetPassed, type TraceEvent } from "../server/testing/presentation-timing";
+import { PRESENTATION_TIMING_VERSION, frameBudgetPassed, traceSamples, stats, quantile, workBudgetPassed, type TraceEvent } from "../server/testing/presentation-timing";
 import { PRESENTATION_CASES, presentationText, presentationWorkload, type PresentationCase } from "../server/testing/fixtures/response-presentation";
 
 const { values } = parseArgs({ options: {
@@ -203,7 +203,7 @@ try {
   for (const [i, root] of [values.baseline, values.candidate].entries()) pages.push(await setupPage(path.resolve(root!), `presentation-perf-${i}`, i === 0 ? baselineStylesheet : undefined));
   const metadata = { browser: browser.version(), platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model, runs, warmups, updates, rates, cases, diagnostic: values.diagnostic, allTraces: values["all-traces"], roots: [values.baseline, values.candidate], builds: await Promise.all([values.baseline!, values.candidate!].map(buildIdentity)), lockHash: createHash("sha256").update(await readFile(path.join(values.baseline!, "yarn.lock"))).digest("hex"), locksEqual: (await readFile(path.join(values.baseline!, "yarn.lock"), "utf8")) === (await readFile(path.join(values.candidate!, "yarn.lock"), "utf8")) };
   assert.ok(metadata.locksEqual, "dependency locks differ");
-  await writeFile(path.join(output, "metadata.json"), JSON.stringify({ ...metadata, baselineStylesheet: baselineStylesheet ? { path: baselineStylesheet.path, sha256: baselineStylesheet.sha256 } : null }, null, 2), { flag: "wx" });
+  await writeFile(path.join(output, "metadata.json"), JSON.stringify({ ...metadata, timingVersion: PRESENTATION_TIMING_VERSION, baselineStylesheet: baselineStylesheet ? { path: baselineStylesheet.path, sha256: baselineStylesheet.sha256 } : null }, null, 2), { flag: "wx" });
   for (const cpu of rates) for (const kind of cases) {
     const all: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];
     const completions: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];

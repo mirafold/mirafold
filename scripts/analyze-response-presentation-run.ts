@@ -5,6 +5,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { analyzePresentation, analyzePresentationControl, validateMatchedRuns } from "../server/testing/presentation-analysis";
 import { PRESENTATION_CASES } from "../server/testing/fixtures/response-presentation";
+import { PRESENTATION_TIMING_VERSION } from "../server/testing/presentation-timing";
 
 const { values } = parseArgs({ options: {
   directory: { type: "string" }, kind: { type: "string" }, cpu: { type: "string" },
@@ -24,6 +25,7 @@ async function json(filename: string) {
   return JSON.parse(await readFile(evidencePath(await realpath(evidencePath(path.join(directory, filename)))), "utf8"));
 }
 const metadata = await json("metadata.json");
+assert.equal(metadata.timingVersion, PRESENTATION_TIMING_VERSION, "legacy totals omit renderer work outside named callbacks; recalculate retained traces before classifying this run");
 assert.deepEqual(metadata.cases, [values.kind], "one workload per environment check required");
 assert.deepEqual(metadata.rates, [cpu], "one CPU rate per environment check required");
 assert.ok(metadata.warmups >= 3 && metadata.locksEqual === true && metadata.diagnostic === false);

@@ -5,6 +5,10 @@ December 20, 2026. Follow-up to the
 Kyle requested the next investigation needed to establish a trustworthy
 comparison. Product code and dependencies remain unchanged in this pass.
 
+The initial results below use timing version 1. Subsequent inspection found
+omitted renderer work; the version 2 correction is documented at the end.
+Historical totals are preserved and do not certify performance acceptance.
+
 ## Declared method
 
 The original 3ms median/p95/p99 budget, 5ms separate-batch median alert,
@@ -92,6 +96,15 @@ even after failure. The original twenty-pair jobs had a 45-minute limit;
 the 100-pair workflow has a 90-minute limit to accommodate all three blocks
 when comparison mode is explicitly selected. The artifact's hosted
 retention is one day, with durable measurement records retained separately.
+The current workflow also accepts `presentation-comparison-1x` and
+`presentation-comparison-4x` label events for an explicit comparison at one
+rate, retaining its own before/after controls. This permits progressing at
+an established rate without rerunning the other rate. These explicit label
+events support the unmerged feature branch. Comparison mode covers all six
+existing workloads, each with its own matched controls; a long-response
+calibration is not substituted for another workload's controls.
+The ordinary `presentation-performance` label now
+requests calibration only, at both rates.
 
 Run [50696746957](https://github.com/mirafold/mirafold/actions/runs/50696746957)
 uses baseline `dd66015a2ca5b2f4280ade932bb20d13c1048cdd` and candidate
@@ -186,3 +199,58 @@ passes 1,523 unit, 199 integration, 177 browser, and 11 cross-browser/visual
 cases, plus typecheck, builds, package-consumer checks, and notices.
 Agent compatibility also passes. Those functional results do not establish
 performance acceptance. PR #136 remains draft.
+
+## Timing version 2: count all recorded renderer work
+
+Cold review inspected all eighty traces from the two hosted twenty-pair
+controls. The old event-name whitelist omitted garbage collection,
+`FireAnimationFrame`, `TimerFire`, and `HitTest` outside already-counted
+callbacks. In 4× side 0/run 15/batch 5, the original total is 35.073ms;
+including garbage collection gives 58.033ms, and including all recorded
+complete scopes gives 61.740ms. Nested scopes are unioned, never summed.
+No inspected complete scope represented idle waiting; asynchronous spans
+use different event phases. This establishes an accounting defect, not the
+cause of the original presentation failures.
+
+Version 2 clips and unions every positive-duration `X` event on the marker's
+exact process and thread. It validates unique instantaneous markers, their
+thread identity, and ordering. The durations are elapsed occupied-scope
+time, not literal CPU time. The historical `script` column is the residual
+after style/layout/paint and therefore includes JavaScript, garbage
+collection, dispatch, and hit testing.
+
+The new recalculation CLI requires all traces and exact reproduction of
+every legacy timing field before deriving corrected samples. It records
+source-file hashes, preserves mutation-frame counts, and writes a new
+directory. It refuses existing output and missing traces. The run-analysis
+CLI refuses version 1 totals. Warmup first-content measurements cannot be
+recalculated because their traces were not retained. Older original runs
+without full trace sets remain historical; no result is silently replaced.
+
+All thirteen timing/analysis tests pass. Independent review confirmed that
+restoring the whitelist, dropping legacy-total validation, allowing duplicate
+markers, or allowing markers on different threads makes the tests fail.
+Eighty actual hosted traces reproduce all prior fields exactly and yield
+the same corrected samples under the stricter validation.
+
+The two twenty-pair controls still fail after correction. At 1× the
+median/p95/p99 differences are -0.048/+0.608/+3.302ms and the p99 interval is
+[-2.094,+8.627]ms. At 4× they are -0.523/-1.892/-4.403ms, with p99 interval
+[-9.181,+1.652]ms. Both directions remain required; an apparent improvement
+of an identical build is still variation.
+
+A separate local CPU profile used one measured long-response run per build
+after three warmups at 1×. It is diagnostic and does not enter any acceptance
+calculation. A source-map build matches the candidate program exactly apart
+from the map comment. Its samples identify Markdown tokenization and parsing
+as the main JavaScript cost; this identifies an investigation target, not a
+demonstrated styling regression or a justification for a speculative change.
+
+Functional CI on `6c05b14` passes 1,523 unit, 199 integration, 177 browser,
+and 11 cross-browser/visual cases. Local full-unit attempts in the initial
+scratch copy each reported 1,517 passes and three failures: missing Git
+metadata, linked dependencies excluded from the inventory, and the omitted
+off-limits environment example. The two executable failures pass unchanged
+in a scratch copy with Git metadata and physical dependencies (six focused
+tests). The environment-example test was not supplied its prohibited file.
+These local setup failures were not repaired by changing product code.
