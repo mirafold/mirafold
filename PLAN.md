@@ -262,7 +262,7 @@ isolated builds remain available. Reported host load is now 0.77 on eight
 logical CPUs, versus 13.49 during the previous diagnostic; this observation
 does not itself establish adequate timing precision.
 
-- [ ] **RP.P1 — Characterize the environment and investigate timing.** Begin
+- [x] **RP.P1 — Characterize the environment and investigate timing.** Begin
   with an unchanged candidate/candidate long-response control at 4× CPU
   throttling: three warmups, twenty matched pairs, fifty updates per run,
   all traces retained, followed by the existing whole-run uncertainty
@@ -301,6 +301,22 @@ and a single-run analysis CLI, extends the existing analysis helper/tests
 for symmetric control checks, and adds the CLI to typecheck. It does not
 change product code, packages, or acceptance thresholds. Independent method
 review required the workload-matched surrounding controls and frozen commits.
+
+December 20 outcome: the bounded investigation is complete; acceptance is
+not. [Hosted run 50696746957](https://github.com/mirafold/mirafold/actions/runs/50696746957)
+collected the declared long-response controls at 1× and 4×. Both passed
+the original numerical/frame gates in both directions, but p99 intervals
+[-4.608,+6.940]ms and [-7.994,+3.939]ms exceed the ±3ms calibration limit.
+Both baseline/candidate comparisons were explicitly not measured. Together
+with the local control, the new archive retains 6,000 streaming observations
+and 120 separate completions. The [environment investigation record](docs/RESPONSE-PRESENTATION-ENVIRONMENT.md)
+contains the raw-data index, precise limits, and next-study cost projections.
+No product optimization was made. New benchmarking stops under Kyle's
+two-failed-hypotheses rule; a larger declared control study or redesigned
+measurement needs his next decision. RP.1–RP.4 remain unchecked and PR #136
+remains draft. Source `0779ec3` has green full functional CI and automated
+review; the performance investigation correctly has a failed-calibration
+status. It must not be reported as all checks green.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

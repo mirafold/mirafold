@@ -12,6 +12,10 @@ The subsequent [hardening record](RESPONSE-PRESENTATION-HARDENING.md)
 documents repaired measurement/test gaps, reproducible archive analysis,
 scoped security checks, and a bounded stylesheet diagnostic. It preserves
 the acceptance failures below; it does not supersede them with a pass.
+The later [environment investigation](RESPONSE-PRESENTATION-ENVIRONMENT.md)
+tested a quieter local setup and fresh hosted runners. Both attempts still
+lacked calibration precision; no new baseline/candidate result clears the
+original findings.
 
 ## Implementation and scope
 
