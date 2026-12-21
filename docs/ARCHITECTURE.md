@@ -242,10 +242,25 @@ Activity labels use UI type while commands, paths, and raw output retain
 monospace. Existing Show/Hide behavior and persisted choices are unchanged.
 
 Output entries and paintings appear without decorative arrival fades or
-slides. Live-state indicators and interaction feedback remain. This is a
-stylesheet change with removal of the ordinary request's decorative glyph;
-there is no new formatter, model request, parsing pass, timer, or rendering
-state. Pin-dock layout and the sandbox frame remain independent. The design
+slides. Live-state indicators and interaction feedback remain.
+
+For a growing assistant row, [streaming-markdown.ts](../web/src/transcript/streaming-markdown.ts)
+wraps the existing ReactMarkdown parser. It retains one parsed prefix per
+transcript, ending after a top-level paragraph, heading or table followed
+by a blank line. It compares the exact source before reusing any nodes,
+parses the suffix with the same GFM parser and restores its document
+positions. Possible reference definitions or footnotes, carriage returns,
+byte order marks and inputs over 65,536 UTF-16 code units use a full parse.
+The ordinary HTML conversion, URL policy, workspace links and React tree
+still apply to the entire row on each render.
+
+The syntax highlighter reuses tokens for top-level fences only when position
+in the tree, language and full code text match the preceding render.
+Changed and nested fences still run through the highlighter. Oversized
+sources bypass both caches. Session changes replace the caches. Neither
+cache introduces a delay or a separate completion pass.
+
+Pin-dock layout and the sandbox frame remain independent. The design
 and performance acceptance criteria are in
 [`RESPONSE-PRESENTATION.md`](RESPONSE-PRESENTATION.md); verification status
 is recorded in `PLAN.md`.

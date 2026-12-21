@@ -1,9 +1,10 @@
 # Response presentation — independent controlled comparisons
 
 December 21, 2026. Baseline `dd66015a2ca5b2f4280ade932bb20d13c1048cdd`.
-Product assets remain the same throughout this investigation. Changes since
-the initial presentation implementation concern measurement, tests, workflow
-execution and evidence; no speculative product optimization was made.
+This record covers the original styling build through `2c4ba8d`. Its
+production assets remained the same throughout these measurements.
+The later streaming Markdown optimization changes the program and needs
+its own evidence. These results describe the earlier build only.
 
 **Eight of twelve workload and speed combinations support the streaming
 budget. Full performance acceptance remains open.** Three comparisons were

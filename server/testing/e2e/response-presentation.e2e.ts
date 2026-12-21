@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import type { Browser } from "playwright-core";
 import type { SessionMsg } from "../../protocol";
 import { SessionCheckpointStore } from "../../sessions/persistence/session-store";
-import { startDaemon } from "../itest-harness";
+import { createSession, startDaemon } from "../itest-harness";
 import { PRESENTATION_CODE, PRESENTATION_PROMPT, presentationReviewMessages, presentationText } from "../fixtures/response-presentation";
-import { assertAxeClean, launchChrome, noSideScroll, PHONE_CONTEXT } from "./e2e-harness";
+import { assertAxeClean, launchChrome, noSideScroll, PHONE_CONTEXT, withFreshMockPage } from "./e2e-harness";
 
 let browser: Browser;
 before(async () => { browser = await launchChrome(); });
@@ -134,6 +134,51 @@ test("response presentation: hostile Markdown stays inert in prose, requests, an
     await daemon.stop();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("streaming Markdown preserves selections and code controls across appends and late definitions", async () => {
+  const token = "streaming-markdown";
+  await withFreshMockPage(browser, { token, context: { permissions: ["clipboard-read", "clipboard-write"] } }, async (page, base) => {
+    const { client, sessionId } = await createSession(Number(new URL(base).port), "claude-code", { token });
+    client.close();
+    let emit!: (message: SessionMsg) => void;
+    const append = (text: string) => emit({ type: "text_delta", text });
+    await page.routeWebSocket("**/ws", socket => {
+      const server = socket.connectToServer();
+      emit = message => socket.send(JSON.stringify(message));
+      server.onMessage(raw => {
+        socket.send(raw);
+        if (JSON.parse(String(raw)).type === "replay_complete") {
+          emit({ type: "user_prompt", text: "Explain this" });
+          append("Keep this selection.\n\n~~~ts\nconst a = 1;\n~~~\n\n[reference]\n\n");
+        }
+      });
+    });
+    await page.goto(`${base}/s/${sessionId}`);
+    const row = page.locator(".turn-assistant");
+    const code = row.locator(".markdown-fence code.hljs");
+    await code.waitFor();
+    const original = await code.elementHandle();
+    await row.locator("p").first().evaluate(el => window.getSelection()!.selectAllChildren(el));
+    append("| A | B |\n| --- | --- |\n| one | two |\n\n");
+    await row.getByRole("cell", { name: "two" }).waitFor();
+    assert.equal(await page.evaluate(() => window.getSelection()?.toString()), "Keep this selection.");
+    const copy = row.locator(".markdown-fence .rc-copy");
+    await copy.focus();
+    append("[reference]: https://example.test/docs\n\n[blocked](javascript:alert%281%29)");
+    const link = row.getByRole("link", { name: "reference" });
+    await link.waitFor();
+    assert.equal(await link.getAttribute("href"), "https://example.test/docs");
+    assert.equal(await row.getByRole("link").count(), 1);
+    assert.equal(await code.evaluate((el, previous) => el === previous, original), true);
+    assert.equal(await copy.evaluate(el => el === document.activeElement), true);
+    await copy.press("Enter");
+    await row.locator(".rc-copy", { hasText: "copied" }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "const a = 1;");
+    emit({ type: "turn_end" });
+    await page.locator(".activity-line").waitFor({ state: "detached" });
+    assert.equal(await code.evaluate((el, previous) => el === previous, original), true);
+  });
 });
 
 test("performance content comparison excludes only decoration and preserves literal glyphs", async () => {

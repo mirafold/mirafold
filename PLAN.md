@@ -10,13 +10,16 @@ The target remains restrained presentation with no noticeable rendering
 delay beyond a few milliseconds. Production deployment remains later.
 
 **December 21 status.** The six-level design and functional verification are
-complete. PR #136 remains draft. The [controlled comparisons](docs/RESPONSE-PRESENTATION-CONTROLLED.md)
+complete. PR #136 remains draft. The [original controlled comparisons](docs/RESPONSE-PRESENTATION-CONTROLLED.md)
 support the streaming budget in eight of twelve conditions. Identical-build
 variation prevented comparison of prose at 1× and code/table at both rates.
 The 4× long-response comparison missed the p99 precision requirement.
 Completion latency remains uncertified. Keep the original thresholds and
 all results, including [earlier fixed-page findings](docs/RESPONSE-PRESENTATION-RESULTS.md).
-No further browser study is scheduled.
+The [streaming optimization](docs/RESPONSE-PRESENTATION-STREAMING.md) reduces
+repeated Markdown work. Local streaming medians and p99 fell in all six
+diagnostics, with a code/table batch above the 5 ms limit and higher
+normal-speed completion medians. RP.P10 covers the new build against `next`.
 
 **Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
 four. Keep the existing proposed visual direction and make it a complete,
@@ -618,6 +621,50 @@ evidence cache. No repeat, pooling or production change followed.
   All 522,240 markers match the recorded renderer and a single thread per
   trace. Valid measurements, statistics, limits and production code remain
   behaviorally unchanged.
+
+- [x] **RP.P9 — Reduce repeated work in a growing response.** Kyle requested
+  the performance investigation and measured optimization on December 21.
+  Baseline `2c4ba8d` renders every changed assistant row with ReactMarkdown.
+  An isolated Chrome probe recorded 823,255 parser input characters for
+  19,058 final characters in 50 long-response updates. The code/table
+  workload presented 1,275 top-level fences for highlighting while growing
+  to 50. Even prose initialized the highlighter 50 times.
+  Reuse completed top-level Markdown only where earlier blocks cannot
+  change, and avoid repeated highlighter setup and tokenization. Keep one
+  bounded cache per transcript. Use the existing Markdown engine, URL and
+  component policies and DOM hierarchy. Compare with the original renderer
+  throughout streaming, including reference definitions and incomplete
+  constructs. Verify parser work, code copy, links, mounted identity and
+  production browser timings. Keep the original 3ms/5ms limits, separate
+  completion observations and controls. No automatic reruns, styling
+  changes, changes to scheduling, merge or deployment.
+
+  Compare two distinct development builds with `2c4ba8d` locally. The
+  second adds memory retention safeguards and preserves unknown-language
+  diagnostics after review. For each build, measure prose, long responses
+  and code/table at 1× and 4×, four fresh balanced browser pairs, one
+  warmup per side and fifty updates. Retain all traces. These observations
+  isolate the effect of the renderer work and cannot certify the redesign.
+
+  The new implementation and [measurement record](docs/RESPONSE-PRESENTATION-STREAMING.md)
+  cover both builds. The final version parses 5,808 characters during the
+  fifty long-response updates and avoids parsing on completion in the probe.
+  Review found retained V8 substrings, grammar state and lost diagnostics.
+  The corrections passed fresh review, 38 focused tests, 26 browser cases,
+  typecheck and build. Both local trace archives reproduce all 4,896 timing
+  windows. The design, scheduling and lockfile remain unchanged.
+
+- [ ] **RP.P10 — Measure the new renderer against the original base.**
+  Previous controlled results describe the earlier JavaScript bundle.
+  Use one manual comparison on the new production build against `dd66015`.
+  For each of six workloads at 1× and 4×, use the workflow's default forty
+  pairs per block, three warmups per side, fifty updates and all traces.
+  This yields 2,000 updates per side and forty separate completions per
+  measured block. Use the original thresholds, including precision checks in
+  both directions for the identical-build controls before and after each
+  comparison. A failed pre-control skips its comparison. Even the previous
+  eighty-pair study left some cases unresolved. Retain all outcomes without
+  pooling or automatic repeats. Completion certification remains separate.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

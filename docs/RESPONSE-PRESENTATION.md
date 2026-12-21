@@ -224,7 +224,9 @@ settings panel, or a density-mode feature to avoid choosing a good default.
 `groupResponseDocuments`. `ResponseDocument.tsx` supplies a transparent
 wrapper. `AssistantTurn` is memoized and uses the existing ReactMarkdown,
 GFM, and syntax-highlighting pipeline. Unchanged settled text can skip that
-work; the active row is still parsed as its text grows. `RenderBlock` is
+work. The [streaming optimization](ARCHITECTURE.md#response-presentation-phase-rp)
+reuses completed top-level blocks of a growing row when the source and
+Markdown context permit, with a full parse for ambiguous cases. `RenderBlock` is
 memoized and validates component props through the existing schema.
 
 Keep that path. Do not concatenate an entire response for another parse,
@@ -393,7 +395,7 @@ are met, this is a finished six. Do not continue restyling toward eight
 because more elaborate design is possible. A later request can build on
 the same CSS rules and evidence after ordinary use reveals a specific need.
 
-## File scope and execution
+## Original file scope and execution
 
 **Modified during future implementation:** primarily
 `web/src/styles/05-transcript.css`, `06-tools.css`, `07-registry.css`,
@@ -431,6 +433,12 @@ measurement gate; implement ordinary response composition; align paintings
 and activity; verify the complete design and prepare the PR. Kyle has
 authorized all four on `feature/response-presentation`, based on fresh
 `next` at `dd66015`. This work does not include a production deployment.
+
+The subsequent [streaming optimization](RESPONSE-PRESENTATION-STREAMING.md)
+adds a parser and highlighter cache in `web/src/transcript/streaming-markdown.ts`,
+created by `OutputZone.tsx`. It adds tests alongside the cache and in the
+existing response presentation browser suite. The two type imports use
+already locked packages, now declared directly in `package.json`.
 
 ## Measurement implementation and limits
 
@@ -505,9 +513,9 @@ are documented in [the environment investigation](RESPONSE-PRESENTATION-ENVIRONM
 The final `turn_end` is outside the streaming samples. Completion behavior
 is checked separately through the existing live-document/transcript tests
 and the production diff: this feature adds no scheduling, end-state selector,
-formatting pass, or regrouping. The only production JavaScript change removes
-the decorative glyph from ordinary submitted requests. Performance and final
-review status remain in Phase RP of `PLAN.md`.
+formatting pass, or regrouping. In addition to the original decorative glyph
+removal, the renderer now reuses completed Markdown during streaming.
+Performance and final review status remain in Phase RP of `PLAN.md`.
 
 The completed implementation, visual/functional evidence, numerical failures,
 bounded confirmations, and remaining acceptance work are recorded in
