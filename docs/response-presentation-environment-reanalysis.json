@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "archiveSha256": "abf5e9a8d96b3dfc99cfa5b75c320c866ab32a85fe52eba09f79dec05f3abf41",
   "scope": "Reanalysis of retained streaming samples, not a new benchmark or completion measurement.",
-  "uncertaintyNote": "Historical Python bootstrap intervals are preserved in the original archive. This deterministic TypeScript method uses newly specified draws; its intervals are not claimed to reproduce those draws.",
+  "uncertaintyNote": "Intervals use this TypeScript implementation's deterministic draws and any per-condition strata in the archive. They are not asserted to reproduce intervals from a different method or draw sequence.",
   "frameNote": "Median, p95, p99 AND maximum are checked. A rare extra frame requires diagnosis; it is not automatically attributed to the presentation change.",
   "analyses": {
     "quiet-local-long-row-4": {

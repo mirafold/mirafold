@@ -11,6 +11,13 @@ hosted pre-control precision checks, so those hosted comparisons were not
 measured. The throttled comparisons are a separate study in progress.
 Completion remains separately diagnostic.
 
+[Full functional CI on `de9abd8`](https://github.com/mirafold/mirafold/actions/runs/50722757920)
+passes 1,532 unit, 199 integration, 177 browser and eleven cross-browser/visual
+cases, plus agent compatibility and automated review. The subsequent
+archive-method wording correction changes one generated explanation only;
+historical/current CLI checks, exact numerical equality checks, fresh cold
+review and the required isolated typecheck pass.
+
 ## Method and limits
 
 Each measured pair launches a fresh browser and two pages, warms each build
@@ -111,7 +118,7 @@ without automatic repeats or pooling. The measured calibration block took
 eighty-pair comparisons receive a 240-minute job allowance; other selections
 retain 180 minutes. No performance threshold changed.
 
-Two separate twenty-pair local diagnostics fill the missing prose/code-table
+Two separate twenty-pair local diagnostics completed the declared prose/code-table
 A/B observations without claiming acceptance. Prose streaming differences
 are -0.070/-0.468/-0.614ms, with intervals [-0.366,+0.212], [-1.629,+0.847]
 and [-2.487,+0.637]ms. Its forty traces and 2,040 windows reproduce exactly.
@@ -124,4 +131,22 @@ observed completion mutation. No other completion window contains recorded
 garbage collection. This identifies work within the outlier; it does not
 establish why collection occurred or a presentation-induced allocation
 regression. The observation stays in the dataset. No corrective product
-change is justified by it. The code/table diagnostic remains to be collected.
+change is justified by it.
+
+Code/table streaming differences are -1.654/-2.877/-5.355ms, with intervals
+[-2.273,-1.024], [-4.702,-1.185] and [-11.850,+2.337]ms. Its largest separate
+batch median increase is 4.477ms. No recorded numerical, uncertainty-upper-bound
+or frame check fails; the p99 interval includes zero, so it does not establish
+a confirmed p99 improvement. Completion differences are -0.335/+0.219/+0.219ms.
+Independent review reproduced all forty traces / 2,040 windows, exact assets,
+twenty browser identities, forty renderer identities and five pairs per cell.
+Both local cases have streaming mutation-frame counts 1/1 and completion
+counts 0/0. No local timing collection or repeat remains scheduled.
+
+The [local diagnostic index](response-presentation-local-diagnostic-index.json),
+[compressed record](response-presentation-local-diagnostic-measurements.json.gz)
+and [reanalysis](response-presentation-local-diagnostic-reanalysis.json) retain
+all 4,000 streaming observations, eighty completions, identities, metadata,
+plans, source hashes and the prose completion diagnosis. Both original trace
+ZIPs are retained in the same local evidence cache. The failed hosted controls
+remain failed; these diagnostics do not provide calibrated acceptance.

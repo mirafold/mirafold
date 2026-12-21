@@ -490,7 +490,7 @@ and are under independent review; no repeat of these failed controls has
 been started. The four comparisons and the declared eighty-pair 4× control
 continue.
 
-- [ ] **RP.P5 — First diagnostic comparisons for skipped workloads.**
+- [x] **RP.P5 — First diagnostic comparisons for skipped workloads.**
   Run the existing driver locally at 1× for prose and code/table, as two
   sequential invocations: twenty independently launched pairs per workload,
   three warmups per side inside each pair, fifty updates and all traces.
@@ -556,6 +556,36 @@ No product change follows. Full normal-speed trace and analysis reproduction
 completed, and independent review verified both new archives and the narrative
 record before the second local diagnostic starts. Both archive reanalyses
 reproduce their numerical summaries. Performance acceptance remains open.
+
+RP.P5 code/table completed its twenty pairs and independent trace review:
+differences -1.654/-2.877/-5.355ms, intervals [-2.273,-1.024], [-4.702,-1.185]
+and [-11.850,+2.337]ms. No recorded numerical, uncertainty-upper-bound or
+frame check fails; p99 improvement is not established. Completion differences
+are -0.335/+0.219/+0.219ms. The 4.477ms largest separate-batch median increase
+remains below the unchanged 5ms limit. Both declared local diagnostics are
+complete, their original traces retained locally, with no repeats scheduled.
+They do not replace the failed hosted controls or establish acceptance.
+
+- [x] **RP.P7 — Accurate archive-method descriptions.** Independent review
+  found that `scripts/analyze-response-presentation.ts` unconditionally says
+  original intervals came from historical Python draws, even for archives
+  produced and exactly reproduced by the current TypeScript implementation.
+  Replace only that generated explanation with method-neutral wording and
+  refresh affected derived reports. Preserve all numerical records, archived
+  inputs and acceptance decisions. Verify representative historical/current
+  archive CLI outputs and exact equality of every report field other than
+  the explanation, then cold-review the change. No new product feature,
+  sampling change, acceptance rule or benchmark collection is needed.
+
+RP.P7 passed fresh cold review. Both representative CLI checks reproduce their
+saved records; all seven existing derived reports preserve every other field.
+The isolated repository-required typecheck passes in 22.93s. Local diagnostic
+archive review verified all 135 source hashes, 138 ZIP members, both complete
+analyses and the GC diagnosis. Full CI on `de9abd8` passes 1,532 unit, 199
+integration, 177 browser and eleven cross-browser/visual cases, plus agent
+compatibility and automated review. The earlier `f1572da` CI was superseded
+and canceled by the next push, not reported as passed. RP.P6 remains running
+on its independently frozen `f1572da` source.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

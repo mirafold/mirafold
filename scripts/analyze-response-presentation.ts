@@ -40,7 +40,7 @@ const report = {
   scope: "Reanalysis of retained streaming samples, not a new benchmark or completion measurement.",
   measurementScope: index.scope ?? null,
   acceptanceNote: "Numerical reproduction only. This command does not validate browser-pair independence or surrounding controls and cannot establish acceptance; fixed-page archives remain descriptive even when their numerical limits pass.",
-  uncertaintyNote: "Historical Python bootstrap intervals are preserved in the original archive. This deterministic TypeScript method uses newly specified draws; its intervals are not claimed to reproduce those draws.",
+  uncertaintyNote: "Intervals use this TypeScript implementation's deterministic draws and any per-condition strata in the archive. They are not asserted to reproduce intervals from a different method or draw sequence.",
   frameNote: "Median, p95, p99 AND maximum are checked. A rare extra frame requires diagnosis; it is not automatically attributed to the presentation change.",
   analyses,
 };
