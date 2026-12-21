@@ -7,13 +7,15 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { chromium, type CDPSession, type Page } from "playwright-core";
+import { chromium, type Browser, type CDPSession, type Page } from "playwright-core";
 import { PRESENTATION_TIMING_VERSION, frameBudgetPassed, traceSamples, stats, quantile, workBudgetPassed, type TraceEvent } from "../server/testing/presentation-timing";
+import { PRESENTATION_SAMPLING_DESIGN, PRESENTATION_SAMPLING_SEED, presentationSchedule, validatePresentationPairs, type PresentationPairIdentity } from "../server/testing/presentation-sampling";
 import { PRESENTATION_CASES, presentationText, presentationWorkload, type PresentationCase } from "../server/testing/fixtures/response-presentation";
+import { setupPresentationPage } from "../server/testing/presentation-page";
 
 const { values } = parseArgs({ options: {
   baseline: { type: "string" }, candidate: { type: "string" }, out: { type: "string" },
-  runs: { type: "string", default: "20" }, warmups: { type: "string", default: "3" },
+  runs: { type: "string", default: "40" }, warmups: { type: "string", default: "3" },
   updates: { type: "string", default: "50" }, cpu: { type: "string", default: "1,4" },
   diagnostic: { type: "boolean", default: false },
   "all-traces": { type: "boolean", default: false },
@@ -23,6 +25,7 @@ const { values } = parseArgs({ options: {
 assert.ok(values.baseline && values.candidate && values.out, "--baseline, --candidate, and --out are required");
 const runs = Number(values.runs), warmups = Number(values.warmups), updates = Number(values.updates);
 assert.ok(Number.isInteger(runs) && runs > 0 && Number.isInteger(warmups) && warmups >= 0 && Number.isInteger(updates) && updates > 0);
+const pairSchedule = presentationSchedule(runs);
 const cases = values.cases!.split(",") as PresentationCase[];
 assert.ok(cases.every(x => PRESENTATION_CASES.includes(x)));
 const rates = values.cpu!.split(",").map(Number);
@@ -55,31 +58,10 @@ const installProbe = `(() => {
   };
 })()`;
 
-async function setupPage(root: string, token: string, stylesheet?: typeof baselineStylesheet) {
+async function setupPage(browser: Browser, root: string, token: string, stylesheet?: typeof baselineStylesheet) {
   const harness = await import(pathToFileURL(path.join(root, "server/testing/itest-harness.ts")).href);
-  const daemon = await harness.startDaemon({ MIRAFOLD_TOKEN: token }, { built: true });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-  try {
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on("pageerror", e => errors.push(e.message));
-    await page.addInitScript(installProbe);
-    let interceptedStylesheets = 0;
-    if (stylesheet) await context.route("**/assets/*.css", route => {
-      interceptedStylesheets++;
-      return route.fulfill({ contentType: "text/css", body: stylesheet.body });
-    });
-    await page.goto(`http://127.0.0.1:${daemon.port}/?token=${token}`);
-    if (stylesheet) assert.equal(interceptedStylesheets, 1, "stylesheet diagnostic requires exactly one entry stylesheet");
-    await page.locator(".agent-picker-agent", { hasText: "Claude Agent" }).click();
-    await page.locator(".prompt-box textarea").waitFor();
-    const cdp = await context.newCDPSession(page);
-    return { page, context, cdp, daemon, errors };
-  } catch (error) {
-    await context.close();
-    await daemon.stop();
-    throw error;
-  }
+  return setupPresentationPage({ browser, token, probe: installProbe, stylesheet,
+    startDaemon: () => harness.startDaemon({ MIRAFOLD_TOKEN: token }, { built: true }) });
 }
 
 async function buildIdentity(root: string) {
@@ -196,42 +178,78 @@ async function traceRun(page: Page, cdp: CDPSession, kind: PresentationCase, cpu
   return { samples: samples.slice(0, updates), completion: samples[updates], summary, trace };
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/usr/bin/google-chrome" });
-const pages: Awaited<ReturnType<typeof setupPage>>[] = [];
+const launch = () => chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/usr/bin/google-chrome" });
+const versionBrowser = await launch();
+let browserVersion: string;
+try { browserVersion = versionBrowser.version(); } finally { await versionBrowser.close(); }
 const results: unknown[] = [];
-try {
-  for (const [i, root] of [values.baseline, values.candidate].entries()) pages.push(await setupPage(path.resolve(root!), `presentation-perf-${i}`, i === 0 ? baselineStylesheet : undefined));
-  const metadata = { browser: browser.version(), platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model, runs, warmups, updates, rates, cases, diagnostic: values.diagnostic, allTraces: values["all-traces"], roots: [values.baseline, values.candidate], builds: await Promise.all([values.baseline!, values.candidate!].map(buildIdentity)), lockHash: createHash("sha256").update(await readFile(path.join(values.baseline!, "yarn.lock"))).digest("hex"), locksEqual: (await readFile(path.join(values.baseline!, "yarn.lock"), "utf8")) === (await readFile(path.join(values.candidate!, "yarn.lock"), "utf8")) };
-  assert.ok(metadata.locksEqual, "dependency locks differ");
-  await writeFile(path.join(output, "metadata.json"), JSON.stringify({ ...metadata, timingVersion: PRESENTATION_TIMING_VERSION, baselineStylesheet: baselineStylesheet ? { path: baselineStylesheet.path, sha256: baselineStylesheet.sha256 } : null }, null, 2), { flag: "wx" });
-  for (const cpu of rates) for (const kind of cases) {
+const metadata = { browser: browserVersion, platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model, runs, warmups, updates, rates, cases, diagnostic: values.diagnostic, allTraces: values["all-traces"], roots: [values.baseline, values.candidate], builds: await Promise.all([values.baseline!, values.candidate!].map(buildIdentity)), lockHash: createHash("sha256").update(await readFile(path.join(values.baseline!, "yarn.lock"))).digest("hex"), locksEqual: (await readFile(path.join(values.baseline!, "yarn.lock"), "utf8")) === (await readFile(path.join(values.candidate!, "yarn.lock"), "utf8")) };
+assert.ok(metadata.locksEqual, "dependency locks differ");
+await writeFile(path.join(output, "metadata.json"), JSON.stringify({ ...metadata, timingVersion: PRESENTATION_TIMING_VERSION,
+  samplingDesign: PRESENTATION_SAMPLING_DESIGN, samplingSeed: PRESENTATION_SAMPLING_SEED, pairSchedule,
+  warmupScope: "three or more per side within each independently launched browser pair for acceptance",
+  baselineStylesheet: baselineStylesheet ? { path: baselineStylesheet.path, sha256: baselineStylesheet.sha256 } : null }, null, 2), { flag: "wx" });
+for (const cpu of rates) for (const kind of cases) {
     const all: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];
     const completions: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];
-    for (let run = -warmups; run < runs; run++) {
-      const pair: Awaited<ReturnType<typeof traceRun>>[] = [];
-      for (const side of (run % 2 === 0 ? [0, 1] : [1, 0])) {
-        const p = pages[side];
-        if (run === -warmups) {
-          await p.page.reload();
-          await p.page.waitForFunction(() => {
-            const probe = window as Window & { __rpSession?: unknown; __rpSocket?: WebSocket };
-            return probe.__rpSession && probe.__rpSocket?.readyState === WebSocket.OPEN;
-          });
+    const identities: PresentationPairIdentity[] = [];
+    for (let run = 0; run < runs; run++) {
+      // Repetition inside one fixed page pair cannot estimate instance effects.
+      const browser = await launch();
+      const pages: Awaited<ReturnType<typeof setupPage>>[] = [];
+      try {
+        assert.equal(browser.version(), browserVersion);
+        const system = await browser.newBrowserCDPSession();
+        const processes = await system.send("SystemInfo.getProcessInfo");
+        const browserPid = processes.processInfo.find(process => process.type === "browser")?.id;
+        assert.ok(Number.isInteger(browserPid) && browserPid! > 0, "browser process identity required");
+        await system.detach();
+        const order = pairSchedule[run];
+        for (const side of (order.creationFirst === 0 ? [0, 1] as const : [1, 0] as const)) {
+          pages[side] = await setupPage(browser, path.resolve([values.baseline!, values.candidate!][side]), `presentation-perf-${kind}-${cpu}-${run}-${side}`, side === 0 ? baselineStylesheet : undefined);
         }
-        const result = await traceRun(p.page, p.cdp, kind, cpu);
-        if (run === -warmups) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.first-content.json`), JSON.stringify({ description: "First streaming batch after a page reload and settled fixture setup; warm browser cache, not a cold network load", sample: result.samples[0] }, null, 2));
-        pair[side] = result;
-        if (run >= 0) {
-          all[side].push(result.samples);
-          completions[side].push([result.completion]);
+        let measured: Awaited<ReturnType<typeof traceRun>>[] = [];
+        for (let phase = -warmups; phase <= 0; phase++) {
+          const pair: Awaited<ReturnType<typeof traceRun>>[] = [];
+          // Warmup order is balanced with measurement order, then alternates.
+          const first = phase === 0 ? order.measurementFirst : (order.measurementFirst + phase + warmups) % 2;
+          for (const side of (first === 0 ? [0, 1] as const : [1, 0] as const)) {
+            const p = pages[side];
+            if (phase === -warmups) {
+              await p.page.reload();
+              await p.page.waitForFunction(() => {
+                const probe = window as Window & { __rpSession?: unknown; __rpSocket?: WebSocket };
+                return probe.__rpSession && probe.__rpSocket?.readyState === WebSocket.OPEN;
+              });
+            }
+            const result = await traceRun(p.page, p.cdp, kind, cpu);
+            if (run === 0 && phase === -warmups) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.first-content.json`), JSON.stringify({ description: "First streaming batch in the first browser pair after a page reload and settled fixture setup; warm browser cache, not a cold network load", sample: result.samples[0] }, null, 2), { flag: "wx" });
+            pair[side] = result;
+            if (phase === 0) {
+              all[side].push(result.samples);
+              completions[side].push([result.completion]);
+              if (run === 0 || values["all-traces"]) await writeFile(path.join(output, `${kind}-${cpu}x-${side}${run === 0 ? "" : `.run-${run}`}.trace.json`), JSON.stringify({ traceEvents: result.trace }), { flag: "wx" });
+            }
+          }
+          // The ordinary request intentionally loses its decorative glyph.
+          assert.equal(pair[0].summary.text, pair[1].summary.text, "rendered content differs");
+          assert.ok(pages.every(p => p.errors.length === 0), pages.flatMap(p => p.errors).join("\n"));
+          if (phase === 0) measured = pair;
         }
-        if (run === 0) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.trace.json`), JSON.stringify({ traceEvents: result.trace }));
-        if (values["all-traces"] && run > 0) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.run-${run}.trace.json`), JSON.stringify({ traceEvents: result.trace }));
+        const identity: PresentationPairIdentity = { pair: run, ...order, browserPid: browserPid!,
+          rendererPids: measured.map(result => result.trace.find(event => event.name === "rp:begin:0")!.pid) as [number, number] };
+        identities.push(identity);
+        await writeFile(path.join(output, `${kind}-${cpu}x.pair-${run}.json`), JSON.stringify(identity), { flag: "wx" });
+      } finally {
+        const cleanup = await Promise.allSettled(pages.filter(Boolean).map(async p => {
+          try { await p.context.close(); } finally { await p.daemon.stop(); }
+        }));
+        await browser.close();
+        const failed = cleanup.filter(result => result.status === "rejected");
+        if (failed.length) throw new AggregateError(failed.map(result => result.reason), "browser-pair cleanup failed");
       }
-      // The ordinary request intentionally loses its decorative prompt glyph.
-      assert.equal(pair[0].summary.text, pair[1].summary.text, "rendered content differs");
-      assert.ok(pages.every(p => p.errors.length === 0), pages.flatMap(p => p.errors).join("\n"));
     }
+    validatePresentationPairs(identities, pairSchedule);
     const totals = all.map(side => side.flat().map(x => x.total));
     const baseline = stats(totals[0]), candidate = stats(totals[1]);
     const differences = { p50: candidate.p50 - baseline.p50, p95: candidate.p95 - baseline.p95, p99: candidate.p99 - baseline.p99 };
@@ -254,8 +272,4 @@ try {
     await writeFile(path.join(output, `${kind}-${cpu}x.completions.json`), JSON.stringify(completions));
     await writeFile(path.join(output, "results.json"), JSON.stringify(results, null, 2));
     console.log(JSON.stringify(result));
-  }
-} finally {
-  for (const p of pages) { await p.context.close(); await p.daemon.stop(); }
-  await browser.close();
 }

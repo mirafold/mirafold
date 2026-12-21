@@ -8,6 +8,10 @@ comparison. Product code and dependencies remain unchanged in this pass.
 The initial results below use timing version 1. Subsequent inspection found
 omitted renderer work; the version 2 correction is documented at the end.
 Historical totals are preserved and do not certify performance acceptance.
+The later hundred-pair study also exposed fixed browser-instance assignment
+as a sampling limitation. The current independent-pair design is documented
+below; neither the old totals nor their corrected fixed-page results certify
+the feature.
 
 ## Declared method
 
@@ -93,8 +97,9 @@ for a branch in this repository, or a manual dispatch with a full baseline
 SHA. Ordinary source/documentation pushes do not rerun the experiment.
 Permissions are read-only; actions are commit-pinned; artifacts are retained
 even after failure. The original twenty-pair jobs had a 45-minute limit;
-the 100-pair workflow has a 90-minute limit to accommodate all three blocks
-when comparison mode is explicitly selected. The artifact's hosted
+the historical 100-pair workflow had a 90-minute limit. The current forty-pair
+workflow has a 180-minute limit because each measured pair launches fresh
+browser processes and warms both pages separately. The artifact's hosted
 retention is one day, with durable measurement records retained separately.
 The current workflow also accepts `presentation-comparison-1x` and
 `presentation-comparison-4x` label events for an explicit comparison at one
@@ -163,7 +168,7 @@ justified by these controls; the original three numerical failures, two
 additional precision questions, rare-frame observation, and completion
 acceptance remain open.
 
-The next investigation is a declared 100-pair control-only study,
+The next investigation was a declared 100-pair control-only study,
 without automatic baseline/candidate comparisons. The hosted controls took
 214 seconds at 1× and 229 seconds at 4× for twenty measured pairs plus three
 warmups. Linear scaling to 100 measured pairs plus three warmups projects
@@ -172,10 +177,9 @@ runtime projections, not a guarantee that 100 pairs will establish precision.
 The existing workflow now defaults to calibration alone, records that no
 comparison was requested, and cannot report streaming acceptance from a
 successful control. The full comparison mode retains surrounding controls.
-The larger study will run once at each rate; every result will be retained.
-If it is still imprecise, investigate the variation and measurement design
-instead of repeating the same study until it passes. These changes do not
-modify product code or relax any acceptance threshold.
+The larger study ran once at each rate; every result is retained below.
+Its outcome directed investigation of the measurement design rather than
+repetition until a pass. No product code or acceptance threshold changed.
 
 ## Tooling verification
 
@@ -254,3 +258,94 @@ off-limits environment example. The two executable failures pass unchanged
 in a scratch copy with Git metadata and physical dependencies (six focused
 tests). The environment-example test was not supplied its prohibited file.
 These local setup failures were not repaired by changing product code.
+
+## Completed hundred-pair study and fixed-instance limitation
+
+Run [50702291547](https://github.com/mirafold/mirafold/actions/runs/50702291547)
+recorded 20,000 new streaming observations and 400 separate completions.
+Both sides used identical candidate assets. The 1× runner used an AMD EPYC
+9V74 and the 4× runner an AMD EPYC 7763; results are not pooled. Both used
+Chrome 158.0.8127.88. All traces were retained and recalculated with version 2.
+
+| Rate | Median difference | p95 difference | p99 difference | p99 95% interval |
+|---|---:|---:|---:|---:|
+| 1× | +0.154ms | -0.223ms | -0.756ms | [-1.410,-0.081]ms |
+| 4× | +11.189ms | +22.507ms | +23.550ms | [+20.108,+27.359]ms |
+
+The 1× fixed-pair calculations meet the numerical, frame and uncertainty
+limits in both directions. The 4× calculations fail. All mutation-frame
+counts are one. These calculations describe their particular persistent
+browser/page pairs; they do not establish acceptance. At 4×, all one hundred
+paired run-median differences are positive, ranging from 5.576 to 15.413ms
+despite identical builds. This proves sustained side-associated variation;
+it does not identify JIT compilation, throttling or another underlying cause.
+
+The old driver kept each build assigned to one persistent page/context
+throughout a block. Repeating measurements inside that pair cannot estimate
+variation between independently launched browser instances. Surrounding
+controls used different instances, so a numerically passing control did not
+establish an unbiased comparison pair. The initial interpretation of the
+normal-speed control as sufficient calibration was therefore corrected.
+Run [50705108616](https://github.com/mirafold/mirafold/actions/runs/50705108616)
+was canceled during all six pre-controls. Every A/B and post-control step was
+skipped. Its partial traces remain evidence; no comparison was accepted.
+
+## Independent browser pairs
+
+The replacement uses forty independently launched browser pairs per block,
+with three warmups per build inside each pair and fifty measured updates per
+build. A single seeded shuffle contains ten of each creation-first ×
+measurement-first combination. Warmup order alternates and follows the
+balanced measurement-order assignment. Browser process and trace renderer
+identities are saved for every pair. Fresh launches do not guarantee quiet
+host conditions; calibration remains required.
+
+Uncertainty is calculated by drawing ten complete pairs with replacement
+within each of the four order cells, using the same pair draw for both
+builds and retaining every update. Each draw recomputes pooled quantiles;
+cell quantiles are never averaged. Acceptance refuses the legacy fixed-page
+design, incomplete or unbalanced assignments, a schedule differing from its
+declared seed, reused browser identities, or missing full-trace retention.
+The 3ms/5ms, sample-count and frame requirements remain unchanged.
+
+A four-pair local diagnostic verified four distinct browser processes and
+eight renderer identities matching all eight saved traces. Its five updates
+per run cannot establish timing acceptance. Nineteen focused tests now cover
+timing, sampling, analysis and partial page setup. Independent review exposed
+and prompted tests for missing within-cell resampling, absent trace retention,
+an unshuffled schedule, and cleanup failures. Page setup now stops its daemon
+even when context creation or another cleanup operation fails, preserving the
+original setup error and any cleanup errors.
+The reviewer then deliberately disabled resampling, separated the two builds'
+pair draws, removed trace retention and seeded-schedule guards, skipped daemon
+cleanup, and dropped the original setup error. Each regression fails the
+repaired suite; restoring the source restores nineteen passes. A second
+four-pair smoke after the cleanup extraction also passes lifecycle/content
+checks, and typecheck passes. Neither smoke is timing acceptance evidence.
+
+The next declared study is one forty-pair long-response control at each rate
+on fresh hosted runners. Previous runtimes project approximately 25/33
+minutes of timed runs before fresh-launch/setup overhead. This is a runtime
+projection, not a guarantee of precision. Only calibrated conditions can
+proceed to comparisons with their own surrounding controls. Product source,
+dependencies and visual behavior are unchanged during this investigation.
+
+## Durable continuation evidence
+
+The [calibration index](response-presentation-calibration-index.json),
+[compressed record](response-presentation-calibration-measurements.json.gz)
+and [numerical reanalysis](response-presentation-calibration-reanalysis.json)
+retain the original hundred-pair measurements, all 24,000 corrected streaming
+observations and 480 completions from the twenty/hundred-pair hosted studies,
+source-file hashes, both CPU profiles and the canceled-job artifact manifests.
+These counts overlap earlier records; they are not all new observations.
+An independent reviewer verified all 492 source-file hashes, archive and ZIP
+digests, profiles, counts, and the absence of measured comparisons in the
+canceled artifacts. Reproducing numerical summaries does not validate the old
+sampling design; the record explicitly states that acceptance is not established.
+
+Functional CI on `da92d5b` passed 1,525 unit, 199 integration, 177 browser and
+11 cross-browser/visual cases. Agent compatibility passed, and automated
+review reported no major issues. The new sampling implementation has separate
+focused verification and will receive CI on its own commit. PR #136 stays
+draft; no merge or production deployment has occurred.

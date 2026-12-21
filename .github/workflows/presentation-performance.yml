@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: presentation-performance-${{ github.ref }}
+  group: presentation-performance-${{ github.ref }}-${{ github.event.label.name || inputs.study }}
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (contains(fromJSON('["presentation-performance","presentation-comparison-1x","presentation-comparison-4x"]'), github.event.label.name) && github.event.pull_request.head.repo.full_name == github.repository)
     name: ${{ matrix.workload }} at ${{ matrix.cpu }}x
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -39,7 +39,7 @@ jobs:
       PERF_CPU: ${{ matrix.cpu }}
       PERF_CASE: ${{ matrix.workload }}
       PERF_STUDY: ${{ inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
-      PERF_RUNS: 100
+      PERF_RUNS: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -75,8 +75,9 @@ jobs:
             baseline: process.env.BASELINE_SHA, candidate: process.env.CANDIDATE_SHA,
             study: process.env.PERF_STUDY,
             workload: process.env.PERF_CASE, cpu: Number(process.env.PERF_CPU), runs: Number(process.env.PERF_RUNS), warmups: 3, updates: 50,
+            sampling: 'One fresh browser/page pair per measured run; three warmups per build inside every pair; shuffled balanced creation and measurement order; bootstrap within the four order cells',
             order: process.env.PERF_STUDY === 'calibration' ? ['candidate/candidate control only; no build comparison'] : ['candidate/candidate control', 'baseline/candidate comparison only if control passes', 'candidate/candidate control after any attempted comparison'],
-            calibration: 'Both directional original work/frame gates and all whole-run 95% intervals within [-3,+3]ms',
+            calibration: 'Both directional original work/frame gates and all independent-pair stratified 95% intervals within [-3,+3]ms',
             acceptance: 'Comparison must independently satisfy original gates and uncertainty; both surrounding controls must pass. Completion remains separate and uncertified.',
             platform: os.platform(), release: os.release(), cpuModel: os.cpus()[0]?.model,
             logicalCpus: os.cpus().length, created: new Date().toISOString(),

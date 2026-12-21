@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { z } from "zod";
 import { frameBudgetPassed, quantile, stats, workBudgetPassed } from "./presentation-timing";
+import { statisticalRandom } from "./presentation-sampling";
 
 export const SAMPLE_FIELDS = ["total", "style", "layout", "paint", "script", "firstFrameMs", "commitMs", "frameMs", "firstCommitFrame", "lastCommitFrame"] as const;
 const sampleSchema = z.object(Object.fromEntries(SAMPLE_FIELDS.map(key => [key, z.number().nonnegative()])) as Record<typeof SAMPLE_FIELDS[number], z.ZodNumber>);
@@ -23,21 +24,7 @@ function differences(runs: MatchedRuns) {
   return { baseline, candidate, differences: { p50: candidate.p50 - baseline.p50, p95: candidate.p95 - baseline.p95, p99: candidate.p99 - baseline.p99 } };
 }
 
-// A small deterministic generator for statistical resampling, never credentials.
-// Version it in the report: the archived Python method and intervals must
-// not be presented as using these newly reproducible draws.
-function randomDraw(seed: number) {
-  let state = seed >>> 0;
-  assert.ok(Number.isInteger(seed) && state !== 0, "nonzero integer seed required");
-  return () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 4294967296;
-  };
-}
-
-export function analyzePresentation(input: unknown, resamples = 2000, seed = 20261220) {
+export function analyzePresentation(input: unknown, resamples = 2000, seed = 20261220, strata?: readonly string[]) {
   const runs = validateMatchedRuns(input);
   assert.ok(Number.isInteger(resamples) && resamples >= 100, "at least 100 resamples required");
   const pairs = runs[0].length, updates = runs[0][0].length;
@@ -51,12 +38,17 @@ export function analyzePresentation(input: unknown, resamples = 2000, seed = 202
     const exceeds = (["firstCommitFrame", "lastCommitFrame"] as const).filter(key => sample[key] > frames[0][key].max);
     return exceeds.length ? [{ pair, batch, first: sample.firstCommitFrame, last: sample.lastCommitFrame, exceeds }] : [];
   }));
-  const draw = randomDraw(seed);
+  if (strata) assert.ok(strata.length === pairs && strata.every(value => typeof value === "string" && value.length > 0), "one stratum per independent pair required");
+  const groups = strata ? [...new Set(strata)].sort().map(name => strata.flatMap((value, i) => value === name ? [i] : []))
+    : [Array.from({ length: pairs }, (_, i) => i)];
+  const draw = statisticalRandom(seed);
   const estimates = { p50: [] as number[], p95: [] as number[], p99: [] as number[] };
   for (let iteration = 0; iteration < resamples; iteration++) {
     // Both sides use the SAME complete run-pair draw. Never treat batches
     // within a run as independent observations or destroy their pairing.
-    const indexes = Array.from({ length: pairs }, () => Math.floor(draw() * pairs));
+    // Preserve the declared balance across creation/measurement positions.
+    // Recompute pooled quantiles; never average the cells' quantiles.
+    const indexes = groups.flatMap(group => Array.from({ length: group.length }, () => group[Math.floor(draw() * group.length)]));
     const sample = runs.map(side => indexes.map(i => side[i])) as MatchedRuns;
     const result = differences(sample).differences;
     for (const key of ["p50", "p95", "p99"] as const) estimates[key].push(result[key]);
@@ -69,7 +61,8 @@ export function analyzePresentation(input: unknown, resamples = 2000, seed = 202
     runPairs: pairs, updatesPerRun: updates, samplesPerSide: pairs * updates,
     ...point, worstRepeatedIncrease, frames, rareFrames,
     sufficientEvidence, workBudgetPassed: workPassed, frameBudgetPassed: framePassed,
-    uncertainty: { method: "paired whole-run percentile bootstrap; xorshift32-v1", seed, resamples, intervals },
+    uncertainty: { method: strata ? "paired independent-browser percentile bootstrap within creation/measurement-order cells; xorshift32-v1" : "paired whole-run percentile bootstrap; xorshift32-v1", seed, resamples, intervals,
+      ...(strata ? { strata: [...strata], cellSizes: groups.map(group => group.length) } : {}) },
     status: !sufficientEvidence ? "insufficient run-pair evidence"
       : !workPassed || !framePassed ? "numerical failure; causal diagnosis required"
       : !precise ? "numerical pass; tail precision unresolved"
@@ -77,10 +70,10 @@ export function analyzePresentation(input: unknown, resamples = 2000, seed = 202
   };
 }
 
-export function analyzePresentationControl(input: unknown, resamples = 2000, seed = 20261220) {
+export function analyzePresentationControl(input: unknown, resamples = 2000, seed = 20261220, strata?: readonly string[]) {
   const runs = validateMatchedRuns(input);
-  const forward = analyzePresentation(runs, resamples, seed);
-  const reverse = analyzePresentation([runs[1], runs[0]], resamples, seed);
+  const forward = analyzePresentation(runs, resamples, seed, strata);
+  const reverse = analyzePresentation([runs[1], runs[0]], resamples, seed, strata);
   // An identical build appearing faster is also measurement variation.
   const precise = [forward, reverse].every(result =>
     Object.values(result.uncertainty.intervals).every(([low, high]) => low >= -3 && high <= 3));
@@ -100,6 +93,7 @@ export const presentationArchiveSchema = z.object({
   })),
   analyses: z.record(z.string(), z.object({
     kind: z.string(), cpu: z.number(),
+    strata: z.array(z.string()).optional(),
     sources: z.array(z.object({ file: z.string(), runPairs: z.number().int().positive() })).nonempty(),
     baseline: z.object({ p50: z.number(), p95: z.number(), p99: z.number(), max: z.number() }),
     candidate: z.object({ p50: z.number(), p95: z.number(), p99: z.number(), max: z.number() }),

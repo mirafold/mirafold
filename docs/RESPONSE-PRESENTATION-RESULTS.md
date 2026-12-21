@@ -17,6 +17,11 @@ tested a quieter local setup and fresh hosted runners. Both attempts still
 lacked calibration precision; no new baseline/candidate result clears the
 original findings.
 
+The later hundred-pair study also established that repetitions inside one
+fixed browser/page pair cannot estimate variation between browser instances.
+These historical comparisons remain descriptive after any timing correction;
+they cannot certify the feature under the current independent-pair design.
+
 Later trace inspection confirmed that the version 1 totals recorded below
 omit some main-thread garbage collection, dispatch and hit testing. They
 remain historical measurements, not acceptance evidence. The environment

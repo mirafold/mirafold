@@ -486,6 +486,17 @@ the default retains the first measured trace for each side and condition.
 Trace files are written after the timed interval, with identical browser
 instrumentation in either mode.
 
+Acceptance now requires full trace retention and the independently launched
+browser-pair design. The default is forty fresh pairs, with three warmups
+per build inside each pair, a recorded seeded shuffle balancing page creation
+and measurement order, and fifty measured updates per build. Uncertainty
+resamples complete pairs within the four order cells and recomputes pooled
+quantiles. Browser/renderer identities accompany every pair. The acceptance
+CLI refuses old fixed-page results, incomplete assignments, a changed
+schedule, or reused browser identities. Historical fixed-page studies remain
+descriptive even after timing correction. The causes and retained evidence
+are documented in [the environment investigation](RESPONSE-PRESENTATION-ENVIRONMENT.md).
+
 The final `turn_end` is outside the streaming samples. Completion behavior
 is checked separately through the existing live-document/transcript tests
 and the production diff: this feature adds no scheduling, end-state selector,

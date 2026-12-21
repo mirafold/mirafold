@@ -9,6 +9,9 @@ Subsequent inspection also established that these historical version 1
 totals omit some recorded renderer work outside named callbacks. The
 environment record describes version 2 and separate trace recalculation;
 this record is preserved, not retroactively presented as corrected timing.
+The later sampling investigation also limits these fixed-page measurements
+to descriptive evidence: repeating one browser/page pair does not estimate
+variation between browser instances, even after correcting its timing totals.
 
 The project rules used here are: “New code lands with tests in the matching
 tier” and “agent output never renders, wraps, or intercepts the prompt box,

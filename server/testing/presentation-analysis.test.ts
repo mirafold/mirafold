@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { analyzePresentation, analyzePresentationControl, archivedRuns, presentationArchiveSchema, SAMPLE_FIELDS, validateMatchedRuns, type MatchedRuns, type PresentationSample } from "./presentation-analysis";
+import { presentationSchedule, presentationStrata } from "./presentation-sampling";
 
 const sample = (total: number): PresentationSample => ({ total, script: total, style: 0, layout: 0, paint: 0, firstFrameMs: 16, commitMs: 17, frameMs: 48, firstCommitFrame: 1, lastCommitFrame: 1 });
 const paired = (pairs: number, updates: number, delta: (run: number) => number): MatchedRuns => [
@@ -46,6 +47,32 @@ test("matching control point estimates cannot hide uncertainty beyond the budget
   assert.equal(result.stable, false);
 });
 
+test("independent-pair resampling preserves balanced creation effects without hiding a build regression", () => {
+  const schedule = presentationSchedule(40);
+  const strata = presentationStrata(schedule);
+  const runs: MatchedRuns = [0, 1].map(build => schedule.map(order =>
+    Array.from({ length: 50 }, () => sample(100 + (order.creationFirst === build ? 0 : 10))))) as MatchedRuns;
+  const control = analyzePresentationControl(runs, 200, 20261220, strata);
+  assert.equal(control.stable, true);
+  assert.deepEqual(control.forward.uncertainty.intervals, { p50: [0, 0], p95: [0, 0], p99: [0, 0] });
+  assert.deepEqual(control.forward.uncertainty.cellSizes, [10, 10, 10, 10]);
+  assert.equal(control.forward.baseline.p50, 110, "pooled median is not the mean of cell medians");
+  const unequal: MatchedRuns = [0, 1].map(build => schedule.map(order => {
+    const value = order.creationFirst === 1 ? 110 : build === 1 && order.measurementFirst === 1 ? 60 : 10;
+    return Array.from({ length: 50 }, () => sample(value));
+  })) as MatchedRuns;
+  // Averaging cell percentile differences would produce 12.5ms here;
+  // the actual pooled median/p95/p99 differences are all zero.
+  assert.deepEqual(analyzePresentation(unequal, 200, 20261220, strata).uncertainty.intervals,
+    { p50: [0, 0], p95: [0, 0], p99: [0, 0] });
+  for (const run of runs[1]) for (const item of run) item.total += 4;
+  const regression = analyzePresentation(runs, 200, 20261220, strata);
+  assert.equal(regression.workBudgetPassed, false);
+  assert.deepEqual(regression.differences, { p50: 4, p95: 4, p99: 4 });
+  assert.deepEqual(regression.uncertainty.intervals, { p50: [4, 4], p95: [4, 4], p99: [4, 4] });
+  assert.throws(() => analyzePresentation(runs, 100, 20261220, strata.slice(1)), /one stratum per independent pair/);
+});
+
 test("whole-run uncertainty does not pretend correlated batches are independent evidence", () => {
   const runs: MatchedRuns = [
     [Array.from({ length: 500 }, () => sample(10)), Array.from({ length: 500 }, () => sample(10))],
@@ -57,6 +84,26 @@ test("whole-run uncertainty does not pretend correlated batches are independent 
   assert.deepEqual(result.uncertainty.intervals, { p50: [0, 20], p95: [0, 20], p99: [0, 20] });
   assert.equal(result.samplesPerSide, 1000);
   assert.equal(result.sufficientEvidence, false, "1,000 batches from two runs are not twenty independent run pairs");
+});
+
+test("stratified uncertainty retains variation between browser pairs and common variation within each pair", () => {
+  const strata = presentationStrata(presentationSchedule(40));
+  const positions = new Map<string, number>();
+  const values = strata.map(cell => {
+    const position = positions.get(cell) ?? 0;
+    positions.set(cell, position + 1);
+    return position;
+  });
+  const runs: MatchedRuns = [0, 1].map(build => values.map(position =>
+    Array.from({ length: 50 }, () => sample(100 + (build ? 9 - position : position) * 20)))) as MatchedRuns;
+  const control = analyzePresentationControl(runs, 400, 20261220, strata);
+  assert.deepEqual(control.forward.differences, { p50: 0, p95: 0, p99: 0 });
+  assert.equal(control.precise, false, "matched point estimates cannot remove between-browser uncertainty");
+  const [low, high] = control.forward.uncertainty.intervals.p50;
+  assert.ok(low < -3 && high > 3, "resampling must actually vary pairs within every cell");
+  const common = analyzePresentation([runs[0], runs[0]], 400, 20261220, strata);
+  assert.deepEqual(common.uncertainty.intervals, { p50: [0, 0], p95: [0, 0], p99: [0, 0] },
+    "both builds must use the same pair draw even when within-cell variation is large");
 });
 
 test("saved-data analysis rejects added work and exposes an isolated extra frame with its source position", () => {

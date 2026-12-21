@@ -319,7 +319,7 @@ remains draft. Source `0779ec3` has green full functional CI and automated
 review; the performance investigation correctly has a failed-calibration
 status. It must not be reported as all checks green.
 
-- [ ] **RP.P2 — Increase calibration precision, then follow the evidence.**
+- [x] **RP.P2 — Increase calibration precision, then follow the evidence.**
   Run one declared 100-pair long-response control at each of 1× and 4× on
   fresh hosted runners, retaining three warmups and fifty updates per run.
   This study is control-only: no automatic build comparison, no relaxed
@@ -357,7 +357,8 @@ The 100-pair normal-speed control now passes under timing version 2:
 differences +0.154/-0.223/-0.756ms; whole-run intervals
 [+0.047,+0.238], [-0.706,+0.145], and [-1.410,-0.081]ms. Both directions
 pass the unchanged work/frame checks and precision limit. All recorded
-mutation-frame counts are one. This certifies that control, not the styling.
+mutation-frame counts are one. These describe the fixed-instance samples;
+the sampling finding below prevents using this result for acceptance.
 
 - [ ] **RP.P3 — Compare the complete normal-speed workload set.** Run one
   fixed comparison of `next` against the candidate for prose, long response,
@@ -371,6 +372,50 @@ mutation-frame counts are one. This certifies that control, not the styling.
   parallel, and other workloads may differ. Throttled and completion
   acceptance remain separate. This is authorized continuation of the
   presentation verification, not a merge or deployment.
+
+RP.P3 update: run `50705108616` was canceled during all six pre-controls,
+before any A/B step began. The completed 100-pair 4× control reveals a
+second measurement defect: every paired-run median difference is positive
+despite identical builds. Corrected pooled differences are
++11.189/+22.507/+23.550ms; p99 interval [+20.108,+27.359]ms. Build assignment
+was fixed to one persistent page/context, while surrounding controls used
+different browser instances. Repetition within that pair cannot estimate
+between-instance variation. The passing 1× numerical control therefore does
+not establish an unbiased comparison pair. Its historical result is retained,
+with that interpretation corrected; no styling acceptance follows.
+
+The independently reviewed replacement uses **forty independently launched
+browser pairs per block**, with three warmups per build inside every fresh
+pair and fifty measured updates per build. Shuffle one recorded schedule
+containing ten of each creation-order/measurement-order combination. Warmup
+order follows a balanced factor and alternates. Resample ten whole pairs
+within each of the four cells, preserving both builds and all updates, then
+recompute pooled quantiles. Refuse incomplete/unbalanced assignments or
+repeated browser process identities. The analysis CLI must reject the old
+fixed-page design for acceptance, including recalculated timing-version-2
+records. Fresh launches do not guarantee quiet host conditions; calibration
+remains mandatory. Thresholds and product code remain behaviorally unchanged.
+
+Implementation is complete in `presentation-sampling.ts`, the existing
+driver and analysis helpers/CLIs. A four-pair, five-update local diagnostic
+verified four browser and eight renderer identities; it cannot certify
+performance. Nineteen focused tests cover the timing and sampling rules,
+within-cell uncertainty and partial setup cleanup. Acceptance also requires
+full-trace retention and an exact match to the declared seeded shuffle.
+Independent review verified the archived original/corrected data and found
+the cleanup and test gaps addressed in this implementation. Six deliberate
+regressions fail the repaired suite, which passes after restoring source;
+typecheck and the post-extraction four-pair lifecycle smoke also pass. The new
+calibration index retains 20,000 new observations/400 completions plus the
+overlapping 24,000 corrected observations/480 completions, CPU profiles and
+canceled-job manifests. RP.P2's bounded study and diagnosis are complete;
+the feature's performance acceptance is not. Next run one declared
+40-pair control-only study at
+each rate on fresh hosted runners. The 100-pair runtimes project roughly
+25/33 minutes of timed runs before new-launch/setup overhead, not a precision
+guarantee. Only after calibrated evidence should normal or throttled
+comparisons resume. Interrupted controls and all original/corrected results
+remain evidence, never selected out to obtain a pass.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

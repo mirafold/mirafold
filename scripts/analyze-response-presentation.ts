@@ -29,7 +29,7 @@ assert.equal(unpacked.length, index.uncompressedBytes, "uncompressed size differ
 const archive = presentationArchiveSchema.parse(JSON.parse(unpacked.toString("utf8")));
 const conditions = values.condition ? [values.condition] : Object.keys(archive.analyses);
 const analyses = Object.fromEntries(conditions.map(condition => {
-  const result = analyzePresentation(archivedRuns(archive, condition));
+  const result = analyzePresentation(archivedRuns(archive, condition), 2000, 20261220, archive.analyses[condition].strata);
   const original = archive.analyses[condition];
   for (const key of ["baseline", "candidate", "differences"] as const) assert.deepEqual(result[key], original[key], `historical ${condition} ${key} does not reproduce`);
   assert.equal(result.worstRepeatedIncrease, original.worstSeparateBatchMedianDifference);
@@ -38,6 +38,8 @@ const analyses = Object.fromEntries(conditions.map(condition => {
 const report = {
   formatVersion: 1, archiveSha256: index.archiveSha256,
   scope: "Reanalysis of retained streaming samples, not a new benchmark or completion measurement.",
+  measurementScope: index.scope ?? null,
+  acceptanceNote: "Numerical reproduction only. This command does not validate browser-pair independence or surrounding controls and cannot establish acceptance; fixed-page archives remain descriptive even when their numerical limits pass.",
   uncertaintyNote: "Historical Python bootstrap intervals are preserved in the original archive. This deterministic TypeScript method uses newly specified draws; its intervals are not claimed to reproduce those draws.",
   frameNote: "Median, p95, p99 AND maximum are checked. A rare extra frame requires diagnosis; it is not automatically attributed to the presentation change.",
   analyses,

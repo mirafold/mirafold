@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-calibration-measurements.json.gz",
+  "archiveSha256": "7c792be4467eca99c58184179f8447077b75949be21d32606d796e0e98075351",
+  "archiveBytes": 1054425,
+  "uncompressedBytes": 3359868,
+  "scope": "Four complete fixed-page controls, corrected recorded work, and original 100-pair results. These do not establish independently launched browser-pair precision or feature acceptance.",
+  "newStreamingObservations": 20000,
+  "newCompletionObservations": 400,
+  "recalculatedStreamingObservations": 24000,
+  "recalculatedCompletionObservations": 480,
+  "acceptanceEstablished": false,
+  "conditions": [
+    "hosted-20-long-row-1",
+    "hosted-20-long-row-4",
+    "hosted-100-long-row-1",
+    "hosted-100-long-row-4"
+  ],
+  "limitations": [
+    "Timing-version-2 arithmetic does not repair fixed-page sampling confounding.",
+    "The 1x 100-pair numerical calibration passed within its fixed pair; it is not sufficient acceptance evidence.",
+    "Different hosts, rates and studies are not pooled.",
+    "Completion remains separate and uncertified.",
+    "Full trace ZIPs are retained locally; all samples, provenance hashes and original/corrected summaries are archived here."
+  ]
+}
