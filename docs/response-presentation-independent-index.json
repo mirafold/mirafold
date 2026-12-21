@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-independent-measurements.json.gz",
+  "archiveSha256": "1bb871f6f9281cc09843ca6ab585cecc7b9a1146a7711367f3e1137d8abe5e1f",
+  "archiveBytes": 188705,
+  "uncompressedBytes": 572601,
+  "scope": "Two independent-browser calibration controls, not a baseline/candidate comparison. Normal-speed calibration passes; throttled p99 precision remains outside the unchanged budget.",
+  "streamingObservations": 8000,
+  "completionObservations": 160,
+  "acceptanceEstablished": false,
+  "calibrationPassed": {
+    "1x": true,
+    "4x": false
+  },
+  "conditions": [
+    "independent-40-long-row-1",
+    "independent-40-long-row-4"
+  ],
+  "fullTraceArchives": "../../.cache/core-response-presentation-evidence/50708132884-long-row-{1,4}x.zip",
+  "limitations": [
+    "Results are specific to each recorded runner, workload and CPU rate.",
+    "The six normal-speed workload comparisons have their own surrounding controls.",
+    "Completion remains separate and uncertified.",
+    "Phase quantiles are not additive and do not establish a styling effect."
+  ],
+  "fullTraceArchivePathBase": "Relative to this index file in docs/"
+}

@@ -428,6 +428,46 @@ and typecheck passes. The forty-pair study's accepted sampling path is
 behaviorally unchanged by this compatibility repair and continues; it is
 not restarted to seek a passing result.
 
+The forty-pair 1× control completed successfully on an Intel Xeon 6975P-C
+runner with the exact candidate assets, forty unique browser processes and
+eighty renderer identities. All eighty traces reproduce 4,080 saved windows
+(streaming plus separate completion); stratified analysis reproduces exactly.
+Median/p95/p99 differences are -0.010/-0.079/+0.137ms, with p99 interval
+[-0.597,+0.872]ms; both directional work/frame/precision checks pass. This
+supports proceeding to the declared six normal-speed comparisons, each with
+its own before/after controls and forty independent pairs per block. The
+`presentation-comparison-1x` label was applied to frozen head `29c1a29` for
+that single study; no styling acceptance follows from the control alone.
+The 4× calibration remains in progress. Full functional CI on `29c1a29`
+passes 1,532 unit, 199 integration, 177 browser and 11 cross-browser/visual
+cases, plus compatibility and automated review.
+
+The 4× forty-pair control also completed, with the same CPU model and browser
+but a separate runner. It fails only uncertainty: differences
+-0.054/-0.299/+0.560ms, p99 interval [-1.793,+3.337]ms. Both directional work
+and frame gates pass, all mutation-frame counts are one, and the complete
+trace/identity/analysis reproduction passes independent review. The new
+independent-pair archive retains all 8,000 streaming observations and 160
+completions from both controls. Full trace ZIPs are copied with verified
+checksums into the umbrella project's `.cache/core-response-presentation-evidence/`
+alongside the earlier hosted and local diagnostic archives.
+
+- [ ] **RP.P4 — One larger independent 4× calibration.** Run one fresh,
+  fixed eighty-pair long-response control at 4×, twenty pairs per order cell,
+  with the same per-pair warmups, fifty updates, retained traces and unchanged
+  gates. Keep the failed forty-pair study separate; no pooling, favorable
+  subset, early stopping or automatic further calibration attempt. The
+  observed p99 interval half-width is 2.565ms; rough inverse-square-root
+  scaling suggests about 66 pairs for a 2ms half-width. Eighty allows some
+  margin, not a precision guarantee. The measured 26m14s forty-pair collection
+  projects 52m28s for eighty, roughly 55 minutes plus queueing. Modify only
+  the opt-in workflow's explicit CPU/pair dispatch choices and evidence/docs;
+  product source, sampler and thresholds remain behaviorally unchanged.
+  Independent review approved this bounded design. A passing control only
+  supports proceeding to separately controlled comparisons; it never certifies
+  the styling. The six normal-speed comparisons continue on frozen `29c1a29`
+  in run `50711366788`.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

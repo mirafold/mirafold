@@ -14,12 +14,22 @@ on:
         type: choice
         options: [calibration, comparison]
         default: calibration
+      cpu_rate:
+        description: CPU slowdown condition
+        type: choice
+        options: [both, '1', '4']
+        default: both
+      pairs:
+        description: Fixed number of independently launched browser pairs per block
+        type: choice
+        options: ['40', '80']
+        default: '40'
 
 permissions:
   contents: read
 
 concurrency:
-  group: presentation-performance-${{ github.ref }}-${{ github.event.label.name || inputs.study }}
+  group: presentation-performance-${{ github.ref }}-${{ github.event.label.name || inputs.study }}-${{ inputs.cpu_rate }}-${{ inputs.pairs }}
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cpu: ${{ fromJSON(github.event.label.name == 'presentation-comparison-1x' && '[1]' || github.event.label.name == 'presentation-comparison-4x' && '[4]' || '[1,4]') }}
+        cpu: ${{ fromJSON((github.event.label.name == 'presentation-comparison-1x' || inputs.cpu_rate == '1') && '[1]' || (github.event.label.name == 'presentation-comparison-4x' || inputs.cpu_rate == '4') && '[4]' || '[1,4]') }}
         workload: ${{ fromJSON((inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
     env:
       BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
@@ -39,7 +49,7 @@ jobs:
       PERF_CPU: ${{ matrix.cpu }}
       PERF_CASE: ${{ matrix.workload }}
       PERF_STUDY: ${{ inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
-      PERF_RUNS: 40
+      PERF_RUNS: ${{ inputs.pairs || '40' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -66,6 +76,8 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import os from 'node:os';
           assert.ok(['calibration', 'comparison'].includes(process.env.PERF_STUDY));
+          assert.ok([40, 80].includes(Number(process.env.PERF_RUNS)));
+          assert.ok([1, 4].includes(Number(process.env.PERF_CPU)));
           for (const [side, sha] of [['baseline', process.env.BASELINE_SHA], ['candidate', process.env.CANDIDATE_SHA]]) {
             assert.match(sha, /^[0-9a-f]{40}$/);
             assert.equal(execFileSync('git', ['-C', side + '-source', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sha);

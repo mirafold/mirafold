@@ -362,3 +362,54 @@ a prefix of a balanced shuffled schedule; acceptance still refuses partial
 cells. The existing completion E2E passes unchanged, twenty focused tests
 pass, and typecheck passes. This repair does not change the forty-pair
 acceptance sampling path, and the hosted study continues without a restart.
+
+## Forty independent pairs: completed results
+
+Both jobs in run `50708132884` completed on separate Intel Xeon 6975P-C
+runners, using Chrome 158.0.8127.88 and the exact previously recorded
+candidate assets. Each has forty distinct browser identities and eighty
+renderer identities matching its eighty traces. All 8,160 measured windows
+(including separate completions) reproduce exactly, as do both complete
+stratified analyses. Independent evidence review confirmed these checks.
+
+| Rate | Median difference | p95 difference | p99 difference | p99 95% interval | Calibration |
+|---|---:|---:|---:|---:|---|
+| 1× | -0.010ms | -0.079ms | +0.137ms | [-0.597,+0.872]ms | Pass |
+| 4× | -0.054ms | -0.299ms | +0.560ms | [-1.793,+3.337]ms | Precision fails |
+
+Both directional work/frame gates pass at both rates; all mutation-frame
+counts are one. The largest separate-batch median increases are 3.466/1.355ms
+forward/reverse at 1× and 2.619/2.192ms at 4×. Only the throttled p99 interval
+exceeds the unchanged precision requirement. Phase diagnostics retain the
+complete dataset: script/residual work has the widest p99 interval,
+[-2.121,+2.500]ms; style, layout and paint intervals are narrower. Quantiles
+are not additive, and this identical-build control establishes no styling
+effect. No product optimization follows from it.
+
+The [independent-pair index](response-presentation-independent-index.json),
+[compressed record](response-presentation-independent-measurements.json.gz)
+and [reanalysis](response-presentation-independent-reanalysis.json) retain
+8,000 streaming observations, 160 separate completions, identities, source
+hashes, both directional control analyses, and phase diagnostics. Full trace
+ZIPs, including earlier hosted/local diagnostic archives, are preserved in
+the umbrella project's `.cache/core-response-presentation-evidence/` with a
+checksum manifest. This is local retention outside temporary storage, not
+an offsite backup.
+
+Normal-speed comparison run
+[50711366788](https://github.com/mirafold/mirafold/actions/runs/50711366788)
+uses frozen source `29c1a29`, all six workloads and their own forty-pair
+before/after controls. A long-response control does not certify another
+workload or runner. Full functional CI on `29c1a29` passes 1,532 unit, 199
+integration, 177 browser and 11 cross-browser/visual cases, plus compatibility;
+automated review reports no major issues.
+
+One additional, fixed eighty-pair 4× calibration is declared in PLAN.md RP.P4.
+Twenty pairs per order cell, all warmups/updates/traces and the original
+thresholds remain required. The failed forty-pair result stays separate. A
+rough sample-size projection suggests eighty may narrow the observed p99
+uncertainty sufficiently; it is not a guarantee. Runtime is projected at
+roughly 55 minutes plus queueing. There is no automatic further attempt.
+The workflow exposes explicit CPU-rate and 40/80-pair dispatch choices while
+ordinary label-triggered studies retain forty pairs. Passing calibration
+still requires subsequent comparisons with their own surrounding controls.
