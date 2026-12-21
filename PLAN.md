@@ -311,12 +311,28 @@ Both baseline/candidate comparisons were explicitly not measured. Together
 with the local control, the new archive retains 6,000 streaming observations
 and 120 separate completions. The [environment investigation record](docs/RESPONSE-PRESENTATION-ENVIRONMENT.md)
 contains the raw-data index, precise limits, and next-study cost projections.
-No product optimization was made. New benchmarking stops under Kyle's
-two-failed-hypotheses rule; a larger declared control study or redesigned
-measurement needs his next decision. RP.1–RP.4 remain unchecked and PR #136
+No product optimization was made. Benchmarking was paused after these two
+calibration experiments; applying the debugging stopping rule to them was
+too broad, as acknowledged to Kyle. He explicitly requested continuation.
+RP.1–RP.4 remain unchecked and PR #136
 remains draft. Source `0779ec3` has green full functional CI and automated
 review; the performance investigation correctly has a failed-calibration
 status. It must not be reported as all checks green.
+
+- [ ] **RP.P2 — Increase calibration precision, then follow the evidence.**
+  Run one declared 100-pair long-response control at each of 1× and 4× on
+  fresh hosted runners, retaining three warmups and fifty updates per run.
+  This study is control-only: no automatic build comparison, no relaxed
+  threshold, and no reruns selected for a pass. Modify the existing opt-in
+  workflow and evidence documents; the production code and measurement
+  driver remain behaviorally unchanged. Archive every result. If controls
+  establish precision, proceed to baseline/candidate comparisons with
+  surrounding controls. Otherwise diagnose the measurement variation and
+  correct its demonstrated cause. A confirmed product slowdown calls for
+  profiling and a narrow optimization; simplify a costly visual treatment
+  if needed to retain the design within budget. Neither more repetitions
+  alone nor calibration success establishes feature acceptance. Continue
+  under Kyle's existing authorization; no merge or deployment is included.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

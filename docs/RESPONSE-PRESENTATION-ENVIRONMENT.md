@@ -14,7 +14,7 @@ directions. Its whole-run 95% uncertainty intervals must also stay inside
 [-3ms, +3ms] in both directions. An unchanged build appearing substantially
 faster is measurement variation too.
 
-Every block uses the existing production-browser driver, three warmups,
+The initial blocks used the existing production-browser driver, three warmups,
 twenty matched pairs, and fifty streaming updates per run. All measured
 traces are retained. Completion is recorded separately and remains
 diagnostic; this investigation does not certify its tail latency.
@@ -88,7 +88,9 @@ The workflow runs on an explicit `presentation-performance` PR label event
 for a branch in this repository, or a manual dispatch with a full baseline
 SHA. Ordinary source/documentation pushes do not rerun the experiment.
 Permissions are read-only; actions are commit-pinned; artifacts are retained
-even after failure. Jobs have a 45-minute limit. The artifact's hosted
+even after failure. The original twenty-pair jobs had a 45-minute limit;
+the 100-pair workflow has a 90-minute limit to accommodate all three blocks
+when comparison mode is explicitly selected. The artifact's hosted
 retention is one day, with durable measurement records retained separately.
 
 Run [50696746957](https://github.com/mirafold/mirafold/actions/runs/50696746957)
@@ -141,20 +143,26 @@ is retained separately.
 
 Two environment hypotheses were tested: that lower local load alone would
 establish precision, and that twenty pairs on a fresh hosted runner would
-establish it. Neither did. New benchmark collection stops here under Kyle's
-“Two failed hypotheses → stop and report” rule. No production change is
+establish it. Neither did. Collection was paused, but applying Kyle's
+debugging stopping rule to calibration experiments was too broad; this was
+acknowledged to him, and he explicitly requested continuation. No production change is
 justified by these controls; the original three numerical failures, two
 additional precision questions, rare-frame observation, and completion
 acceptance remain open.
 
-A possible next investigation is a declared 100-pair control-only study,
+The next investigation is a declared 100-pair control-only study,
 without automatic baseline/candidate comparisons. The hosted controls took
 214 seconds at 1× and 229 seconds at 4× for twenty measured pairs plus three
 warmups. Linear scaling to 100 measured pairs plus three warmups projects
 958 and 1,026 seconds respectively, plus runner queueing, setup, and analysis. Those are
 runtime projections, not a guarantee that 100 pairs will establish precision.
-Such a study, or a different measurement design, needs Kyle's next decision;
-neither has been started.
+The existing workflow now defaults to calibration alone, records that no
+comparison was requested, and cannot report streaming acceptance from a
+successful control. The full comparison mode retains surrounding controls.
+The larger study will run once at each rate; every result will be retained.
+If it is still imprecise, investigate the variation and measurement design
+instead of repeating the same study until it passes. These changes do not
+modify product code or relax any acceptance threshold.
 
 ## Tooling verification
 
