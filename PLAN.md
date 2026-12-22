@@ -695,6 +695,38 @@ evidence cache. No repeat, pooling or production change followed.
   and thresholds. Keep prior failures separate. No automatic repeat,
   pooling, product change or release. Completion requires separate evidence.
 
+  [Run 50961690973](https://github.com/mirafold/mirafold/actions/runs/50961690973)
+  started on frozen `0bdc141` with exactly those three jobs. The next
+  measurement tooling change does not alter that run.
+
+- [ ] **RP.P12 — Measure completion separately at each rate.** The original
+  driver observes one completion per browser. Forty observations made p99
+  the maximum and the largest positive p99 difference was +3.437 ms for
+  long responses at 4×. Add a separate completion mode to the existing
+  driver, replay analyzer, regression tests and opt-in workflow. Keep
+  production assets unchanged. Run one study against `dd66015` for all six
+  workloads at 1× and 4×. Require the same thresholds, independently passing
+  surrounding controls, balanced page order and full trace replay.
+
+  Per block, launch forty browsers with two pages each. Use three warmups
+  per side, starting with a full fifty-update stream as the content
+  reference. For each of fifty measured completions per side, send the
+  original setup and first 49 batches in order, wait for a settled prefix,
+  then trace the final live update and real `turn_end` separately. Match
+  rendered text against the full reference. This isolates completion for
+  equivalent content after a settled prefix. It cannot duplicate the
+  memory history of fifty separately painted updates. Retain and replay
+  both windows of every turn, reject duplicate or reordered turns and
+  resample whole matched browsers within the four order cells. The 2,000
+  completions per side do not constitute 2,000 independent browser launches.
+  No pooling with streaming results, repeat or automatic fallback.
+
+  Local diagnostic runs matched content on all six workloads at normal
+  speed and on history, long responses and code/table at 4×. Slowest
+  observed average spacing between turns on the same page was 1.96 s in
+  the throttled history probe. That projects about 196 minutes for three
+  blocks plus warmups, launch and analysis. Allow 330 minutes per job.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

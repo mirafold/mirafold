@@ -193,6 +193,36 @@ test("performance content comparison excludes only decoration and preserves lite
   }
 });
 
+test("completion study measures each end separately after a final live change", { timeout: 120_000 }, async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const out = mkdtempSync("/tmp/mirafold-completion-repeats-");
+  try {
+    await promisify(execFile)(process.execPath, ["--import", "tsx", "scripts/check-response-presentation-performance.ts",
+      "--baseline", root, "--candidate", root, "--out", out, "--cases", "code-table", "--cpu", "1",
+      "--runs", "1", "--warmups", "1", "--updates", "5", "--completion-repeats", "3", "--all-traces", "--diagnostic"],
+    { cwd: root, timeout: 100_000 });
+    const read = (file: string) => JSON.parse(readFileSync(path.join(out, file), "utf8"));
+    const [result] = read("results.json");
+    assert.equal(result.metric, "completion");
+    assert.equal(result.sampleCount, 3);
+    assert.equal(result.workBudgetPassed, false);
+    const completions = read("code-table-1x.completions.json");
+    for (const side of [0, 1]) {
+      assert.equal(completions[side][0].length, 3);
+      assert.equal(result[side ? "candidate" : "baseline"].max,
+        Math.max(...completions[side][0].map((s: { total: number }) => s.total)));
+      const traces = read(`code-table-1x-${side}.trace.json`).turns;
+      assert.equal(traces.length, 3);
+      for (const events of traces) {
+        const marks = events.filter((e: { name: string }) => e.name.startsWith("rp:begin:"));
+        assert.deepEqual(marks.map((e: { name: string }) => e.name), ["rp:begin:0", "rp:begin:1"]);
+      }
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test("presentation performance driver records real turn completion separately from streaming", { timeout: 120_000 }, async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
   const out = mkdtempSync("/tmp/mirafold-completion-probe-");

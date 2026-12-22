@@ -10,9 +10,9 @@ on:
         description: Full baseline commit SHA
         required: true
       study:
-        description: Calibration alone, a comparison, or the three unresolved cases (fixed 120 pairs, both rates)
+        description: Calibration, streaming comparison, remaining (120 pairs), or completion (40 pairs, 50 turns each)
         type: choice
-        options: [calibration, comparison, remaining]
+        options: [calibration, comparison, remaining, completion]
         default: calibration
       cpu_rate:
         description: CPU slowdown condition
@@ -20,7 +20,7 @@ on:
         options: [both, '1', '4']
         default: both
       pairs:
-        description: Fixed number of independently launched browser pairs per block
+        description: Independent browsers per block for calibration or comparison
         type: choice
         options: ['40', '80']
         default: '40'
@@ -38,20 +38,21 @@ jobs:
     name: ${{ matrix.workload }} at ${{ matrix.cpu }}x
     runs-on: ubuntu-24.04
     # An 80-pair block took 67m39s; a comparison needs three complete blocks.
-    timeout-minutes: ${{ inputs.study == 'remaining' && 330 || inputs.pairs == '80' && inputs.study == 'comparison' && 240 || 180 }}
+    timeout-minutes: ${{ (inputs.study == 'remaining' || inputs.study == 'completion') && 330 || inputs.pairs == '80' && inputs.study == 'comparison' && 240 || 180 }}
     strategy:
       fail-fast: false
       matrix:
         cpu: ${{ fromJSON(inputs.study == 'remaining' && '[1,4]' || (github.event.label.name == 'presentation-comparison-1x' || inputs.cpu_rate == '1') && '[1]' || (github.event.label.name == 'presentation-comparison-4x' || inputs.cpu_rate == '4') && '[4]' || '[1,4]') }}
-        workload: ${{ fromJSON(inputs.study == 'remaining' && '["tools","history","code-table"]' || (inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
+        workload: ${{ fromJSON(inputs.study == 'remaining' && '["tools","history","code-table"]' || (inputs.study == 'completion' || inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
         exclude: ${{ fromJSON(inputs.study == 'remaining' && '[{"cpu":4,"workload":"tools"},{"cpu":1,"workload":"history"},{"cpu":1,"workload":"code-table"}]' || '[]') }}
     env:
       BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
       CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PERF_CPU: ${{ matrix.cpu }}
       PERF_CASE: ${{ matrix.workload }}
-      PERF_STUDY: ${{ inputs.study == 'remaining' && 'comparison' || inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
-      PERF_RUNS: ${{ inputs.study == 'remaining' && '120' || inputs.pairs || '40' }}
+      PERF_STUDY: ${{ (inputs.study == 'remaining' || inputs.study == 'completion') && 'comparison' || inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
+      PERF_RUNS: ${{ inputs.study == 'remaining' && '120' || inputs.study == 'completion' && '40' || inputs.pairs || '40' }}
+      PERF_METRIC: ${{ inputs.study == 'completion' && 'completion' || 'streaming' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -78,6 +79,7 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import os from 'node:os';
           assert.ok(['calibration', 'comparison'].includes(process.env.PERF_STUDY));
+          const completion = process.env.PERF_METRIC === 'completion';
           assert.ok([40, 80, 120].includes(Number(process.env.PERF_RUNS)));
           assert.ok([1, 4].includes(Number(process.env.PERF_CPU)));
           for (const [side, sha] of [['baseline', process.env.BASELINE_SHA], ['candidate', process.env.CANDIDATE_SHA]]) {
@@ -87,12 +89,13 @@ jobs:
           mkdirSync(process.env.PERF_ROOT + '/results', { recursive: true });
           writeFileSync(process.env.PERF_ROOT + '/results/plan.json', JSON.stringify({
             baseline: process.env.BASELINE_SHA, candidate: process.env.CANDIDATE_SHA,
-            study: process.env.PERF_STUDY,
+            study: process.env.PERF_STUDY, metric: process.env.PERF_METRIC,
+            completionRepeats: completion ? 50 : 1,
             workload: process.env.PERF_CASE, cpu: Number(process.env.PERF_CPU), runs: Number(process.env.PERF_RUNS), warmups: 3, updates: 50,
             sampling: 'One fresh browser/page pair per measured run; three warmups per build inside every pair; shuffled balanced creation and measurement order; bootstrap within the four order cells',
             order: process.env.PERF_STUDY === 'calibration' ? ['candidate/candidate control only; no build comparison'] : ['candidate/candidate control', 'baseline/candidate comparison only if control passes', 'candidate/candidate control after any attempted comparison'],
             calibration: 'Both directional original work/frame gates and all independent-pair stratified 95% intervals within [-3,+3]ms',
-            acceptance: 'Comparison must independently satisfy original gates and uncertainty; both surrounding controls must pass. Completion remains separate and uncertified.',
+            acceptance: 'The selected metric and both surrounding controls must independently pass the original gates and uncertainty checks.',
             platform: os.platform(), release: os.release(), cpuModel: os.cpus()[0]?.model,
             logicalCpus: os.cpus().length, created: new Date().toISOString(),
           }, null, 2), { flag: 'wx' });
@@ -113,37 +116,37 @@ jobs:
         id: before_measure
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/before" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/before" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces ${{ inputs.study == 'completion' && '--completion-repeats 50' || '' }}
       - name: Check control precision in both directions
         id: before_analysis
         if: ${{ !cancelled() && steps.before_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/before" --kind "$PERF_CASE" --cpu "$PERF_CPU" --control
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/before" --kind "$PERF_CASE" --cpu "$PERF_CPU" --control ${{ inputs.study == 'completion' && '--completion' || '' }}
       - name: Measure baseline against candidate
         id: comparison_measure
         if: env.PERF_STUDY == 'comparison' && steps.before_measure.outcome == 'success' && steps.before_analysis.outcome == 'success'
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/baseline" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/comparison" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/baseline" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/comparison" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces ${{ inputs.study == 'completion' && '--completion-repeats 50' || '' }}
       - name: Measure identical builds after comparison
         id: after_measure
         if: ${{ !cancelled() && steps.comparison_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/after" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces
+        run: node --import tsx scripts/check-response-presentation-performance.ts --baseline "$PERF_ROOT/candidate" --candidate "$PERF_ROOT/candidate" --out "$PERF_ROOT/results/after" --cases "$PERF_CASE" --cpu "$PERF_CPU" --runs "$PERF_RUNS" --warmups 3 --updates 50 --all-traces ${{ inputs.study == 'completion' && '--completion-repeats 50' || '' }}
       - name: Check final control precision
         id: after_analysis
         if: ${{ !cancelled() && steps.after_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/after" --kind "$PERF_CASE" --cpu "$PERF_CPU" --control
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/after" --kind "$PERF_CASE" --cpu "$PERF_CPU" --control ${{ inputs.study == 'completion' && '--completion' || '' }}
       - name: Analyze the measured comparison
         id: comparison_analysis
         if: ${{ !cancelled() && steps.comparison_measure.outcome != 'skipped' }}
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
-        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/comparison" --kind "$PERF_CASE" --cpu "$PERF_CPU"
+        run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/comparison" --kind "$PERF_CASE" --cpu "$PERF_CPU" ${{ inputs.study == 'completion' && '--completion' || '' }}
       - name: Record an explicit outcome
         if: ${{ !cancelled() }}
         env:
@@ -162,10 +165,11 @@ jobs:
           const calibrationPassed = steps.BEFORE_MEASURE === 'success' && steps.BEFORE_ANALYSIS === 'success';
           const comparisonAccepted = !calibrationOnly && Object.values(steps).every(value => value === 'success');
           const passed = calibrationOnly ? calibrationPassed : comparisonAccepted;
+          const metric = process.env.PERF_METRIC;
           const outcome = calibrationOnly
             ? calibrationPassed ? 'calibration passed; comparison not requested' : 'calibration failed; comparison not requested'
-            : comparisonAccepted ? 'supports streaming budget in this condition only' : steps.COMPARISON_MEASURE === 'skipped' ? 'comparison not measured: control or setup insufficient' : 'comparison attempted; performance acceptance not established';
-          const result = { study: process.env.PERF_STUDY, outcome, passed, calibrationPassed, comparisonAccepted, steps, completionAccepted: false };
+            : comparisonAccepted ? `supports ${metric} budget in this condition only` : steps.COMPARISON_MEASURE === 'skipped' ? 'comparison not measured: control or setup insufficient' : 'comparison attempted; performance acceptance not established';
+          const result = { study: process.env.PERF_STUDY, metric, outcome, passed, calibrationPassed, comparisonAccepted, steps, completionAccepted: metric === 'completion' && comparisonAccepted };
           writeFileSync(process.env.PERF_ROOT + '/results/outcome.json', JSON.stringify(result, null, 2), { flag: 'wx' });
           console.log(JSON.stringify(result));
           if (!passed) process.exitCode = 1;

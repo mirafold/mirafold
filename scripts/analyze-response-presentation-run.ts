@@ -11,6 +11,7 @@ import { PRESENTATION_SAMPLING_DESIGN, presentationStrata, validatePresentationP
 const { values } = parseArgs({ options: {
   directory: { type: "string" }, kind: { type: "string" }, cpu: { type: "string" },
   control: { type: "boolean", default: false },
+  completion: { type: "boolean", default: false },
 } });
 assert.ok(values.directory && values.kind && values.cpu, "--directory, --kind and --cpu are required");
 assert.ok((PRESENTATION_CASES as readonly string[]).includes(values.kind));
@@ -44,34 +45,70 @@ for (const build of metadata.builds) {
 }
 if (values.control) assert.deepEqual(metadata.builds[0], metadata.builds[1], "a control must compare identical built assets");
 const key = `${values.kind}-${cpu}x`;
-const runs = validateMatchedRuns(await json(`${key}.samples.json`));
-assert.equal(runs[0].length, metadata.runs);
-assert.equal(runs[0][0].length, metadata.updates);
+assert.equal(values.completion, metadata.completionRepeats !== undefined, "completion mode must match the recorded study");
+const repeats: number = values.completion ? metadata.completionRepeats : 1;
+if (values.completion) {
+  assert.ok(Number.isSafeInteger(repeats) && repeats >= 2 && metadata.updates === 50, "fifty input updates and repeated turns required");
+  assert.equal(new Set(pairs.flatMap(pair => pair.rendererPids)).size, 2 * pairs.length, "repeated renderer identity");
+}
+const streaming = validateMatchedRuns(await json(`${key}.samples.json`));
+assert.equal(streaming[0].length, metadata.runs);
+assert.equal(streaming[0][0].length, values.completion ? repeats : metadata.updates);
 const completions = validateMatchedRuns(await json(`${key}.completions.json`));
 assert.equal(completions[0].length, metadata.runs);
-assert.equal(completions[0][0].length, 1);
+assert.equal(completions[0][0].length, repeats);
 
-// Read one trace at a time. Completion shares the trace but stays out of
-// streaming statistics. Mutation-frame counts come from the page observer.
-for (const pair of pairs) for (const side of [0, 1]) {
-  const run = pair.pair;
-  const file = `${key}-${side}${run === 0 ? "" : `.run-${run}`}.trace.json`;
-  const events: TraceEvent[] = (await json(file))?.traceEvents;
+function verifyTrace(file: string, events: TraceEvent[], pid: number, recorded: typeof streaming[number][number]) {
   assert.ok(Array.isArray(events) && events.every(e => e && typeof e.name === "string"
     && typeof e.ph === "string" && e.ph.length === 1 && Number.isFinite(e.ts)
     && Number.isInteger(e.pid) && Number.isInteger(e.tid)
     && (e.ph !== "X" || (Number.isFinite(e.dur) && e.dur! >= 0))), `invalid trace events in ${file}`);
-  const recorded = [...runs[side][run], ...completions[side][run]];
   const markers = events.filter(e => e.name.startsWith("rp:"));
   assert.equal(markers.length, 4 * recorded.length, `incomplete or extra markers in ${file}`);
-  assert.ok(markers.every(e => e.pid === pair.rendererPids[side]), `wrong renderer in ${file}`);
+  assert.ok(markers.every(e => e.pid === pid), `wrong renderer in ${file}`);
   assert.ok(markers.every(e => e.tid === markers[0].tid), `renderer thread changed in ${file}`);
   const replay = traceSamples(events, recorded.length);
   recorded.forEach(({ firstCommitFrame, lastCommitFrame, ...timing }, i) => {
     assert.deepEqual(replay[i], timing, `timing differs in ${file} at batch ${i}`);
   });
+  return { begin: markers.find(e => e.name === "rp:begin:0")!.ts,
+    end: markers.find(e => e.name === `rp:end:${recorded.length - 1}`)!.ts, thread: markers[0].tid };
+}
+
+// Each completion has its own trace, including a distinct last streaming
+// update. Replay both but never pool them or count repetitions as browsers.
+for (const pair of pairs) {
+  const windows: ReturnType<typeof verifyTrace>[][] = [[], []];
+  for (const side of [0, 1]) {
+    const run = pair.pair;
+    const file = `${key}-${side}${run === 0 ? "" : `.run-${run}`}.trace.json`;
+    const trace = await json(file);
+    const batches = streaming[side][run], ends = completions[side][run];
+    if (!values.completion) {
+      verifyTrace(file, trace?.traceEvents, pair.rendererPids[side], [...batches, ...ends]);
+      continue;
+    }
+    assert.ok(Array.isArray(trace?.turns) && trace.turns.length === repeats, `missing completion traces in ${file}`);
+    let previous: ReturnType<typeof verifyTrace> | undefined;
+    for (let i = 0; i < repeats; i++) {
+      const current = verifyTrace(`${file} turn ${i}`, trace.turns[i], pair.rendererPids[side], [batches[i], ends[i]]);
+      assert.ok(!previous || (current.thread === previous.thread && current.begin >= previous.end),
+        `overlapping or reordered turns or changed thread in ${file}`);
+      windows[side].push(current);
+      previous = current;
+    }
+  }
+  if (values.completion) {
+    // Chrome trace timestamps share a clock across the two renderers.
+    const first = windows[pair.measurementFirst], second = windows[1 - pair.measurementFirst];
+    for (let i = 0; i < repeats; i++) {
+      assert.ok(first[i].end <= second[i].begin && (i === 0 || second[i - 1].end <= first[i].begin),
+        `measurement order differs from declaration at pair ${pair.pair}, turn ${i}`);
+    }
+  }
 }
 const strata = presentationStrata(schedule);
+const runs = values.completion ? completions : streaming;
 const analysis = values.control ? analyzePresentationControl(runs, 2000, 20261220, strata) : analyzePresentation(runs, 2000, 20261220, strata);
 const passed = "stable" in analysis ? analysis.stable
   : analysis.workBudgetPassed && analysis.frameBudgetPassed
@@ -79,7 +116,8 @@ const passed = "stable" in analysis ? analysis.stable
 const report = {
   formatVersion: 1, role: values.control ? "identical-build control" : "build comparison",
   kind: values.kind, cpu, passed, metadata, pairs, analysis,
-  completion: "Recorded separately by the driver; completion acceptance is not certified here.",
+  completion: values.completion ? "Completion only after a settled prefix and final live update. Resampled by browser pair."
+    : "Recorded separately by the driver; completion acceptance is not certified here.",
 };
 await writeFile(path.join(directory, "analysis.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 console.log(JSON.stringify({ role: report.role, kind: report.kind, cpu, passed }));

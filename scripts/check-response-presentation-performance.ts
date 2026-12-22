@@ -17,6 +17,7 @@ const { values } = parseArgs({ options: {
   baseline: { type: "string" }, candidate: { type: "string" }, out: { type: "string" },
   runs: { type: "string", default: "40" }, warmups: { type: "string", default: "3" },
   updates: { type: "string", default: "50" }, cpu: { type: "string", default: "1,4" },
+  "completion-repeats": { type: "string" },
   diagnostic: { type: "boolean", default: false },
   "all-traces": { type: "boolean", default: false },
   "baseline-stylesheet": { type: "string" },
@@ -25,6 +26,12 @@ const { values } = parseArgs({ options: {
 assert.ok(values.baseline && values.candidate && values.out, "--baseline, --candidate, and --out are required");
 const runs = Number(values.runs), warmups = Number(values.warmups), updates = Number(values.updates);
 assert.ok(Number.isInteger(runs) && runs > 0 && Number.isInteger(warmups) && warmups >= 0 && Number.isInteger(updates) && updates > 0);
+const completionOnly = values["completion-repeats"] !== undefined;
+const repeats = completionOnly ? Number(values["completion-repeats"]) : 1;
+if (completionOnly) {
+  assert.ok(Number.isSafeInteger(repeats) && repeats >= 2 && warmups >= 1 && updates >= 2 && values["all-traces"],
+    "repeated completion requires all traces, a fully streamed warmup and at least two updates and repetitions");
+}
 const pairSchedule = presentationSchedule(runs, PRESENTATION_SAMPLING_SEED, values.diagnostic);
 const cases = values.cases!.split(",") as PresentationCase[];
 assert.ok(cases.every(x => PRESENTATION_CASES.includes(x)));
@@ -74,10 +81,14 @@ async function buildIdentity(root: string) {
   return hashes;
 }
 
-async function traceRun(page: Page, cdp: CDPSession, kind: PresentationCase, cpu: number) {
+async function traceRun(page: Page, cdp: CDPSession, kind: PresentationCase, cpu: number, prefill: boolean) {
   await page.bringToFront();
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
   const workload = presentationWorkload(kind, updates);
+  // Completion-only runs deliver the same wire sequence. Let all but the
+  // last batch settle before tracing the last live change and turn_end.
+  if (prefill) workload.setup.push(...workload.batches.splice(0, updates - 1).flat());
+  const streamed = workload.batches.length;
   await page.evaluate(`(async () => {
     performance.clearMarks();
     await document.fonts.ready;
@@ -172,10 +183,10 @@ async function traceRun(page: Page, cdp: CDPSession, kind: PresentationCase, cpu
     });
     cdp.off("Tracing.dataCollected", onData);
   }
-  assert.equal(summary.commits, updates + 1);
+  assert.equal(summary.commits, streamed + 1);
   assert.equal(summary.completed, true, "turn completion must render before the trace ends");
-  const samples = traceSamples(trace, updates + 1).map((sample, i) => ({...sample, firstCommitFrame: summary.frames[i].first, lastCommitFrame: summary.frames[i].last}));
-  return { samples: samples.slice(0, updates), completion: samples[updates], summary, trace };
+  const samples = traceSamples(trace, streamed + 1).map((sample, i) => ({...sample, firstCommitFrame: summary.frames[i].first, lastCommitFrame: summary.frames[i].last}));
+  return { samples: samples.slice(0, streamed), completion: samples[streamed], summary, trace };
 }
 
 const launch = () => chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/usr/bin/google-chrome" });
@@ -186,11 +197,12 @@ const results: unknown[] = [];
 const metadata = { browser: browserVersion, platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model, runs, warmups, updates, rates, cases, diagnostic: values.diagnostic, allTraces: values["all-traces"], roots: [values.baseline, values.candidate], builds: await Promise.all([values.baseline!, values.candidate!].map(buildIdentity)), lockHash: createHash("sha256").update(await readFile(path.join(values.baseline!, "yarn.lock"))).digest("hex"), locksEqual: (await readFile(path.join(values.baseline!, "yarn.lock"), "utf8")) === (await readFile(path.join(values.candidate!, "yarn.lock"), "utf8")) };
 assert.ok(metadata.locksEqual, "dependency locks differ");
 await writeFile(path.join(output, "metadata.json"), JSON.stringify({ ...metadata, timingVersion: PRESENTATION_TIMING_VERSION,
+  ...(completionOnly ? { completionRepeats: repeats } : {}),
   samplingDesign: PRESENTATION_SAMPLING_DESIGN, samplingSeed: PRESENTATION_SAMPLING_SEED, pairSchedule,
   warmupScope: "three or more per side within each independently launched browser pair for acceptance",
   baselineStylesheet: baselineStylesheet ? { path: baselineStylesheet.path, sha256: baselineStylesheet.sha256 } : null }, null, 2), { flag: "wx" });
 for (const cpu of rates) for (const kind of cases) {
-    const all: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];
+    const streaming: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];
     const completions: Awaited<ReturnType<typeof traceRun>>["samples"][][] = [[], []];
     const identities: PresentationPairIdentity[] = [];
     for (let run = 0; run < runs; run++) {
@@ -208,11 +220,13 @@ for (const cpu of rates) for (const kind of cases) {
         for (const side of (order.creationFirst === 0 ? [0, 1] as const : [1, 0] as const)) {
           pages[side] = await setupPage(browser, path.resolve([values.baseline!, values.candidate!][side]), `presentation-perf-${kind}-${cpu}-${run}-${side}`, side === 0 ? baselineStylesheet : undefined);
         }
-        let measured: Awaited<ReturnType<typeof traceRun>>[] = [];
-        for (let phase = -warmups; phase <= 0; phase++) {
+        const rendererPids: [number, number] = [0, 0];
+        const traces: TraceEvent[][][] = [[], []];
+        let fullText: string | undefined;
+        for (let phase = -warmups; phase < repeats; phase++) {
           const pair: Awaited<ReturnType<typeof traceRun>>[] = [];
-          // Warmup order is balanced with measurement order, then alternates.
-          const first = phase === 0 ? order.measurementFirst : (order.measurementFirst + phase + warmups) % 2;
+          // Each repetition starts with the declared side for this browser.
+          const first = phase >= 0 ? order.measurementFirst : (order.measurementFirst + phase + warmups) % 2;
           for (const side of (first === 0 ? [0, 1] as const : [1, 0] as const)) {
             const p = pages[side];
             if (phase === -warmups) {
@@ -222,22 +236,33 @@ for (const cpu of rates) for (const kind of cases) {
                 return probe.__rpSession && probe.__rpSocket?.readyState === WebSocket.OPEN;
               });
             }
-            const result = await traceRun(p.page, p.cdp, kind, cpu);
+            const result = await traceRun(p.page, p.cdp, kind, cpu, completionOnly && phase !== -warmups);
             if (run === 0 && phase === -warmups) await writeFile(path.join(output, `${kind}-${cpu}x-${side}.first-content.json`), JSON.stringify({ description: "First streaming batch in the first browser pair after a page reload and settled fixture setup; warm browser cache, not a cold network load", sample: result.samples[0] }, null, 2), { flag: "wx" });
             pair[side] = result;
-            if (phase === 0) {
-              all[side].push(result.samples);
-              completions[side].push([result.completion]);
-              if (run === 0 || values["all-traces"]) await writeFile(path.join(output, `${kind}-${cpu}x-${side}${run === 0 ? "" : `.run-${run}`}.trace.json`), JSON.stringify({ traceEvents: result.trace }), { flag: "wx" });
+            if (phase >= 0) {
+              const pid = result.trace.find(event => event.name === "rp:begin:0")!.pid;
+              if (phase === 0) rendererPids[side] = pid;
+              assert.equal(pid, rendererPids[side], "renderer changed within a browser pair");
+              (streaming[side][run] ??= []).push(...result.samples);
+              (completions[side][run] ??= []).push(result.completion);
+              if (run === 0 || values["all-traces"]) {
+                if (completionOnly) traces[side].push(result.trace);
+                if (phase === repeats - 1) {
+                  const record = completionOnly ? { turns: traces[side] } : { traceEvents: result.trace };
+                  await writeFile(path.join(output, `${kind}-${cpu}x-${side}${run === 0 ? "" : `.run-${run}`}.trace.json`), JSON.stringify(record), { flag: "wx" });
+                }
+              }
             }
           }
           // The ordinary request intentionally loses its decorative glyph.
           assert.equal(pair[0].summary.text, pair[1].summary.text, "rendered content differs");
+          if (completionOnly) {
+            if (phase === -warmups) fullText = pair[0].summary.text;
+            else assert.equal(pair[0].summary.text, fullText, "repeated completion differs from full stream");
+          }
           assert.ok(pages.every(p => p.errors.length === 0), pages.flatMap(p => p.errors).join("\n"));
-          if (phase === 0) measured = pair;
         }
-        const identity: PresentationPairIdentity = { pair: run, ...order, browserPid: browserPid!,
-          rendererPids: measured.map(result => result.trace.find(event => event.name === "rp:begin:0")!.pid) as [number, number] };
+        const identity: PresentationPairIdentity = { pair: run, ...order, browserPid: browserPid!, rendererPids };
         identities.push(identity);
         await writeFile(path.join(output, `${kind}-${cpu}x.pair-${run}.json`), JSON.stringify(identity), { flag: "wx" });
       } finally {
@@ -250,10 +275,11 @@ for (const cpu of rates) for (const kind of cases) {
       }
     }
     validatePresentationPairs(identities, pairSchedule);
+    const all = completionOnly ? completions : streaming;
     const totals = all.map(side => side.flat().map(x => x.total));
     const baseline = stats(totals[0]), candidate = stats(totals[1]);
     const differences = { p50: candidate.p50 - baseline.p50, p95: candidate.p95 - baseline.p95, p99: candidate.p99 - baseline.p99 };
-    const worstRepeatedIncrease = Math.max(...Array.from({ length: updates }, (_, i) => quantile(all[1].map(r => r[i].total), .5) - quantile(all[0].map(r => r[i].total), .5)));
+    const worstRepeatedIncrease = Math.max(...Array.from({ length: all[0][0].length }, (_, i) => quantile(all[1].map(r => r[i].total), .5) - quantile(all[0].map(r => r[i].total), .5)));
     const phases = all.map(side => Object.fromEntries((["script", "style", "layout", "paint", "firstFrameMs", "commitMs", "frameMs"] as const).map(key => [key, stats(side.flat().map(x => x[key]))])));
     const frameCounts = all.map(side => ({first: stats(side.flat().map(x => x.firstCommitFrame)), last: stats(side.flat().map(x => x.lastCommitFrame))}));
     const framePassed = (["firstCommitFrame", "lastCommitFrame"] as const).every(key => frameBudgetPassed(all[0].flat().map(x => x[key]), all[1].flat().map(x => x[key])));
@@ -265,10 +291,11 @@ for (const cpu of rates) for (const kind of cases) {
       diagnosticOnly: true,
       limitation: "One completion per run. These observations do not certify a 1,000-sample tail budget and are never pooled with streaming batches.",
     };
-    const result = { kind, cpu, sampleCount: totals[0].length, baseline, candidate, differences, worstRepeatedIncrease, phases, frameCounts, frameBudgetPassed: framePassed, workBudgetPassed: warmups >= 3 && runs >= 20 && workBudgetPassed(differences, worstRepeatedIncrease, totals[0].length), completion };
+    const result = { kind, cpu, sampleCount: totals[0].length, baseline, candidate, differences, worstRepeatedIncrease, phases, frameCounts, frameBudgetPassed: framePassed, workBudgetPassed: warmups >= 3 && runs >= 20 && workBudgetPassed(differences, worstRepeatedIncrease, totals[0].length),
+      ...(completionOnly ? { metric: "completion", repetitionsPerPair: repeats } : { completion }) };
     if (!values.diagnostic && (!result.workBudgetPassed || !result.frameBudgetPassed)) process.exitCode = 1;
     results.push(result);
-    await writeFile(path.join(output, `${kind}-${cpu}x.samples.json`), JSON.stringify(all));
+    await writeFile(path.join(output, `${kind}-${cpu}x.samples.json`), JSON.stringify(streaming));
     await writeFile(path.join(output, `${kind}-${cpu}x.completions.json`), JSON.stringify(completions));
     await writeFile(path.join(output, "results.json"), JSON.stringify(results, null, 2));
     console.log(JSON.stringify(result));
