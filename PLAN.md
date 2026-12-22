@@ -807,6 +807,14 @@ draws for exploratory 95% intervals. Retain the selected trace events
 for replay. This diagnostic cannot certify the p99 budget or authorize
 a merge. No provider calls or change to production scheduling.
 
+Completed December 22 on `20dc04e`.
+[Run 51184701233](https://github.com/mirafold/mirafold/actions/runs/51184701233)
+finished both workloads. All 648 measured interactions and both summaries
+replayed. The [results](docs/RESPONSE-PRESENTATION-INTERACTIONS.md#full-stream-input-on-github-actions)
+show median typing increases of 0.483–0.663 ms. Settings added at most
+1.106 ms at the median, scroll at most 0.092 ms. Some individual delays
+were larger. The completion budget remains open.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

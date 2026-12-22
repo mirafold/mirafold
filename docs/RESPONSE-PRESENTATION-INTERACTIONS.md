@@ -4,6 +4,8 @@ December 22, 2026. [PR #136](https://github.com/mirafold/mirafold/pull/136)
 still exceeds the [completion budget](RESPONSE-PRESENTATION-FOLLOWUP.md#completion).
 Keep the draft open. A background change reduced the cost of drawing
 code and tables locally. It did not consistently improve interactions.
+The [full-stream input study](#full-stream-input-on-github-actions)
+found smaller typical delays than the local long-response experiment.
 The application, thresholds and decisions on the measured builds stand.
 
 ## When Chrome presented the completed frame
@@ -149,15 +151,92 @@ would penalize both builds. Only the diagnostic varied the spacing.
 The machine's power settings, application and acceptance checks were
 left intact. None of the diagnostics forced garbage collection.
 
+## Full-stream input on GitHub Actions
+
+[Run 51184701233](https://github.com/mirafold/mirafold/actions/runs/51184701233)
+compared `dd66015` with `20dc04e`. The roughly 7 ms local increase in
+median typing duration on long responses did not recur. Both draft
+copies added about half a millisecond. The machines, Chrome version and
+streaming pattern differed from the local probe, so this result cannot
+identify the cause of the local delay.
+
+Chrome 158.0.8127.88 ran at normal speed on an AMD EPYC 9V74 for long
+responses and an Intel Xeon 6975P-C for code and tables. Compare builds
+within each workload. Each job used 36 fresh browsers, each with one
+baseline page and two isolated draft pages. All six creation orders were
+crossed with all six measurement orders. Input order was balanced too.
+Each page received a full warmup and a separate full stream per action.
+The [driver](../scripts/check-response-input.ts) required an answer
+mutation and a subsequent frame callback for each of 50 updates, then
+sent browser input on dispatch of `turn_end`. The median interval from
+dispatching the final update to `turn_end` was about 83 ms. This tests
+a specific cadence with scripted messages, without network or model delay.
+
+Each cell below is the upper median of 36 trials in milliseconds. Typing
+and Settings use Chrome's keydown and click durations. Scroll is elapsed
+time from `turn_end` to observed upward movement over 100 px. Every trial
+required the expected prompt value, open Settings card or scroll movement.
+
+| Workload and action | Base | Draft A | Draft B | A − base | B − base |
+|---|---:|---:|---:|---:|---:|
+| Long response, type | 19.071 | 19.581 | 19.554 | +0.510 | +0.483 |
+| Long response, Settings | 66.479 | 67.369 | 66.528 | +0.890 | +0.049 |
+| Long response, scroll | 34.103 | 34.140 | 34.161 | +0.037 | +0.058 |
+| Code and tables, type | 19.796 | 20.459 | 20.312 | +0.663 | +0.516 |
+| Code and tables, Settings | 58.253 | 59.288 | 59.359 | +1.035 | +1.106 |
+| Code and tables, scroll | 34.082 | 34.134 | 34.174 | +0.052 | +0.092 |
+
+The [analysis](../server/testing/presentation-input.ts) resampled whole
+matched browser groups 5,000 times with replacement, seed 20261222.
+These are exploratory 95% intervals for differences of medians, in ms.
+All six comparisons between the two identical draft copies include zero.
+
+| Workload and action | A − base | B − base | B − A |
+|---|---:|---:|---:|
+| Long response, type | [+0.372, +0.743] | [+0.355, +0.658] | [−0.246, +0.147] |
+| Long response, Settings | [−0.379, +1.505] | [−0.647, +0.688] | [−1.654, +0.536] |
+| Long response, scroll | [−0.020, +0.093] | [−0.013, +0.103] | [−0.036, +0.071] |
+| Code and tables, type | [+0.272, +0.991] | [+0.193, +0.809] | [−0.476, +0.193] |
+| Code and tables, Settings | [+0.053, +2.221] | [+0.102, +1.822] | [−1.115, +0.730] |
+| Code and tables, scroll | [−0.019, +0.129] | [−0.051, +0.167] | [−0.085, +0.080] |
+
+### Slower individual interactions
+
+As a follow-up, compare each draft trial with its browser's baseline.
+The two copies share that baseline. Counting individual increases over
+3 ms here is descriptive and does not apply an acceptance rule to input.
+
+- Long-response typing exceeded its paired baseline by over 3 ms in
+  7 of 36 trials on A and 4 of 36 on B. All eleven overlapped a major
+  garbage collection that started after the character entered the prompt.
+  The median extra duration across those eleven was 3.622 ms. The median
+  overlap with the recorded major collection was 1.439 ms. The overlap was
+  shorter than the increase in every case. It cannot explain the entire
+  difference. No baseline keydown overlapped major or minor collection.
+- Code/table typing had one such increase on A and none on B. Settings
+  clicks exceeded the paired baseline by over 3 ms in 8 trials on A and 4
+  on B for code and tables, with no overlapping major or minor collection.
+  Long-response clicks did so in 6 and 2 trials. No scroll trial in either
+  workload exceeded its paired baseline by over 3 ms.
+
 ## Decision and evidence
 
-Retain the draft's code width, font size and immediate appearance. A useful
-next comparison would send input during fully streamed turns on a second
-machine, recording the interval from the last update to completion and
-whether input overlapped collection. The prefilled local probes cannot
-reproduce the full stream's memory history. Neither the local medians
-nor the hosted presentation estimates clear the two failed processing
-checks or the five unmeasured cases.
+Retain the draft's code width, font size and immediate appearance.
+The measurements do not justify delaying completion, forcing collection
+or rolling back streaming reuse. The input samples describe typical
+latency under this test. They cannot certify p99, clear the two failed
+processing checks or resolve the five unmeasured cases. Keep PR #136 open.
+
+Replaying the retained events reproduced every timing and both summaries
+for all 648 interactions. The production bundle hashes match the original
+completion study and each workload's text digest matches the local smoke
+test. Both hosted ZIPs are in the local evidence cache. Their SHA-256
+digests match GitHub's artifact digests.
+
+| Archive | SHA-256 |
+|---|---|
+| `51184701233-long-row-input.zip` | `79db5097e07ed98dc1fffb61716ffe2c07ab2f46a6a0717f594be77a6b3bdd8a` |
+| `51184701233-code-table-input.zip` | `a0427382977d8f23156d270a1c0f1a68a144aaf6985cc06cafb2669afeb56ce6` |
 
 The local evidence cache holds the scripts, summaries, 1,984 local
 observations including exploratory variants, and the second screenshot
