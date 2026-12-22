@@ -679,6 +679,22 @@ evidence cache. No repeat, pooling or production change followed.
   All functional checks passed. Overall performance acceptance remains open.
   No further collection, merge or production deployment is scheduled.
 
+- [ ] **RP.P11 — Resolve the three unmeasured streaming comparisons.**
+  Kyle requested the remaining investigation and a merge into `next` if
+  it shows no meaningful regression. The prior forty-pair controls on
+  `35669ef` had p99 intervals reaching −3.013 ms for tools at 1×, +6.871 ms
+  for code/table at 4× and −4.545 ms for history at 4×. They compared
+  identical builds only. Run one fixed comparison of just those three
+  cases against `dd66015` with 120 independent browsers per block, thirty
+  per order cell.
+  Tripling the number of independent draws should improve precision but
+  cannot guarantee it. The previous 4× history pre-control took about
+  thirty minutes, projecting about 270 minutes for three larger blocks.
+  Use a 330-minute job limit for this opt-in study. Preserve the original
+  sampling, three warmups, fifty updates, both controls, full trace replay
+  and thresholds. Keep prior failures separate. No automatic repeat,
+  pooling, product change or release. Completion requires separate evidence.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

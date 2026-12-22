@@ -10,9 +10,9 @@ on:
         description: Full baseline commit SHA
         required: true
       study:
-        description: Calibration alone or a comparison with surrounding controls
+        description: Calibration alone, a comparison, or the three unresolved cases (fixed 120 pairs, both rates)
         type: choice
-        options: [calibration, comparison]
+        options: [calibration, comparison, remaining]
         default: calibration
       cpu_rate:
         description: CPU slowdown condition
@@ -38,19 +38,20 @@ jobs:
     name: ${{ matrix.workload }} at ${{ matrix.cpu }}x
     runs-on: ubuntu-24.04
     # An 80-pair block took 67m39s; a comparison needs three complete blocks.
-    timeout-minutes: ${{ inputs.pairs == '80' && inputs.study == 'comparison' && 240 || 180 }}
+    timeout-minutes: ${{ inputs.study == 'remaining' && 330 || inputs.pairs == '80' && inputs.study == 'comparison' && 240 || 180 }}
     strategy:
       fail-fast: false
       matrix:
-        cpu: ${{ fromJSON((github.event.label.name == 'presentation-comparison-1x' || inputs.cpu_rate == '1') && '[1]' || (github.event.label.name == 'presentation-comparison-4x' || inputs.cpu_rate == '4') && '[4]' || '[1,4]') }}
-        workload: ${{ fromJSON((inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
+        cpu: ${{ fromJSON(inputs.study == 'remaining' && '[1,4]' || (github.event.label.name == 'presentation-comparison-1x' || inputs.cpu_rate == '1') && '[1]' || (github.event.label.name == 'presentation-comparison-4x' || inputs.cpu_rate == '4') && '[4]' || '[1,4]') }}
+        workload: ${{ fromJSON(inputs.study == 'remaining' && '["tools","history","code-table"]' || (inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
+        exclude: ${{ fromJSON(inputs.study == 'remaining' && '[{"cpu":4,"workload":"tools"},{"cpu":1,"workload":"history"},{"cpu":1,"workload":"code-table"}]' || '[]') }}
     env:
       BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
       CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PERF_CPU: ${{ matrix.cpu }}
       PERF_CASE: ${{ matrix.workload }}
-      PERF_STUDY: ${{ inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
-      PERF_RUNS: ${{ inputs.pairs || '40' }}
+      PERF_STUDY: ${{ inputs.study == 'remaining' && 'comparison' || inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
+      PERF_RUNS: ${{ inputs.study == 'remaining' && '120' || inputs.pairs || '40' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -77,7 +78,7 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import os from 'node:os';
           assert.ok(['calibration', 'comparison'].includes(process.env.PERF_STUDY));
-          assert.ok([40, 80].includes(Number(process.env.PERF_RUNS)));
+          assert.ok([40, 80, 120].includes(Number(process.env.PERF_RUNS)));
           assert.ok([1, 4].includes(Number(process.env.PERF_CPU)));
           for (const [side, sha] of [['baseline', process.env.BASELINE_SHA], ['candidate', process.env.CANDIDATE_SHA]]) {
             assert.match(sha, /^[0-9a-f]{40}$/);
