@@ -6,6 +6,10 @@ All comparisons use the original `next` base `dd66015`. The application
 assets are the ones in [the streaming optimization](RESPONSE-PRESENTATION-STREAMING.md).
 The follow-up changed test tooling and evidence only.
 
+The [frame and input investigation](RESPONSE-PRESENTATION-INTERACTIONS.md)
+revisits the two failures using the retained traces and separate local
+browser experiments. The completion decision below still applies.
+
 The reported differences are draft minus base, in milliseconds of recorded
 Chrome main-thread work. The timing windows include garbage collection.
 The p99 value is the 99th percentile. Its uncertainty interval uses 2,000

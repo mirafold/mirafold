@@ -771,6 +771,16 @@ is the maximum. Neither those observations nor the earlier removal of an
 activity indicator establishes that the repeated completion failures are
 irrelevant to users. Keep the existing decision and PR #136 in draft.
 
+### December 22 frame and input investigation
+
+The [frame and input report](docs/RESPONSE-PRESENTATION-INTERACTIONS.md)
+matches all 24,000 hosted completions for the two normal-speed failures
+and their controls. The p99 time to presentation rose 2.527 ms on code
+and tables and 0.269 ms on long responses. Those figures measure a
+different interval from the failed work checks. An opaque background
+reduced drawing work locally but did not consistently improve input.
+Keep the measured assets and the existing budget. PR #136 remains draft.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`
