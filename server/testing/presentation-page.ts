@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import type { Browser, BrowserContext } from "playwright-core";
 import type { Daemon } from "./itest-harness";
@@ -40,4 +44,37 @@ export async function setupPresentationPage(options: {
     if (failures.length) throw new AggregateError([error, ...failures], "presentation page setup and cleanup failed", { cause: error });
     throw error;
   }
+}
+
+// Raw JavaScript avoids tsx's non-serializable keepNames helpers. The only
+// instrumentation is in this isolated browser; nothing ships in the app.
+const installProbe = `(() => {
+  const Original = window.WebSocket;
+  window.WebSocket = class extends Original {
+    constructor(...args) {
+      super(...args);
+      if (!String(args[0]).includes('/ws')) return;
+      window.__rpSocket = this;
+      this.addEventListener('message', event => {
+        const message = JSON.parse(event.data);
+        if (message.type === 'session_created') window.__rpSession = message;
+      });
+    }
+  };
+})()`;
+
+export async function setupBuiltPresentationPage(browser: Browser, root: string, token: string, stylesheet?: { body: Buffer }) {
+  const harness = await import(pathToFileURL(path.join(root, "server/testing/itest-harness.ts")).href);
+  return setupPresentationPage({ browser, token, probe: installProbe, stylesheet,
+    startDaemon: () => harness.startDaemon({ MIRAFOLD_TOKEN: token }, { built: true }) });
+}
+
+export async function buildIdentity(root: string) {
+  const html = await readFile(path.join(root, "dist/index.html"), "utf8");
+  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"/]+\.(?:js|css))"/g)].map(match => match[1]);
+  assert.ok(assets.some(asset => asset.endsWith(".js")) && assets.some(asset => asset.endsWith(".css")), "built JavaScript and CSS assets required");
+  assert.ok(assets.every(asset => !/\/(?:\.env|[^/]+\.env)(?:\.|$)/.test(asset)), "dotenv filenames are excluded from build identity");
+  const hashes: Record<string, string> = {};
+  for (const asset of assets) hashes[asset] = createHash("sha256").update(await readFile(path.join(root, "dist", asset))).digest("hex");
+  return hashes;
 }

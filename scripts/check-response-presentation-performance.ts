@@ -5,13 +5,12 @@ import { mkdir, writeFile, readFile, realpath } from "node:fs/promises";
 import os from "node:os";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { chromium, type Browser, type CDPSession, type Page } from "playwright-core";
+import { chromium, type CDPSession, type Page } from "playwright-core";
 import { PRESENTATION_TIMING_VERSION, frameBudgetPassed, traceSamples, stats, quantile, workBudgetPassed, type TraceEvent } from "../server/testing/presentation-timing";
 import { PRESENTATION_SAMPLING_DESIGN, PRESENTATION_SAMPLING_SEED, presentationSchedule, validatePresentationPairs, type PresentationPairIdentity } from "../server/testing/presentation-sampling";
 import { PRESENTATION_CASES, presentationText, presentationWorkload, type PresentationCase } from "../server/testing/fixtures/response-presentation";
-import { setupPresentationPage } from "../server/testing/presentation-page";
+import { setupBuiltPresentationPage as setupPage, buildIdentity } from "../server/testing/presentation-page";
 
 const { values } = parseArgs({ options: {
   baseline: { type: "string" }, candidate: { type: "string" }, out: { type: "string" },
@@ -47,39 +46,6 @@ const baselineStylesheet = await (async () => {
   const body = await readFile(filename);
   return { path: filename, sha256: createHash("sha256").update(body).digest("hex"), body };
 })();
-
-// Raw JavaScript avoids tsx's non-serializable keepNames helpers. The only
-// instrumentation is in this isolated browser; nothing ships in the app.
-const installProbe = `(() => {
-  const Original = window.WebSocket;
-  window.WebSocket = class extends Original {
-    constructor(...args) {
-      super(...args);
-      if (!String(args[0]).includes('/ws')) return;
-      window.__rpSocket = this;
-      this.addEventListener('message', event => {
-        const message = JSON.parse(event.data);
-        if (message.type === 'session_created') window.__rpSession = message;
-      });
-    }
-  };
-})()`;
-
-async function setupPage(browser: Browser, root: string, token: string, stylesheet?: typeof baselineStylesheet) {
-  const harness = await import(pathToFileURL(path.join(root, "server/testing/itest-harness.ts")).href);
-  return setupPresentationPage({ browser, token, probe: installProbe, stylesheet,
-    startDaemon: () => harness.startDaemon({ MIRAFOLD_TOKEN: token }, { built: true }) });
-}
-
-async function buildIdentity(root: string) {
-  const html = await readFile(path.join(root, "dist/index.html"), "utf8");
-  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"/]+\.(?:js|css))"/g)].map(match => match[1]);
-  assert.ok(assets.some(asset => asset.endsWith(".js")) && assets.some(asset => asset.endsWith(".css")), "built JavaScript and CSS assets required");
-  assert.ok(assets.every(asset => !/\/(?:\.env|[^/]+\.env)(?:\.|$)/.test(asset)), "dotenv filenames are excluded from build identity");
-  const hashes: Record<string, string> = {};
-  for (const asset of assets) hashes[asset] = createHash("sha256").update(await readFile(path.join(root, "dist", asset))).digest("hex");
-  return hashes;
-}
 
 async function traceRun(page: Page, cdp: CDPSession, kind: PresentationCase, cpu: number, prefill: boolean) {
   await page.bringToFront();

@@ -10,9 +10,9 @@ on:
         description: Full baseline commit SHA
         required: true
       study:
-        description: Calibration, streaming comparison, remaining (120 pairs), or completion (40 pairs, 50 turns each)
+        description: Calibration, streaming comparison, remaining, completion, or full-stream input diagnostic (1x only)
         type: choice
-        options: [calibration, comparison, remaining, completion]
+        options: [calibration, comparison, remaining, completion, input]
         default: calibration
       cpu_rate:
         description: CPU slowdown condition
@@ -42,8 +42,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cpu: ${{ fromJSON(inputs.study == 'remaining' && '[1,4]' || (github.event.label.name == 'presentation-comparison-1x' || inputs.cpu_rate == '1') && '[1]' || (github.event.label.name == 'presentation-comparison-4x' || inputs.cpu_rate == '4') && '[4]' || '[1,4]') }}
-        workload: ${{ fromJSON(inputs.study == 'remaining' && '["tools","history","code-table"]' || (inputs.study == 'completion' || inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
+        cpu: ${{ fromJSON(inputs.study == 'input' && '[1]' || inputs.study == 'remaining' && '[1,4]' || (github.event.label.name == 'presentation-comparison-1x' || inputs.cpu_rate == '1') && '[1]' || (github.event.label.name == 'presentation-comparison-4x' || inputs.cpu_rate == '4') && '[4]' || '[1,4]') }}
+        workload: ${{ fromJSON(inputs.study == 'input' && '["long-row","code-table"]' || inputs.study == 'remaining' && '["tools","history","code-table"]' || (inputs.study == 'completion' || inputs.study == 'comparison' || startsWith(github.event.label.name, 'presentation-comparison-')) && '["prose","long-row","history","code-table","tools","paintings"]' || '["long-row"]') }}
         exclude: ${{ fromJSON(inputs.study == 'remaining' && '[{"cpu":4,"workload":"tools"},{"cpu":1,"workload":"history"},{"cpu":1,"workload":"code-table"}]' || '[]') }}
     env:
       BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
@@ -51,8 +51,8 @@ jobs:
       PERF_CPU: ${{ matrix.cpu }}
       PERF_CASE: ${{ matrix.workload }}
       PERF_STUDY: ${{ (inputs.study == 'remaining' || inputs.study == 'completion') && 'comparison' || inputs.study || (startsWith(github.event.label.name, 'presentation-comparison-') && 'comparison' || 'calibration') }}
-      PERF_RUNS: ${{ inputs.study == 'remaining' && '120' || inputs.study == 'completion' && '40' || inputs.pairs || '40' }}
-      PERF_METRIC: ${{ inputs.study == 'completion' && 'completion' || 'streaming' }}
+      PERF_RUNS: ${{ inputs.study == 'input' && '36' || inputs.study == 'remaining' && '120' || inputs.study == 'completion' && '40' || inputs.pairs || '40' }}
+      PERF_METRIC: ${{ inputs.study == 'input' && 'input' || inputs.study == 'completion' && 'completion' || 'streaming' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -78,9 +78,10 @@ jobs:
           import { mkdirSync, writeFileSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
           import os from 'node:os';
-          assert.ok(['calibration', 'comparison'].includes(process.env.PERF_STUDY));
+          assert.ok(['calibration', 'comparison', 'input'].includes(process.env.PERF_STUDY));
           const completion = process.env.PERF_METRIC === 'completion';
-          assert.ok([40, 80, 120].includes(Number(process.env.PERF_RUNS)));
+          const input = process.env.PERF_STUDY === 'input';
+          assert.ok(input ? process.env.PERF_RUNS === '36' && process.env.PERF_CPU === '1' : [40, 80, 120].includes(Number(process.env.PERF_RUNS)));
           assert.ok([1, 4].includes(Number(process.env.PERF_CPU)));
           for (const [side, sha] of [['baseline', process.env.BASELINE_SHA], ['candidate', process.env.CANDIDATE_SHA]]) {
             assert.match(sha, /^[0-9a-f]{40}$/);
@@ -90,12 +91,19 @@ jobs:
           writeFileSync(process.env.PERF_ROOT + '/results/plan.json', JSON.stringify({
             baseline: process.env.BASELINE_SHA, candidate: process.env.CANDIDATE_SHA,
             study: process.env.PERF_STUDY, metric: process.env.PERF_METRIC,
-            completionRepeats: completion ? 50 : 1,
-            workload: process.env.PERF_CASE, cpu: Number(process.env.PERF_CPU), runs: Number(process.env.PERF_RUNS), warmups: 3, updates: 50,
-            sampling: 'One fresh browser/page pair per measured run; three warmups per build inside every pair; shuffled balanced creation and measurement order; bootstrap within the four order cells',
-            order: process.env.PERF_STUDY === 'calibration' ? ['candidate/candidate control only; no build comparison'] : ['candidate/candidate control', 'baseline/candidate comparison only if control passes', 'candidate/candidate control after any attempted comparison'],
-            calibration: 'Both directional original work/frame gates and all independent-pair stratified 95% intervals within [-3,+3]ms',
-            acceptance: 'The selected metric and both surrounding controls must independently pass the original gates and uncertainty checks.',
+            ...(input ? {
+              workload: process.env.PERF_CASE, cpu: 1, runs: 36, warmups: 1, updates: 50,
+              diagnosticOnly: true, sides: ['baseline', 'candidate', 'candidate'],
+              sampling: 'One fresh browser per group. Cross all six page creation orders with all six measurement orders. Rotate input order.',
+              outcomes: 'Chrome keydown and click durations, turn_end to scroll. Compare medians with paired 95% bootstrap intervals. No acceptance decision.',
+            } : {
+              completionRepeats: completion ? 50 : 1,
+              workload: process.env.PERF_CASE, cpu: Number(process.env.PERF_CPU), runs: Number(process.env.PERF_RUNS), warmups: 3, updates: 50,
+              sampling: 'One fresh browser/page pair per measured run; three warmups per build inside every pair; shuffled balanced creation and measurement order; bootstrap within the four order cells',
+              order: process.env.PERF_STUDY === 'calibration' ? ['candidate/candidate control only; no build comparison'] : ['candidate/candidate control', 'baseline/candidate comparison only if control passes', 'candidate/candidate control after any attempted comparison'],
+              calibration: 'Both directional original work/frame gates and all independent-pair stratified 95% intervals within [-3,+3]ms',
+              acceptance: 'The selected metric and both surrounding controls must independently pass the original gates and uncertainty checks.',
+            }),
             platform: os.platform(), release: os.release(), cpuModel: os.cpus()[0]?.model,
             logicalCpus: os.cpus().length, created: new Date().toISOString(),
           }, null, 2), { flag: 'wx' });
@@ -112,7 +120,12 @@ jobs:
           chrome_bin="$(command -v google-chrome || command -v google-chrome-stable)"
           echo "CHROME_BIN=$chrome_bin" >> "$GITHUB_ENV"
           "$chrome_bin" --version
+      - name: Measure input after fully streamed responses
+        if: env.PERF_STUDY == 'input'
+        working-directory: ${{ runner.temp }}/presentation/candidate
+        run: node --import tsx scripts/check-response-input.ts "$PERF_ROOT/baseline" "$PERF_ROOT/candidate" "$PERF_ROOT/results" "$PERF_CASE"
       - name: Measure identical builds before comparison
+        if: env.PERF_STUDY != 'input'
         id: before_measure
         continue-on-error: true
         working-directory: ${{ runner.temp }}/presentation/candidate
@@ -148,7 +161,7 @@ jobs:
         working-directory: ${{ runner.temp }}/presentation/candidate
         run: node --import tsx scripts/analyze-response-presentation-run.ts --directory "$PERF_ROOT/results/comparison" --kind "$PERF_CASE" --cpu "$PERF_CPU" ${{ inputs.study == 'completion' && '--completion' || '' }}
       - name: Record an explicit outcome
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.PERF_STUDY != 'input' }}
         env:
           BEFORE_MEASURE: ${{ steps.before_measure.outcome }}
           BEFORE_ANALYSIS: ${{ steps.before_analysis.outcome }}

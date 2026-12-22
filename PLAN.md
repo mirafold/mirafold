@@ -781,6 +781,32 @@ different interval from the failed work checks. An opaque background
 reduced drawing work locally but did not consistently improve input.
 Keep the measured assets and the existing budget. PR #136 remains draft.
 
+### December 22 full-stream input diagnostic
+
+Kyle requested an independent machine check of typing, clicking and
+scrolling at completion. The existing performance driver measures
+renderer work. The local input probes prefilled the first 49 updates.
+Reuse the built-page setup and asset identity checks, add a separate
+input driver, trace analysis and regression tests, and expose it only
+as an explicit choice in the existing performance workflow. Preserve
+application code and the streaming and completion acceptance rules.
+
+At 1× on long responses and code/table, launch 36 fresh browsers per
+workload. Each has three isolated pages, one on `dd66015` and two on
+the same draft. Cross all six creation orders with all six measurement
+orders and balance action order. After one full warmup per page, give
+each action its own 50 individually rendered updates followed by
+`turn_end`. Send trusted input on dispatch, verify its visible or DOM
+effect and compare rendered text. Retain the time between the last
+update and completion and any overlap with major or minor collection.
+
+Compare median Chrome keydown and click durations and the time from
+dispatch until scroll movement. Report both draft comparisons and the
+identical-build difference, with 5,000 matched whole-browser bootstrap
+draws for exploratory 95% intervals. Retain the selected trace events
+for replay. This diagnostic cannot certify the p99 budget or authorize
+a merge. No provider calls or change to production scheduling.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`
