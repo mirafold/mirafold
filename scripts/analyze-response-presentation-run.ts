@@ -43,13 +43,19 @@ for (const build of metadata.builds) {
   assert.ok(entries.some(([key]) => key.endsWith(".js")) && entries.some(([key]) => key.endsWith(".css")));
   assert.ok(entries.every(([key, value]) => /^\/assets\/[^/]+\.(js|css)$/.test(key) && typeof value === "string" && /^[0-9a-f]{64}$/.test(value)));
 }
-if (values.control) assert.deepEqual(metadata.builds[0], metadata.builds[1], "a control must compare identical built assets");
+const [baseline, candidate] = metadata.builds;
+if (values.control) {
+  assert.deepEqual(baseline, candidate, "a control must compare identical built assets");
+} else {
+  // Renaming or duplicating assets does not change their content.
+  assert.notDeepEqual(new Set(Object.values(baseline)), new Set(Object.values(candidate)),
+    "a comparison requires different built content");
+}
 const key = `${values.kind}-${cpu}x`;
 assert.equal(values.completion, metadata.completionRepeats !== undefined, "completion mode must match the recorded study");
 const repeats: number = values.completion ? metadata.completionRepeats : 1;
 if (values.completion) {
   assert.ok(Number.isSafeInteger(repeats) && repeats >= 2 && metadata.updates === 50, "fifty input updates and repeated turns required");
-  assert.equal(new Set(pairs.flatMap(pair => pair.rendererPids)).size, 2 * pairs.length, "repeated renderer identity");
 }
 const streaming = validateMatchedRuns(await json(`${key}.samples.json`));
 assert.equal(streaming[0].length, metadata.runs);
@@ -77,6 +83,7 @@ function verifyTrace(file: string, events: TraceEvent[], pid: number, recorded: 
 
 // Each completion has its own trace, including a distinct last streaming
 // update. Replay both but never pool them or count repetitions as browsers.
+let previousPairEnd = -Infinity;
 for (const pair of pairs) {
   const windows: ReturnType<typeof verifyTrace>[][] = [[], []];
   for (const side of [0, 1]) {
@@ -85,7 +92,7 @@ for (const pair of pairs) {
     const trace = await json(file);
     const batches = streaming[side][run], ends = completions[side][run];
     if (!values.completion) {
-      verifyTrace(file, trace?.traceEvents, pair.rendererPids[side], [...batches, ...ends]);
+      windows[side].push(verifyTrace(file, trace?.traceEvents, pair.rendererPids[side], [...batches, ...ends]));
       continue;
     }
     assert.ok(Array.isArray(trace?.turns) && trace.turns.length === repeats, `missing completion traces in ${file}`);
@@ -98,14 +105,15 @@ for (const pair of pairs) {
       previous = current;
     }
   }
-  if (values.completion) {
-    // Chrome trace timestamps share a clock across the two renderers.
-    const first = windows[pair.measurementFirst], second = windows[1 - pair.measurementFirst];
-    for (let i = 0; i < repeats; i++) {
-      assert.ok(first[i].end <= second[i].begin && (i === 0 || second[i - 1].end <= first[i].begin),
-        `measurement order differs from declaration at pair ${pair.pair}, turn ${i}`);
-    }
+  // One block runs serially on one host. Chrome's trace clock spans the
+  // two renderers and successive browser launches within this block.
+  const first = windows[pair.measurementFirst], second = windows[1 - pair.measurementFirst];
+  for (let i = 0; i < repeats; i++) {
+    assert.ok(first[i].end <= second[i].begin && (i === 0 || second[i - 1].end <= first[i].begin),
+      `measurement order differs from declaration at pair ${pair.pair}, turn ${i}`);
   }
+  assert.ok(previousPairEnd <= first[0].begin, `browser pair order differs from declaration at pair ${pair.pair}`);
+  previousPairEnd = second[repeats - 1].end;
 }
 const strata = presentationStrata(schedule);
 const runs = values.completion ? completions : streaming;

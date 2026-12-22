@@ -44,6 +44,9 @@ test("acceptance requires every declared browser pair and refuses reused process
   assert.deepEqual(validatePresentationPairs(pairs, schedule), pairs);
   assert.throws(() => validatePresentationPairs(pairs.slice(1), schedule), /every independently launched/);
   assert.throws(() => validatePresentationPairs(pairs.map(pair => ({ ...pair, browserPid: 100 })), schedule), /process identity repeated/);
+  for (const rendererPids of [[200, 200], [200, 202], [201, 100]]) {
+    assert.throws(() => validatePresentationPairs([{ ...pairs[0], rendererPids }, ...pairs.slice(1)], schedule), /process identity repeated/);
+  }
   for (const key of ["creationFirst", "measurementFirst"] as const) {
     assert.throws(() => validatePresentationPairs(pairs.map((pair, i) => i ? pair : { ...pair, [key]: 1 - pair[key] }), schedule), /order differs/);
   }

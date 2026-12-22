@@ -52,7 +52,12 @@ for (const phone of [false, true]) {
           codeSize: Number.parseFloat(getComputedStyle(code).fontSize),
           paintingCodeSize: Number.parseFloat(getComputedStyle(painting.querySelector("code")!).fontSize),
           codeOverflow: code.scrollWidth > code.clientWidth,
-          nestedContained: [...response.querySelectorAll("blockquote .markdown-fence, li .markdown-fence")].every(el => el.getBoundingClientRect().right <= el.parentElement!.getBoundingClientRect().right + 1),
+          nested: [...response.querySelectorAll("blockquote .markdown-fence, li .markdown-fence")].map(el => {
+            const container = el.closest("blockquote, li")!;
+            const outer = container.getBoundingClientRect(), inner = el.getBoundingClientRect();
+            return { parent: container.tagName, code: el.querySelector("code")?.textContent,
+              contained: inner.width > 0 && inner.left >= outer.left - 1 && inner.right <= outer.right + 1 };
+          }),
           userFont: getComputedStyle(document.querySelector(".turn-user")!).fontFamily,
           bodyFont: getComputedStyle(document.body).fontFamily,
           toolFont: getComputedStyle(document.querySelector(".tool-detail")!).fontFamily,
@@ -68,7 +73,10 @@ for (const phone of [false, true]) {
       assert.ok(shape.codeSize >= 13 && shape.codeSize <= 14);
       assert.equal(shape.codeSize, shape.paintingCodeSize);
       assert.equal(shape.codeOverflow, true);
-      assert.equal(shape.nestedContained, true);
+      assert.deepEqual(shape.nested, [
+        { parent: "BLOCKQUOTE", code: "const nested = true;\n", contained: true },
+        { parent: "LI", code: "const insideList = true;\n", contained: true },
+      ]);
       assert.equal(shape.staticArrival, true);
 
       const copy = page.locator(".turn-assistant > .markdown-fence .rc-copy").first();

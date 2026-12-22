@@ -73,7 +73,8 @@ export function validatePresentationSampling(input: unknown): PresentationOrder[
 export function validatePresentationPairs(input: unknown, schedule: readonly PresentationOrder[]): PresentationPairIdentity[] {
   const pairs = z.array(identitySchema).parse(input);
   assert.equal(pairs.length, schedule.length, "every independently launched browser pair must be recorded");
-  assert.equal(new Set(pairs.map(pair => pair.browserPid)).size, pairs.length, "browser process identity repeated; independence requires diagnosis");
+  const processes = pairs.flatMap(pair => [pair.browserPid, ...pair.rendererPids]);
+  assert.equal(new Set(processes).size, processes.length, "process identity repeated; independence requires diagnosis");
   pairs.forEach((pair, i) => {
     assert.equal(pair.pair, i, "pair identity/order differs");
     assert.equal(pair.creationFirst, schedule[i].creationFirst, "creation order differs from declaration");

@@ -45,7 +45,7 @@ test("each streamed prefix renders like full GFM, including source positions and
   }
 });
 
-test("only the changing suffix reaches the parser, with a full parse on edits or late definitions", () => {
+test("only the changing suffix reaches the parser, with a full parse on edits, late definitions or oversized input", () => {
   const seen: string[] = [];
   const count: Plugin = function () {
     const parse = this.parser!;
@@ -60,6 +60,17 @@ test("only the changing suffix reaches the parser, with a full parse on edits or
     assert.equal(render(text, options).html, render(text, full).html);
   }
   assert.deepEqual(seen, [first, "a", "ab\n\n", "c", edited, defined]);
+
+  // Identical HTML cannot tell us whether an oversized draft was reused
+  // or kept alive. Observe the actual parser input on either side of the cap.
+  const prefix = "Opening.\n\n";
+  const limit = prefix + "😀".repeat((65_536 - prefix.length) / 2);
+  const oversized = limit + "!";
+  const shorter = prefix + "back";
+  for (const text of [prefix, limit, oversized, shorter, shorter + "!"]) render(text, options);
+  assert.deepEqual(seen.slice(-5).map(text => text.length), [
+    prefix.length, 65_536 - prefix.length, 65_537, shorter.length, "back!".length,
+  ]);
 });
 
 test("identical highlighted fences reuse tokens, changed code and language are highlighted afresh", () => {

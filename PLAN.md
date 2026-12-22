@@ -747,6 +747,30 @@ evidence cache. No repeat, pooling or production change followed.
   preserves the failed checks, controls and diagnostic limitations.
   Measurement is complete. Acceptance remains open.
 
+### December 22 review of PR #136
+
+Streaming analysis accepted synthetic traces with a repeated renderer,
+overlapping measurements or a reversed measurement order. Both modes also
+accepted simultaneous browser pairs and identical assets as a comparison.
+Both now require distinct process IDs across the block and check the
+declared order within and between pairs against trace timestamps through
+completion. A comparison requires different JS or CSS content. Renaming
+identical assets cannot qualify. The timing windows, thresholds and
+production renderer retain their existing behavior.
+
+The parser tests now observe reuse at 65,536 UTF-16 code units, fallback
+above the limit and eviction on returning to a shorter answer. The browser
+tests require both nested code examples, their exact text and containment.
+Removing the parser limit or either example in isolation now fails the
+corresponding test. Desktop and phone Chrome checks also exercised eight
+cycles of 161 requests, scrollback, live updates and session changes.
+
+The original fully streamed 1× runs on code/table and long responses
+provided only forty completions per side. At that count the reported p99
+is the maximum. Neither those observations nor the earlier removal of an
+activity indicator establishes that the repeated completion failures are
+irrelevant to users. Keep the existing decision and PR #136 in draft.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

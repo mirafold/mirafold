@@ -477,8 +477,10 @@ The hardening pass adds a separate measured completion interval, from
 `turn_end` dispatch through activity removal and settled mutations. Its
 commit mark waits for activity removal rather than accepting an earlier
 activity tick. Completion samples are never pooled with streaming updates.
-There is only one completion per run: its output is explicitly diagnostic,
-and completion tail-budget acceptance remains unresolved.
+The default streaming mode records one diagnostic completion per side per
+browser. The [separate completion study](RESPONSE-PRESENTATION-FOLLOWUP.md#completion)
+used `--completion-repeats 50` to measure repeated turns after a settled
+prefix and a final live update. The completion budget remains unmet.
 
 `--baseline-stylesheet` substitutes one entry stylesheet before navigation
 and records its resolved path and hash. It requires `--diagnostic`; a
