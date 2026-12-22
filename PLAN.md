@@ -9,7 +9,13 @@ under that authorization; the earlier planning-only boundary is superseded.
 The target remains restrained presentation with no noticeable rendering
 delay beyond a few milliseconds. Production deployment remains later.
 
-**December 21 status.** The six-level design and functional verification are
+**Latest status.** All twelve streaming conditions now pass across two
+studies on identical production assets. The [completion study](docs/RESPONSE-PRESENTATION-FOLLOWUP.md)
+passed five cases. Two normal-speed p99 increases exceed 3 ms and five
+comparisons were skipped after identical-build checks failed. Keep PR #136
+in draft. No merge or release.
+
+**Earlier December 21 status.** The six-level design and functional verification are
 complete. PR #136 remains draft. The [original controlled comparisons](docs/RESPONSE-PRESENTATION-CONTROLLED.md)
 support the streaming budget in eight of twelve conditions. Identical-build
 variation prevented comparison of prose at 1× and code/table at both rates.
@@ -679,7 +685,7 @@ evidence cache. No repeat, pooling or production change followed.
   All functional checks passed. Overall performance acceptance remains open.
   No further collection, merge or production deployment is scheduled.
 
-- [ ] **RP.P11 — Resolve the three unmeasured streaming comparisons.**
+- [x] **RP.P11 — Resolve the three unmeasured streaming comparisons.**
   Kyle requested the remaining investigation and a merge into `next` if
   it shows no meaningful regression. The prior forty-pair controls on
   `35669ef` had p99 intervals reaching −3.013 ms for tools at 1×, +6.871 ms
@@ -696,12 +702,15 @@ evidence cache. No repeat, pooling or production change followed.
   pooling, product change or release. Completion requires separate evidence.
 
   [Run 50961690973](https://github.com/mirafold/mirafold/actions/runs/50961690973)
-  started on frozen `0bdc141` with exactly those three jobs. The next
-  measurement tooling change does not alter that run.
+  completed on frozen `0bdc141`. All three comparisons and six controls
+  passed. The 4× code/table p99 fell 84.243 ms, history fell 25.795 ms
+  and normal-speed tools fell 4.488 ms. These results apply to the same
+  production assets as RP.P10. The single completion per stream remained
+  diagnostic, including a 4× history p99 increase of 9.373 ms.
 
-- [ ] **RP.P12 — Measure completion separately at each rate.** The original
-  driver observes one completion per browser. Forty observations made p99
-  the maximum and the largest positive p99 difference was +3.437 ms for
+- [x] **RP.P12 — Measure completion separately at each rate.** The original
+  driver observes one completion per side per browser. With forty samples
+  per side, p99 was the maximum. The largest positive change was +3.437 ms for
   long responses at 4×. Add a separate completion mode to the existing
   driver, replay analyzer, regression tests and opt-in workflow. Keep
   production assets unchanged. Run one study against `dd66015` for all six
@@ -726,6 +735,17 @@ evidence cache. No repeat, pooling or production change followed.
   observed average spacing between turns on the same page was 1.96 s in
   the throttled history probe. That projects about 196 minutes for three
   blocks plus warmups, launch and analysis. Allow 330 minutes per job.
+
+  [Run 50962862693](https://github.com/mirafold/mirafold/actions/runs/50962862693)
+  completed on `d635c0b`. Five cases passed. Five controls failed before
+  comparison. Code/table and long responses at 1× exceeded the completion
+  budget with both surrounding controls passing. Their p99 changes were
+  +4.461 and +3.612 ms. Chrome recorded more garbage collection after
+  indicator removal. The time to that mutation changed by −0.686 and
+  +0.016 ms at p99. The separate allocation probe found no common increase
+  in application allocation at completion. The [follow-up record](docs/RESPONSE-PRESENTATION-FOLLOWUP.md)
+  preserves the failed checks, controls and diagnostic limitations.
+  Measurement is complete. Acceptance remains open.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

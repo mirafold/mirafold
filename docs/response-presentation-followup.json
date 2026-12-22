@@ -1,0 +1,5331 @@
+{
+  "baseline": "dd66015a2ca5b2f4280ade932bb20d13c1048cdd",
+  "units": "ms except frame counts",
+  "description": "Draft minus base. Control directions both required. Each metric has its own controls. The original trace ZIPs are identified by size and GitHub SHA-256. Tables are rounded only for display.",
+  "studies": [
+    {
+      "metric": "streaming",
+      "run": 50961690973,
+      "candidate": "0bdc141c05d3f725ced0b572b6140cdb4a08964f",
+      "conditions": [
+        {
+          "condition": "code-table-4x",
+          "archive": {
+            "file": "50961690973-code-table-4x.zip",
+            "bytes": 108876264,
+            "sha256": "62f600bb762ec35b1dfa798fd27535ef8090eafe158d941472cdfb78f053b6bc"
+          },
+          "outcome": {
+            "study": "comparison",
+            "outcome": "supports streaming budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "031926a5ba6aaade72d9c897b09771771a49e34f35bf315492c9a24321168fa8",
+              "forward": {
+                "baseline": {
+                  "p50": 36.838,
+                  "p95": 55.187,
+                  "p99": 62.034,
+                  "max": 83.919
+                },
+                "candidate": {
+                  "p50": 36.579,
+                  "p95": 54.73,
+                  "p99": 62.253,
+                  "max": 85.488
+                },
+                "differences": {
+                  "p50": -0.25900000000000034,
+                  "p95": -0.45700000000000074,
+                  "p99": 0.2190000000000012
+                },
+                "worstRepeatedIncrease": 2.1739999999999995,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.7469999999999999,
+                    0.1530000000000058
+                  ],
+                  "p95": [
+                    -1.215999999999994,
+                    0.4209999999999994
+                  ],
+                  "p99": [
+                    -1.6569999999999965,
+                    2.104999999999997
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 36.579,
+                  "p95": 54.73,
+                  "p99": 62.253,
+                  "max": 85.488
+                },
+                "candidate": {
+                  "p50": 36.838,
+                  "p95": 55.187,
+                  "p99": 62.034,
+                  "max": 83.919
+                },
+                "differences": {
+                  "p50": 0.25900000000000034,
+                  "p95": 0.45700000000000074,
+                  "p99": -0.2190000000000012
+                },
+                "worstRepeatedIncrease": 1.7349999999999994,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.15100000000000335,
+                    0.7479999999999976
+                  ],
+                  "p95": [
+                    -0.4170000000000016,
+                    1.216000000000001
+                  ],
+                  "p99": [
+                    -2.1030000000000015,
+                    1.6569999999999965
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "b22e0f0dbc22183560b7016e19681ca756f0be567b7af265c874f91fda00264e",
+              "forward": {
+                "baseline": {
+                  "p50": 77.683,
+                  "p95": 133.121,
+                  "p99": 150.638,
+                  "max": 215.785
+                },
+                "candidate": {
+                  "p50": 37.206,
+                  "p95": 57.252,
+                  "p99": 66.395,
+                  "max": 99.88
+                },
+                "differences": {
+                  "p50": -40.477000000000004,
+                  "p95": -75.869,
+                  "p99": -84.24300000000001
+                },
+                "worstRepeatedIncrease": -10.886999999999999,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -41.160000000000004,
+                    -39.658
+                  ],
+                  "p95": [
+                    -77.008,
+                    -74.81800000000001
+                  ],
+                  "p99": [
+                    -87.421,
+                    -81.705
+                  ]
+                }
+              },
+              "separateCompletionDiagnostic": {
+                "samplesPerSide": 120,
+                "baseline": {
+                  "p50": 23.246,
+                  "p95": 31.835,
+                  "p99": 47.48,
+                  "max": 47.644
+                },
+                "candidate": {
+                  "p50": 24.125,
+                  "p95": 28.811,
+                  "p99": 37.8,
+                  "max": 45.807
+                },
+                "differences": {
+                  "p50": 0.8790000000000013,
+                  "p95": -3.024000000000001,
+                  "p99": -9.68
+                },
+                "frameBudgetPassed": true,
+                "diagnosticOnly": true,
+                "limitation": "One completion per run. These observations do not certify a 1,000-sample tail budget and are never pooled with streaming batches."
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "24e7d8018d8a99a70d06792e64b8adbc9875d223e162008ca2b9c41cdf230de8",
+              "forward": {
+                "baseline": {
+                  "p50": 36.61,
+                  "p95": 55.75,
+                  "p99": 62.866,
+                  "max": 81.871
+                },
+                "candidate": {
+                  "p50": 36.396,
+                  "p95": 54.956,
+                  "p99": 61.847,
+                  "max": 82.452
+                },
+                "differences": {
+                  "p50": -0.21399999999999864,
+                  "p95": -0.7939999999999969,
+                  "p99": -1.0189999999999984
+                },
+                "worstRepeatedIncrease": 1.4269999999999996,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.527000000000001,
+                    0.17799999999999727
+                  ],
+                  "p95": [
+                    -1.7350000000000065,
+                    0.17199999999999704
+                  ],
+                  "p99": [
+                    -2.8149999999999977,
+                    0.3990000000000009
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 36.396,
+                  "p95": 54.956,
+                  "p99": 61.847,
+                  "max": 82.452
+                },
+                "candidate": {
+                  "p50": 36.61,
+                  "p95": 55.75,
+                  "p99": 62.866,
+                  "max": 81.871
+                },
+                "differences": {
+                  "p50": 0.21399999999999864,
+                  "p95": 0.7939999999999969,
+                  "p99": 1.0189999999999984
+                },
+                "worstRepeatedIncrease": 1.9200000000000017,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.1729999999999947,
+                    0.5279999999999987
+                  ],
+                  "p95": [
+                    -0.17199999999999704,
+                    1.7420000000000044
+                  ],
+                  "p99": [
+                    -0.3780000000000001,
+                    2.8190000000000026
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 7763 64-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 120,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 1,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "history-4x",
+          "archive": {
+            "file": "50961690973-history-4x.zip",
+            "bytes": 101952693,
+            "sha256": "107ba334c5e48bc566b2201299881612c45c343c2ff178d2a76d2e53cda06ffa"
+          },
+          "outcome": {
+            "study": "comparison",
+            "outcome": "supports streaming budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "04eb8b5abe8b24e6297839a445f5d287dbbac981701a1473b562b3ae4f770443",
+              "forward": {
+                "baseline": {
+                  "p50": 34.565,
+                  "p95": 43.092,
+                  "p99": 53.441,
+                  "max": 67.944
+                },
+                "candidate": {
+                  "p50": 34.54,
+                  "p95": 43.03,
+                  "p99": 53.385,
+                  "max": 66.237
+                },
+                "differences": {
+                  "p50": -0.02499999999999858,
+                  "p95": -0.06199999999999761,
+                  "p99": -0.05600000000000449
+                },
+                "worstRepeatedIncrease": 1.0630000000000024,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.2049999999999983,
+                    0.14999999999999858
+                  ],
+                  "p95": [
+                    -0.6890000000000001,
+                    0.634999999999998
+                  ],
+                  "p99": [
+                    -0.8279999999999959,
+                    0.8729999999999976
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 34.54,
+                  "p95": 43.03,
+                  "p99": 53.385,
+                  "max": 66.237
+                },
+                "candidate": {
+                  "p50": 34.565,
+                  "p95": 43.092,
+                  "p99": 53.441,
+                  "max": 67.944
+                },
+                "differences": {
+                  "p50": 0.02499999999999858,
+                  "p95": 0.06199999999999761,
+                  "p99": 0.05600000000000449
+                },
+                "worstRepeatedIncrease": 2.6159999999999997,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.14999999999999858,
+                    0.20700000000000074
+                  ],
+                  "p95": [
+                    -0.6330000000000027,
+                    0.6890000000000001
+                  ],
+                  "p99": [
+                    -0.8729999999999976,
+                    0.8300000000000054
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "076077b4db26f0bba052f4a0a3a9754070a069cb9cf682501b20bb7d4a8f1519",
+              "forward": {
+                "baseline": {
+                  "p50": 54.346,
+                  "p95": 71.047,
+                  "p99": 80.356,
+                  "max": 119.463
+                },
+                "candidate": {
+                  "p50": 35.417,
+                  "p95": 44.198,
+                  "p99": 54.561,
+                  "max": 63.444
+                },
+                "differences": {
+                  "p50": -18.928999999999995,
+                  "p95": -26.848999999999997,
+                  "p99": -25.794999999999995
+                },
+                "worstRepeatedIncrease": -11.552000000000007,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -19.219,
+                    -18.668
+                  ],
+                  "p95": [
+                    -27.744999999999997,
+                    -26.041000000000004
+                  ],
+                  "p99": [
+                    -27.284999999999997,
+                    -24.183000000000007
+                  ]
+                }
+              },
+              "separateCompletionDiagnostic": {
+                "samplesPerSide": 120,
+                "baseline": {
+                  "p50": 27.486,
+                  "p95": 34.471,
+                  "p99": 35.998,
+                  "max": 39.882
+                },
+                "candidate": {
+                  "p50": 26.728,
+                  "p95": 31.941,
+                  "p99": 45.371,
+                  "max": 46.338
+                },
+                "differences": {
+                  "p50": -0.7579999999999991,
+                  "p95": -2.5299999999999976,
+                  "p99": 9.373000000000005
+                },
+                "frameBudgetPassed": true,
+                "diagnosticOnly": true,
+                "limitation": "One completion per run. These observations do not certify a 1,000-sample tail budget and are never pooled with streaming batches."
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "61cd00a7d5973ca0b2d97e3ab1f4da175745629f576c5ae0e5190364a0efd1ea",
+              "forward": {
+                "baseline": {
+                  "p50": 35.056,
+                  "p95": 43.756,
+                  "p99": 55.14,
+                  "max": 66.141
+                },
+                "candidate": {
+                  "p50": 34.988,
+                  "p95": 43.999,
+                  "p99": 53.971,
+                  "max": 65.624
+                },
+                "differences": {
+                  "p50": -0.06799999999999784,
+                  "p95": 0.2430000000000021,
+                  "p99": -1.169000000000004
+                },
+                "worstRepeatedIncrease": 1.2420000000000044,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.2569999999999979,
+                    0.10199999999999676
+                  ],
+                  "p95": [
+                    -0.3709999999999951,
+                    0.8530000000000015
+                  ],
+                  "p99": [
+                    -2.1330000000000027,
+                    0.3400000000000034
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 34.988,
+                  "p95": 43.999,
+                  "p99": 53.971,
+                  "max": 65.624
+                },
+                "candidate": {
+                  "p50": 35.056,
+                  "p95": 43.756,
+                  "p99": 55.14,
+                  "max": 66.141
+                },
+                "differences": {
+                  "p50": 0.06799999999999784,
+                  "p95": -0.2430000000000021,
+                  "p99": 1.169000000000004
+                },
+                "worstRepeatedIncrease": 2.054000000000002,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.10099999999999909,
+                    0.257000000000005
+                  ],
+                  "p95": [
+                    -0.8530000000000015,
+                    0.3739999999999952
+                  ],
+                  "p99": [
+                    -0.3400000000000034,
+                    2.1370000000000005
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 120,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 1,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "tools-1x",
+          "archive": {
+            "file": "50961690973-tools-1x.zip",
+            "bytes": 133889804,
+            "sha256": "c6ee6a86a87fd8fdb33c7d5f0f17d450f485aae4ea736f1e16bc13c9d0918278"
+          },
+          "outcome": {
+            "study": "comparison",
+            "outcome": "supports streaming budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "33c23572bfe17a2d139b1817bae78c2e3fea809f2bc93233cf0a46306879374e",
+              "forward": {
+                "baseline": {
+                  "p50": 5.437,
+                  "p95": 7.988,
+                  "p99": 10.792,
+                  "max": 46.846
+                },
+                "candidate": {
+                  "p50": 5.466,
+                  "p95": 8.034,
+                  "p99": 10.834,
+                  "max": 27.961
+                },
+                "differences": {
+                  "p50": 0.028999999999999915,
+                  "p95": 0.04600000000000026,
+                  "p99": 0.041999999999999815
+                },
+                "worstRepeatedIncrease": 0.37900000000000045,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.08499999999999996,
+                    0.13899999999999935
+                  ],
+                  "p95": [
+                    -0.16000000000000014,
+                    0.19599999999999973
+                  ],
+                  "p99": [
+                    -1.0830000000000002,
+                    1.7270000000000003
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 5.466,
+                  "p95": 8.034,
+                  "p99": 10.834,
+                  "max": 27.961
+                },
+                "candidate": {
+                  "p50": 5.437,
+                  "p95": 7.988,
+                  "p99": 10.792,
+                  "max": 46.846
+                },
+                "differences": {
+                  "p50": -0.028999999999999915,
+                  "p95": -0.04600000000000026,
+                  "p99": -0.041999999999999815
+                },
+                "worstRepeatedIncrease": 0.21300000000000008,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.13899999999999935,
+                    0.08599999999999941
+                  ],
+                  "p95": [
+                    -0.19500000000000028,
+                    0.16000000000000014
+                  ],
+                  "p99": [
+                    -1.7270000000000003,
+                    1.093
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "a6f00f9ecdf6cbf0337046b3bed89d65c72977d570aac02f2656bcd1c51d3797",
+              "forward": {
+                "baseline": {
+                  "p50": 8.645,
+                  "p95": 13.2,
+                  "p99": 17.312,
+                  "max": 30.503
+                },
+                "candidate": {
+                  "p50": 6.654,
+                  "p95": 8.93,
+                  "p99": 12.824,
+                  "max": 23.246
+                },
+                "differences": {
+                  "p50": -1.9909999999999997,
+                  "p95": -4.27,
+                  "p99": -4.488000000000001
+                },
+                "worstRepeatedIncrease": -1.2989999999999995,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -2.071999999999999,
+                    -1.8979999999999997
+                  ],
+                  "p95": [
+                    -4.816000000000001,
+                    -3.7249999999999996
+                  ],
+                  "p99": [
+                    -5.4879999999999995,
+                    -3.709999999999999
+                  ]
+                }
+              },
+              "separateCompletionDiagnostic": {
+                "samplesPerSide": 120,
+                "baseline": {
+                  "p50": 6.654,
+                  "p95": 7.613,
+                  "p99": 8.697,
+                  "max": 10.692
+                },
+                "candidate": {
+                  "p50": 5.499,
+                  "p95": 6.359,
+                  "p99": 8.084,
+                  "max": 9.89
+                },
+                "differences": {
+                  "p50": -1.1550000000000002,
+                  "p95": -1.2540000000000004,
+                  "p99": -0.6129999999999995
+                },
+                "frameBudgetPassed": true,
+                "diagnosticOnly": true,
+                "limitation": "One completion per run. These observations do not certify a 1,000-sample tail budget and are never pooled with streaming batches."
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "96f8f5e24e7242be27dce8ec4b5c96284ce7fa0c404e54d9280c0d193d445a5f",
+              "forward": {
+                "baseline": {
+                  "p50": 6.68,
+                  "p95": 9.091,
+                  "p99": 13.034,
+                  "max": 21.983
+                },
+                "candidate": {
+                  "p50": 6.692,
+                  "p95": 9.089,
+                  "p99": 12.936,
+                  "max": 23.532
+                },
+                "differences": {
+                  "p50": 0.012000000000000455,
+                  "p95": -0.0019999999999988916,
+                  "p99": -0.09800000000000075
+                },
+                "worstRepeatedIncrease": 0.15000000000000036,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.055000000000000604,
+                    0.07000000000000028
+                  ],
+                  "p95": [
+                    -0.1479999999999997,
+                    0.13899999999999935
+                  ],
+                  "p99": [
+                    -1.2889999999999997,
+                    1.1199999999999992
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 6.692,
+                  "p95": 9.089,
+                  "p99": 12.936,
+                  "max": 23.532
+                },
+                "candidate": {
+                  "p50": 6.68,
+                  "p95": 9.091,
+                  "p99": 13.034,
+                  "max": 21.983
+                },
+                "differences": {
+                  "p50": -0.012000000000000455,
+                  "p95": 0.0019999999999988916,
+                  "p99": 0.09800000000000075
+                },
+                "worstRepeatedIncrease": 0.24399999999999977,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 1,
+                      "p95": 1,
+                      "p99": 1,
+                      "max": 1
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.07000000000000028,
+                    0.055000000000000604
+                  ],
+                  "p95": [
+                    -0.136000000000001,
+                    0.1479999999999997
+                  ],
+                  "p99": [
+                    -1.1170000000000009,
+                    1.314
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 120,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 1,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metric": "completion",
+      "run": 50962862693,
+      "candidate": "d635c0b828430b099bf5cf7563fb4beed75aaf07",
+      "conditions": [
+        {
+          "condition": "code-table-1x",
+          "archive": {
+            "file": "50962862693-code-table-1x.zip",
+            "bytes": 86262800,
+            "sha256": "1612d6ab2876be71bec13ef57ffa23023faf9928a82b7cd629d3a06d8077fba6"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison attempted; performance acceptance not established",
+            "passed": false,
+            "calibrationPassed": true,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "failure",
+              "COMPARISON_ANALYSIS": "failure",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "31cf4e9cbbc6f12c0927888461e20fa323f303b305d6cb30f0ccf293d8ccd5f7",
+              "forward": {
+                "baseline": {
+                  "p50": 5.26,
+                  "p95": 6.334,
+                  "p99": 12.819,
+                  "max": 16.479
+                },
+                "candidate": {
+                  "p50": 5.254,
+                  "p95": 6.918,
+                  "p99": 13.45,
+                  "max": 16.001
+                },
+                "differences": {
+                  "p50": -0.006000000000000227,
+                  "p95": 0.5840000000000005,
+                  "p99": 0.6309999999999985
+                },
+                "worstRepeatedIncrease": 0.2290000000000001,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.036000000000000476,
+                    0.02799999999999958
+                  ],
+                  "p95": [
+                    -0.1299999999999999,
+                    1.4610000000000003
+                  ],
+                  "p99": [
+                    -0.375,
+                    1.4209999999999994
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 5.254,
+                  "p95": 6.918,
+                  "p99": 13.45,
+                  "max": 16.001
+                },
+                "candidate": {
+                  "p50": 5.26,
+                  "p95": 6.334,
+                  "p99": 12.819,
+                  "max": 16.479
+                },
+                "differences": {
+                  "p50": 0.006000000000000227,
+                  "p95": -0.5840000000000005,
+                  "p99": -0.6309999999999985
+                },
+                "worstRepeatedIncrease": 0.26199999999999957,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.02799999999999958,
+                    0.03699999999999992
+                  ],
+                  "p95": [
+                    -1.455,
+                    0.13400000000000034
+                  ],
+                  "p99": [
+                    -1.4209999999999994,
+                    0.37700000000000067
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": false,
+              "reportSha256": "6a8e47a93e03ab5314807dce11121236636d97f0b06cba8863543a0ab06bd0df",
+              "forward": {
+                "baseline": {
+                  "p50": 4.865,
+                  "p95": 5.568,
+                  "p99": 7.925,
+                  "max": 15.78
+                },
+                "candidate": {
+                  "p50": 5.125,
+                  "p95": 6.169,
+                  "p99": 12.386,
+                  "max": 28.324
+                },
+                "differences": {
+                  "p50": 0.2599999999999998,
+                  "p95": 0.601,
+                  "p99": 4.460999999999999
+                },
+                "worstRepeatedIncrease": 0.5959999999999992,
+                "workBudgetPassed": false,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    0.22599999999999998,
+                    0.28800000000000026
+                  ],
+                  "p95": [
+                    0.44599999999999973,
+                    0.9089999999999998
+                  ],
+                  "p99": [
+                    3.366999999999999,
+                    5.607000000000001
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 1.839,
+                    "p95": 2.198,
+                    "p99": 3.049,
+                    "max": 5.769
+                  },
+                  "candidate": {
+                    "p50": 1.729,
+                    "p95": 2.049,
+                    "p99": 2.363,
+                    "max": 5.766
+                  },
+                  "differences": {
+                    "p50": -0.10999999999999988,
+                    "p95": -0.14900000000000002,
+                    "p99": -0.6859999999999999
+                  },
+                  "intervals": {
+                    "p50": [
+                      -0.12200000000000011,
+                      -0.09499999999999997
+                    ],
+                    "p95": [
+                      -0.18299999999999983,
+                      -0.11399999999999988
+                    ],
+                    "p99": [
+                      -1.513,
+                      -0.2330000000000001
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 29.052999999999997,
+                    "p95": 54.712,
+                    "p99": 59.592999999999996,
+                    "max": 76.974
+                  },
+                  "candidate": {
+                    "p50": 15.652000000000001,
+                    "p95": 24.163,
+                    "p99": 28.063000000000002,
+                    "max": 41.461
+                  },
+                  "differences": {
+                    "p50": -13.400999999999996,
+                    "p95": -30.549000000000003,
+                    "p99": -31.529999999999994
+                  },
+                  "intervals": {
+                    "p50": [
+                      -14.111,
+                      -12.82
+                    ],
+                    "p95": [
+                      -31.37,
+                      -29.273
+                    ],
+                    "p99": [
+                      -32.873999999999995,
+                      -29.076
+                    ]
+                  }
+                },
+                "lastStreamedUpdateP99": [
+                  54.422,
+                  21.83
+                ],
+                "turnsWithCollectionAfterRemoval": {
+                  "base": 7,
+                  "draft": 49
+                },
+                "slowest20WithCollectionAfterRemoval": {
+                  "base": 4,
+                  "draft": 17
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "6d931041c657c1b96c2070cf87ee5e2b964d83c96e797b2ac56129e6abcb4572",
+              "forward": {
+                "baseline": {
+                  "p50": 5.328,
+                  "p95": 6.837,
+                  "p99": 13.82,
+                  "max": 17.561
+                },
+                "candidate": {
+                  "p50": 5.332,
+                  "p95": 6.877,
+                  "p99": 14.023,
+                  "max": 16.804
+                },
+                "differences": {
+                  "p50": 0.0039999999999995595,
+                  "p95": 0.040000000000000036,
+                  "p99": 0.2029999999999994
+                },
+                "worstRepeatedIncrease": 0.2999999999999998,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.0420000000000007,
+                    0.03699999999999992
+                  ],
+                  "p95": [
+                    -0.5840000000000005,
+                    0.8600000000000003
+                  ],
+                  "p99": [
+                    -0.8899999999999988,
+                    1.0360000000000014
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 5.332,
+                  "p95": 6.877,
+                  "p99": 14.023,
+                  "max": 16.804
+                },
+                "candidate": {
+                  "p50": 5.328,
+                  "p95": 6.837,
+                  "p99": 13.82,
+                  "max": 17.561
+                },
+                "differences": {
+                  "p50": -0.0039999999999995595,
+                  "p95": -0.040000000000000036,
+                  "p99": -0.2029999999999994
+                },
+                "worstRepeatedIncrease": 0.4189999999999996,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.03699999999999992,
+                    0.04299999999999926
+                  ],
+                  "p95": [
+                    -0.8549999999999995,
+                    0.5840000000000005
+                  ],
+                  "p99": [
+                    -1.0329999999999995,
+                    0.8899999999999988
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "code-table-4x",
+          "archive": {
+            "file": "50962862693-code-table-4x.zip",
+            "bytes": 26037253,
+            "sha256": "30268cbe32f75315d770b3cd52223f4f900a194fff6d0377887fad095d26215d"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison not measured: control or setup insufficient",
+            "passed": false,
+            "calibrationPassed": false,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "failure",
+              "COMPARISON_MEASURE": "skipped",
+              "COMPARISON_ANALYSIS": "skipped",
+              "AFTER_MEASURE": "skipped",
+              "AFTER_ANALYSIS": "skipped"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": false,
+              "reportSha256": "f2c5057233ea67a39312f497d9e7269ae3f023bff28cf067346fe542ea41571e",
+              "forward": {
+                "baseline": {
+                  "p50": 21.189,
+                  "p95": 26.322,
+                  "p99": 38.901,
+                  "max": 50.939
+                },
+                "candidate": {
+                  "p50": 21.1,
+                  "p95": 26.088,
+                  "p99": 37.067,
+                  "max": 49.589
+                },
+                "differences": {
+                  "p50": -0.08899999999999864,
+                  "p95": -0.2339999999999982,
+                  "p99": -1.8340000000000032
+                },
+                "worstRepeatedIncrease": 0.8449999999999989,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.2079999999999984,
+                    0.012000000000000455
+                  ],
+                  "p95": [
+                    -0.9009999999999998,
+                    0.14399999999999835
+                  ],
+                  "p99": [
+                    -6.565999999999995,
+                    3.9769999999999968
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 21.1,
+                  "p95": 26.088,
+                  "p99": 37.067,
+                  "max": 49.589
+                },
+                "candidate": {
+                  "p50": 21.189,
+                  "p95": 26.322,
+                  "p99": 38.901,
+                  "max": 50.939
+                },
+                "differences": {
+                  "p50": 0.08899999999999864,
+                  "p95": 0.2339999999999982,
+                  "p99": 1.8340000000000032
+                },
+                "worstRepeatedIncrease": 1.041999999999998,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.012000000000000455,
+                    0.20800000000000196
+                  ],
+                  "p95": [
+                    -0.14399999999999835,
+                    0.9039999999999999
+                  ],
+                  "p99": [
+                    -3.844000000000001,
+                    6.565999999999995
+                  ]
+                }
+              },
+              "precise": false
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 7763 64-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50
+        },
+        {
+          "condition": "history-1x",
+          "archive": {
+            "file": "50962862693-history-1x.zip",
+            "bytes": 28694269,
+            "sha256": "fc4a5901e776fc88f1db81434998c72b66fe5b0630254dba980c404de2785c2a"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison not measured: control or setup insufficient",
+            "passed": false,
+            "calibrationPassed": false,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "failure",
+              "COMPARISON_MEASURE": "skipped",
+              "COMPARISON_ANALYSIS": "skipped",
+              "AFTER_MEASURE": "skipped",
+              "AFTER_ANALYSIS": "skipped"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": false,
+              "reportSha256": "3feb62ccbaa4b9324f3617b5a3b88706347e82132932ceebf6221aaccb609ec5",
+              "forward": {
+                "baseline": {
+                  "p50": 5.426,
+                  "p95": 6.872,
+                  "p99": 11.973,
+                  "max": 14.044
+                },
+                "candidate": {
+                  "p50": 5.485,
+                  "p95": 7.005,
+                  "p99": 11.391,
+                  "max": 14.287
+                },
+                "differences": {
+                  "p50": 0.05900000000000016,
+                  "p95": 0.133,
+                  "p99": -0.5820000000000007
+                },
+                "worstRepeatedIncrease": 0.35999999999999943,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    0.023000000000000576,
+                    0.09499999999999975
+                  ],
+                  "p95": [
+                    0.007000000000000561,
+                    0.2759999999999998
+                  ],
+                  "p99": [
+                    -4.609,
+                    3.739
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 5.485,
+                  "p95": 7.005,
+                  "p99": 11.391,
+                  "max": 14.287
+                },
+                "candidate": {
+                  "p50": 5.426,
+                  "p95": 6.872,
+                  "p99": 11.973,
+                  "max": 14.044
+                },
+                "differences": {
+                  "p50": -0.05900000000000016,
+                  "p95": -0.133,
+                  "p99": 0.5820000000000007
+                },
+                "worstRepeatedIncrease": 0.3439999999999994,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.09499999999999975,
+                    -0.022999999999999687
+                  ],
+                  "p95": [
+                    -0.27200000000000024,
+                    -0.006999999999999673
+                  ],
+                  "p99": [
+                    -3.739,
+                    4.609
+                  ]
+                }
+              },
+              "precise": false
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "Intel(R) Xeon(R) 6975P-C",
+          "platform": "linux 7.0.0-1018-aws",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50
+        },
+        {
+          "condition": "history-4x",
+          "archive": {
+            "file": "50962862693-history-4x.zip",
+            "bytes": 28335139,
+            "sha256": "ee19629d5ef5b50d6d9b05e0a4c6b3639b9fac8900733ca7d72d75136884e82c"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison not measured: control or setup insufficient",
+            "passed": false,
+            "calibrationPassed": false,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "failure",
+              "COMPARISON_MEASURE": "skipped",
+              "COMPARISON_ANALYSIS": "skipped",
+              "AFTER_MEASURE": "skipped",
+              "AFTER_ANALYSIS": "skipped"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": false,
+              "reportSha256": "18db0587412bbab04ea7f60a3902cd1a92aa59b6a0010685f365c8bc62b30663",
+              "forward": {
+                "baseline": {
+                  "p50": 22.329,
+                  "p95": 30.392,
+                  "p99": 38.571,
+                  "max": 55.073
+                },
+                "candidate": {
+                  "p50": 22.439,
+                  "p95": 30.08,
+                  "p99": 36.077,
+                  "max": 47.186
+                },
+                "differences": {
+                  "p50": 0.10999999999999943,
+                  "p95": -0.31200000000000117,
+                  "p99": -2.4939999999999998
+                },
+                "worstRepeatedIncrease": 1.6600000000000001,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.1769999999999996,
+                    0.40800000000000125
+                  ],
+                  "p95": [
+                    -1.3019999999999996,
+                    0.45000000000000284
+                  ],
+                  "p99": [
+                    -5.317,
+                    0.07799999999999585
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 22.439,
+                  "p95": 30.08,
+                  "p99": 36.077,
+                  "max": 47.186
+                },
+                "candidate": {
+                  "p50": 22.329,
+                  "p95": 30.392,
+                  "p99": 38.571,
+                  "max": 55.073
+                },
+                "differences": {
+                  "p50": -0.10999999999999943,
+                  "p95": 0.31200000000000117,
+                  "p99": 2.4939999999999998
+                },
+                "worstRepeatedIncrease": 1.3069999999999986,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.40700000000000003,
+                    0.17900000000000205
+                  ],
+                  "p95": [
+                    -0.4440000000000026,
+                    1.3019999999999996
+                  ],
+                  "p99": [
+                    -0.06199999999999761,
+                    5.317
+                  ]
+                }
+              },
+              "precise": false
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50
+        },
+        {
+          "condition": "long-row-1x",
+          "archive": {
+            "file": "50962862693-long-row-1x.zip",
+            "bytes": 69294311,
+            "sha256": "14fbbe1c4f79b8d93538cdd04a57bf6daf8afeac9e59b693f256c08bcb9922f0"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison attempted; performance acceptance not established",
+            "passed": false,
+            "calibrationPassed": true,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "failure",
+              "COMPARISON_ANALYSIS": "failure",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "357604cfdc88a71440306078e987de64b898be6440fd566a88bf8feed21d4381",
+              "forward": {
+                "baseline": {
+                  "p50": 4.122,
+                  "p95": 5.026,
+                  "p99": 9.605,
+                  "max": 11.644
+                },
+                "candidate": {
+                  "p50": 4.123,
+                  "p95": 4.876,
+                  "p99": 9.601,
+                  "max": 11.697
+                },
+                "differences": {
+                  "p50": 0.001000000000000334,
+                  "p95": -0.14999999999999947,
+                  "p99": -0.0039999999999995595
+                },
+                "worstRepeatedIncrease": 0.2920000000000007,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.02800000000000047,
+                    0.02400000000000002
+                  ],
+                  "p95": [
+                    -0.40800000000000036,
+                    0.052999999999999936
+                  ],
+                  "p99": [
+                    -0.31700000000000017,
+                    0.33500000000000085
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 4.123,
+                  "p95": 4.876,
+                  "p99": 9.601,
+                  "max": 11.697
+                },
+                "candidate": {
+                  "p50": 4.122,
+                  "p95": 5.026,
+                  "p99": 9.605,
+                  "max": 11.644
+                },
+                "differences": {
+                  "p50": -0.001000000000000334,
+                  "p95": 0.14999999999999947,
+                  "p99": 0.0039999999999995595
+                },
+                "worstRepeatedIncrease": 0.19999999999999973,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.02400000000000002,
+                    0.028999999999999915
+                  ],
+                  "p95": [
+                    -0.04900000000000038,
+                    0.4089999999999998
+                  ],
+                  "p99": [
+                    -0.3329999999999984,
+                    0.31700000000000017
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": false,
+              "reportSha256": "f91d12a1cb1f7c1e7555f1f0af34135dd8450887f755bea28be880bbd4d94eed",
+              "forward": {
+                "baseline": {
+                  "p50": 3.47,
+                  "p95": 3.957,
+                  "p99": 5.199,
+                  "max": 10.143
+                },
+                "candidate": {
+                  "p50": 3.579,
+                  "p95": 4.455,
+                  "p99": 8.811,
+                  "max": 10.381
+                },
+                "differences": {
+                  "p50": 0.10899999999999999,
+                  "p95": 0.4980000000000002,
+                  "p99": 3.612
+                },
+                "worstRepeatedIncrease": 0.927,
+                "workBudgetPassed": false,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    0.09799999999999986,
+                    0.11799999999999988
+                  ],
+                  "p95": [
+                    0.3959999999999999,
+                    0.5870000000000002
+                  ],
+                  "p99": [
+                    0.05400000000000027,
+                    4.5360000000000005
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 1.216,
+                    "p95": 1.501,
+                    "p99": 1.655,
+                    "max": 2.033
+                  },
+                  "candidate": {
+                    "p50": 1.236,
+                    "p95": 1.517,
+                    "p99": 1.671,
+                    "max": 2.519
+                  },
+                  "differences": {
+                    "p50": 0.020000000000000018,
+                    "p95": 0.016000000000000014,
+                    "p99": 0.016000000000000014
+                  },
+                  "intervals": {
+                    "p50": [
+                      0.0129999999999999,
+                      0.027000000000000135
+                    ],
+                    "p95": [
+                      -0.020000000000000018,
+                      0.04200000000000004
+                    ],
+                    "p99": [
+                      -0.04299999999999993,
+                      0.05499999999999994
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 14.86,
+                    "p95": 26.169999999999998,
+                    "p99": 27.65,
+                    "max": 33.888
+                  },
+                  "candidate": {
+                    "p50": 7.007,
+                    "p95": 10.994,
+                    "p99": 12.48,
+                    "max": 14.027000000000001
+                  },
+                  "differences": {
+                    "p50": -7.853,
+                    "p95": -15.175999999999998,
+                    "p99": -15.169999999999998
+                  },
+                  "intervals": {
+                    "p50": [
+                      -7.998999999999999,
+                      -7.76
+                    ],
+                    "p95": [
+                      -17.298000000000002,
+                      -14.817999999999998
+                    ],
+                    "p99": [
+                      -15.616999999999999,
+                      -14.592999999999996
+                    ]
+                  }
+                },
+                "lastStreamedUpdateP99": [
+                  24.002,
+                  8.299
+                ],
+                "turnsWithCollectionAfterRemoval": {
+                  "base": 15,
+                  "draft": 111
+                },
+                "slowest20WithCollectionAfterRemoval": {
+                  "base": 15,
+                  "draft": 20
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "f178a6d50beacc3d72b9dc6b15856ba689854c9afb6849a975dd12534fdce986",
+              "forward": {
+                "baseline": {
+                  "p50": 3.894,
+                  "p95": 4.922,
+                  "p99": 9.457,
+                  "max": 16.815
+                },
+                "candidate": {
+                  "p50": 3.89,
+                  "p95": 4.919,
+                  "p99": 9.422,
+                  "max": 10.574
+                },
+                "differences": {
+                  "p50": -0.0040000000000000036,
+                  "p95": -0.0030000000000001137,
+                  "p99": -0.03500000000000014
+                },
+                "worstRepeatedIncrease": 0.1299999999999999,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.03000000000000025,
+                    0.01399999999999979
+                  ],
+                  "p95": [
+                    -0.2240000000000002,
+                    0.18299999999999983
+                  ],
+                  "p99": [
+                    -0.4640000000000004,
+                    0.3550000000000004
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 3.89,
+                  "p95": 4.919,
+                  "p99": 9.422,
+                  "max": 10.574
+                },
+                "candidate": {
+                  "p50": 3.894,
+                  "p95": 4.922,
+                  "p99": 9.457,
+                  "max": 16.815
+                },
+                "differences": {
+                  "p50": 0.0040000000000000036,
+                  "p95": 0.0030000000000001137,
+                  "p99": 0.03500000000000014
+                },
+                "worstRepeatedIncrease": 0.18599999999999994,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.01399999999999979,
+                    0.03000000000000025
+                  ],
+                  "p95": [
+                    -0.1819999999999995,
+                    0.22499999999999964
+                  ],
+                  "p99": [
+                    -0.3550000000000004,
+                    0.4640000000000004
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "long-row-4x",
+          "archive": {
+            "file": "50962862693-long-row-4x.zip",
+            "bytes": 24281305,
+            "sha256": "27c1c9acac4886646515a9965a93b0e6f3627c32f138c31c5763f03eecf0acb0"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison not measured: control or setup insufficient",
+            "passed": false,
+            "calibrationPassed": false,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "failure",
+              "COMPARISON_MEASURE": "skipped",
+              "COMPARISON_ANALYSIS": "skipped",
+              "AFTER_MEASURE": "skipped",
+              "AFTER_ANALYSIS": "skipped"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": false,
+              "reportSha256": "76049cfcb83e9ec892967e7ff98aab8d08dd7a29dd83eb403ff02f0c84470f7c",
+              "forward": {
+                "baseline": {
+                  "p50": 17.508,
+                  "p95": 22.423,
+                  "p99": 33.879,
+                  "max": 40.29
+                },
+                "candidate": {
+                  "p50": 17.46,
+                  "p95": 21.6,
+                  "p99": 33.44,
+                  "max": 38.38
+                },
+                "differences": {
+                  "p50": -0.047999999999998266,
+                  "p95": -0.8229999999999968,
+                  "p99": -0.43900000000000006
+                },
+                "worstRepeatedIncrease": 0.8910000000000018,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.1650000000000027,
+                    0.05100000000000193
+                  ],
+                  "p95": [
+                    -1.6900000000000013,
+                    -0.04199999999999804
+                  ],
+                  "p99": [
+                    -3.043000000000003,
+                    1.6069999999999993
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 17.46,
+                  "p95": 21.6,
+                  "p99": 33.44,
+                  "max": 38.38
+                },
+                "candidate": {
+                  "p50": 17.508,
+                  "p95": 22.423,
+                  "p99": 33.879,
+                  "max": 40.29
+                },
+                "differences": {
+                  "p50": 0.047999999999998266,
+                  "p95": 0.8229999999999968,
+                  "p99": 0.43900000000000006
+                },
+                "worstRepeatedIncrease": 12.193000000000001,
+                "workBudgetPassed": false,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.05100000000000193,
+                    0.16600000000000037
+                  ],
+                  "p95": [
+                    0.04199999999999804,
+                    1.6980000000000004
+                  ],
+                  "p99": [
+                    -1.5919999999999987,
+                    3.107000000000003
+                  ]
+                }
+              },
+              "precise": false
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "Intel(R) Xeon(R) 6973P-C",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50
+        },
+        {
+          "condition": "paintings-1x",
+          "archive": {
+            "file": "50962862693-paintings-1x.zip",
+            "bytes": 66832714,
+            "sha256": "5a8d9714754071654593951ee74522e637aac21d1c35c582b8805752d220c039"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "supports completion budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": true
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "7bdae3543577268d8f9474b2892cb05ff45761d8efa554e2c8d0a2c97193c975",
+              "forward": {
+                "baseline": {
+                  "p50": 3.951,
+                  "p95": 4.545,
+                  "p99": 5.469,
+                  "max": 12.198
+                },
+                "candidate": {
+                  "p50": 3.932,
+                  "p95": 4.57,
+                  "p99": 5.173,
+                  "max": 10.057
+                },
+                "differences": {
+                  "p50": -0.019000000000000128,
+                  "p95": 0.025000000000000355,
+                  "p99": -0.29600000000000026
+                },
+                "worstRepeatedIncrease": 0.12100000000000044,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.04400000000000004,
+                    0.0019999999999997797
+                  ],
+                  "p95": [
+                    -0.020999999999999908,
+                    0.08000000000000007
+                  ],
+                  "p99": [
+                    -0.883,
+                    0.8210000000000006
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 3.932,
+                  "p95": 4.57,
+                  "p99": 5.173,
+                  "max": 10.057
+                },
+                "candidate": {
+                  "p50": 3.951,
+                  "p95": 4.545,
+                  "p99": 5.469,
+                  "max": 12.198
+                },
+                "differences": {
+                  "p50": 0.019000000000000128,
+                  "p95": -0.025000000000000355,
+                  "p99": 0.29600000000000026
+                },
+                "worstRepeatedIncrease": 0.29000000000000004,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.0019999999999997797,
+                    0.04400000000000004
+                  ],
+                  "p95": [
+                    -0.08000000000000007,
+                    0.020999999999999908
+                  ],
+                  "p99": [
+                    -0.8150000000000004,
+                    0.883
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "473e1f4e64e79ece2c9929bca60ef3fce84d64e81fde9fce7cd67491624487c9",
+              "forward": {
+                "baseline": {
+                  "p50": 3.938,
+                  "p95": 4.724,
+                  "p99": 9.729,
+                  "max": 16.744
+                },
+                "candidate": {
+                  "p50": 3.977,
+                  "p95": 4.541,
+                  "p99": 6.283,
+                  "max": 11.913
+                },
+                "differences": {
+                  "p50": 0.0389999999999997,
+                  "p95": -0.18299999999999983,
+                  "p99": -3.445999999999999
+                },
+                "worstRepeatedIncrease": 0.26700000000000035,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    0.0029999999999996696,
+                    0.06200000000000028
+                  ],
+                  "p95": [
+                    -0.25099999999999945,
+                    -0.125
+                  ],
+                  "p99": [
+                    -4.632,
+                    -0.5330000000000004
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 1.392,
+                    "p95": 1.671,
+                    "p99": 1.925,
+                    "max": 3.82
+                  },
+                  "candidate": {
+                    "p50": 1.414,
+                    "p95": 1.687,
+                    "p99": 1.895,
+                    "max": 7.471
+                  },
+                  "differences": {
+                    "p50": 0.02200000000000002,
+                    "p95": 0.016000000000000014,
+                    "p99": -0.030000000000000027
+                  },
+                  "intervals": {
+                    "p50": [
+                      0.010999999999999899,
+                      0.03299999999999992
+                    ],
+                    "p95": [
+                      -0.018000000000000016,
+                      0.040999999999999925
+                    ],
+                    "p99": [
+                      -0.2769999999999999,
+                      0.14200000000000013
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 9.763,
+                    "p95": 17.211,
+                    "p99": 19.236,
+                    "max": 26.892
+                  },
+                  "candidate": {
+                    "p50": 7.234,
+                    "p95": 8.526,
+                    "p99": 12.188,
+                    "max": 20.868
+                  },
+                  "differences": {
+                    "p50": -2.529,
+                    "p95": -8.684999999999999,
+                    "p99": -7.048
+                  },
+                  "intervals": {
+                    "p50": [
+                      -2.603999999999999,
+                      -2.4540000000000006
+                    ],
+                    "p95": [
+                      -8.946,
+                      -8.384
+                    ],
+                    "p99": [
+                      -8.61,
+                      -6.1739999999999995
+                    ]
+                  }
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "999df73ade90ab2e16a83580afaadfa0be3ee3ff4699f644e52e49d3cd98fe2c",
+              "forward": {
+                "baseline": {
+                  "p50": 3.814,
+                  "p95": 4.353,
+                  "p99": 4.809,
+                  "max": 10.334
+                },
+                "candidate": {
+                  "p50": 3.819,
+                  "p95": 4.331,
+                  "p99": 4.951,
+                  "max": 10.344
+                },
+                "differences": {
+                  "p50": 0.004999999999999893,
+                  "p95": -0.021999999999999353,
+                  "p99": 0.14199999999999946
+                },
+                "worstRepeatedIncrease": 0.1339999999999999,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.018999999999999684,
+                    0.02400000000000002
+                  ],
+                  "p95": [
+                    -0.05799999999999983,
+                    0.03200000000000003
+                  ],
+                  "p99": [
+                    -0.5280000000000005,
+                    1.3570000000000002
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 3.819,
+                  "p95": 4.331,
+                  "p99": 4.951,
+                  "max": 10.344
+                },
+                "candidate": {
+                  "p50": 3.814,
+                  "p95": 4.353,
+                  "p99": 4.809,
+                  "max": 10.334
+                },
+                "differences": {
+                  "p50": -0.004999999999999893,
+                  "p95": 0.021999999999999353,
+                  "p99": -0.14199999999999946
+                },
+                "worstRepeatedIncrease": 0.20199999999999996,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.02400000000000002,
+                    0.018999999999999684
+                  ],
+                  "p95": [
+                    -0.03200000000000003,
+                    0.05799999999999983
+                  ],
+                  "p99": [
+                    -1.3570000000000002,
+                    0.5280000000000005
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "paintings-4x",
+          "archive": {
+            "file": "50962862693-paintings-4x.zip",
+            "bytes": 68882676,
+            "sha256": "2f35398e5f9ef8ecb8727ac949ea97d4ff6610a807df1f8d82d40368c923df61"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "supports completion budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": true
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "381405bd6659115e684326ec6f9926c689be6af98dadbead77f6f12e43c5ca87",
+              "forward": {
+                "baseline": {
+                  "p50": 15.214,
+                  "p95": 18.173,
+                  "p99": 21.19,
+                  "max": 30.184
+                },
+                "candidate": {
+                  "p50": 15.32,
+                  "p95": 18.254,
+                  "p99": 21.3,
+                  "max": 39.472
+                },
+                "differences": {
+                  "p50": 0.10599999999999987,
+                  "p95": 0.08100000000000307,
+                  "p99": 0.10999999999999943
+                },
+                "worstRepeatedIncrease": 0.947000000000001,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.025000000000000355,
+                    0.19599999999999973
+                  ],
+                  "p95": [
+                    -0.19699999999999918,
+                    0.3240000000000016
+                  ],
+                  "p99": [
+                    -2.035999999999998,
+                    2.5519999999999996
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 15.32,
+                  "p95": 18.254,
+                  "p99": 21.3,
+                  "max": 39.472
+                },
+                "candidate": {
+                  "p50": 15.214,
+                  "p95": 18.173,
+                  "p99": 21.19,
+                  "max": 30.184
+                },
+                "differences": {
+                  "p50": -0.10599999999999987,
+                  "p95": -0.08100000000000307,
+                  "p99": -0.10999999999999943
+                },
+                "worstRepeatedIncrease": 1.1809999999999992,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.19599999999999973,
+                    0.0259999999999998
+                  ],
+                  "p95": [
+                    -0.3210000000000015,
+                    0.2010000000000005
+                  ],
+                  "p99": [
+                    -2.5519999999999996,
+                    2.0600000000000023
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "1bee81257a79019e0dfe379b66786e409984eea8ea8953d78e93ad06b1bc7a90",
+              "forward": {
+                "baseline": {
+                  "p50": 14.566,
+                  "p95": 18.642,
+                  "p99": 29.57,
+                  "max": 38.935
+                },
+                "candidate": {
+                  "p50": 14.748,
+                  "p95": 18.582,
+                  "p99": 21.387,
+                  "max": 35.929
+                },
+                "differences": {
+                  "p50": 0.1819999999999986,
+                  "p95": -0.05999999999999872,
+                  "p99": -8.183
+                },
+                "worstRepeatedIncrease": 1.6099999999999994,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    0.06199999999999939,
+                    0.3819999999999997
+                  ],
+                  "p95": [
+                    -0.5960000000000001,
+                    0.3329999999999984
+                  ],
+                  "p99": [
+                    -10.149999999999999,
+                    -6.395
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 6.273,
+                    "p95": 7.939,
+                    "p99": 8.923,
+                    "max": 16.971
+                  },
+                  "candidate": {
+                    "p50": 6.738,
+                    "p95": 8.485,
+                    "p99": 9.706,
+                    "max": 16.692
+                  },
+                  "differences": {
+                    "p50": 0.46500000000000075,
+                    "p95": 0.5459999999999994,
+                    "p99": 0.7829999999999995
+                  },
+                  "intervals": {
+                    "p50": [
+                      0.399,
+                      0.5270000000000001
+                    ],
+                    "p95": [
+                      0.45200000000000085,
+                      0.6819999999999995
+                    ],
+                    "p99": [
+                      -0.6079999999999988,
+                      2.1959999999999997
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 41.518,
+                    "p95": 56.86,
+                    "p99": 65.31700000000001,
+                    "max": 76.532
+                  },
+                  "candidate": {
+                    "p50": 27.901,
+                    "p95": 34.033,
+                    "p99": 37.307,
+                    "max": 51.05
+                  },
+                  "differences": {
+                    "p50": -13.617,
+                    "p95": -22.826999999999998,
+                    "p99": -28.010000000000005
+                  },
+                  "intervals": {
+                    "p50": [
+                      -14.037000000000003,
+                      -13.344000000000001
+                    ],
+                    "p95": [
+                      -23.951999999999998,
+                      -22.058999999999997
+                    ],
+                    "p99": [
+                      -29.759,
+                      -26.179999999999993
+                    ]
+                  }
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "f44acb5a172d1d3bdacbe362e8e41d47022dc54280d0988575ee6dc0eb3c4b69",
+              "forward": {
+                "baseline": {
+                  "p50": 13.608,
+                  "p95": 16.533,
+                  "p99": 18.614,
+                  "max": 37.643
+                },
+                "candidate": {
+                  "p50": 13.68,
+                  "p95": 16.567,
+                  "p99": 19.682,
+                  "max": 37.271
+                },
+                "differences": {
+                  "p50": 0.07199999999999918,
+                  "p95": 0.03399999999999892,
+                  "p99": 1.0679999999999978
+                },
+                "worstRepeatedIncrease": 0.7829999999999995,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.019000000000000128,
+                    0.14700000000000024
+                  ],
+                  "p95": [
+                    -0.25900000000000034,
+                    0.3490000000000002
+                  ],
+                  "p99": [
+                    -0.9319999999999986,
+                    2.3840000000000003
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 13.68,
+                  "p95": 16.567,
+                  "p99": 19.682,
+                  "max": 37.271
+                },
+                "candidate": {
+                  "p50": 13.608,
+                  "p95": 16.533,
+                  "p99": 18.614,
+                  "max": 37.643
+                },
+                "differences": {
+                  "p50": -0.07199999999999918,
+                  "p95": -0.03399999999999892,
+                  "p99": -1.0679999999999978
+                },
+                "worstRepeatedIncrease": 0.8369999999999997,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.14700000000000024,
+                    0.019000000000000128
+                  ],
+                  "p95": [
+                    -0.347999999999999,
+                    0.25900000000000034
+                  ],
+                  "p99": [
+                    -2.3840000000000003,
+                    0.9319999999999986
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "prose-1x",
+          "archive": {
+            "file": "50962862693-prose-1x.zip",
+            "bytes": 66713902,
+            "sha256": "534c369dba60006b07dee79398f293aaeead0ed7643cd4a340aad6d4a325cfbe"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "supports completion budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": true
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "77c5f33aacff4527d23e76b70bc095a5f7cabc8096edc09748f514415e589879",
+              "forward": {
+                "baseline": {
+                  "p50": 4.756,
+                  "p95": 5.142,
+                  "p99": 5.841,
+                  "max": 11.587
+                },
+                "candidate": {
+                  "p50": 4.763,
+                  "p95": 5.144,
+                  "p99": 5.923,
+                  "max": 11.399
+                },
+                "differences": {
+                  "p50": 0.006999999999999673,
+                  "p95": 0.0019999999999997797,
+                  "p99": 0.08199999999999985
+                },
+                "worstRepeatedIncrease": 0.07899999999999974,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.004999999999999893,
+                    0.020999999999999908
+                  ],
+                  "p95": [
+                    -0.0519999999999996,
+                    0.0600000000000005
+                  ],
+                  "p99": [
+                    -0.11699999999999999,
+                    0.3330000000000002
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 4.763,
+                  "p95": 5.144,
+                  "p99": 5.923,
+                  "max": 11.399
+                },
+                "candidate": {
+                  "p50": 4.756,
+                  "p95": 5.142,
+                  "p99": 5.841,
+                  "max": 11.587
+                },
+                "differences": {
+                  "p50": -0.006999999999999673,
+                  "p95": -0.0019999999999997797,
+                  "p99": -0.08199999999999985
+                },
+                "worstRepeatedIncrease": 0.09299999999999997,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.020999999999999908,
+                    0.004999999999999893
+                  ],
+                  "p95": [
+                    -0.0600000000000005,
+                    0.052999999999999936
+                  ],
+                  "p99": [
+                    -0.3330000000000002,
+                    0.11699999999999999
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "f9eb24a1b997dd1fc15f0780fa6d5f65873668f983285adaaca9d0641855ece5",
+              "forward": {
+                "baseline": {
+                  "p50": 4.675,
+                  "p95": 5.106,
+                  "p99": 6.881,
+                  "max": 16.479
+                },
+                "candidate": {
+                  "p50": 4.787,
+                  "p95": 5.228,
+                  "p99": 5.967,
+                  "max": 16.705
+                },
+                "differences": {
+                  "p50": 0.1120000000000001,
+                  "p95": 0.12199999999999989,
+                  "p99": -0.9140000000000006
+                },
+                "worstRepeatedIncrease": 0.3279999999999994,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    0.10099999999999998,
+                    0.12300000000000022
+                  ],
+                  "p95": [
+                    0.05900000000000016,
+                    0.16000000000000014
+                  ],
+                  "p99": [
+                    -6.9990000000000006,
+                    0.49899999999999967
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 1.671,
+                    "p95": 1.904,
+                    "p99": 2.122,
+                    "max": 2.338
+                  },
+                  "candidate": {
+                    "p50": 1.674,
+                    "p95": 1.944,
+                    "p99": 2.091,
+                    "max": 3.782
+                  },
+                  "differences": {
+                    "p50": 0.0029999999999998916,
+                    "p95": 0.040000000000000036,
+                    "p99": -0.030999999999999694
+                  },
+                  "intervals": {
+                    "p50": [
+                      -0.0020000000000000018,
+                      0.010000000000000009
+                    ],
+                    "p95": [
+                      -0.007000000000000117,
+                      0.06899999999999995
+                    ],
+                    "p99": [
+                      -0.06599999999999984,
+                      0.02400000000000002
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 11.496,
+                    "p95": 19.838,
+                    "p99": 23.873,
+                    "max": 34.535
+                  },
+                  "candidate": {
+                    "p50": 8.626,
+                    "p95": 9.558,
+                    "p99": 10.969000000000001,
+                    "max": 21.209999999999997
+                  },
+                  "differences": {
+                    "p50": -2.870000000000001,
+                    "p95": -10.280000000000001,
+                    "p99": -12.904
+                  },
+                  "intervals": {
+                    "p50": [
+                      -2.9160000000000004,
+                      -2.8309999999999995
+                    ],
+                    "p95": [
+                      -11.456,
+                      -9.528999999999998
+                    ],
+                    "p99": [
+                      -13.791,
+                      -12.308
+                    ]
+                  }
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "d830dfc0cd3d3b839248d273c79bb548916fb202f862b4f84b1e876f3753d090",
+              "forward": {
+                "baseline": {
+                  "p50": 4.76,
+                  "p95": 5.204,
+                  "p99": 5.944,
+                  "max": 12.427
+                },
+                "candidate": {
+                  "p50": 4.763,
+                  "p95": 5.224,
+                  "p99": 6.011,
+                  "max": 12.98
+                },
+                "differences": {
+                  "p50": 0.0030000000000001137,
+                  "p95": 0.020000000000000462,
+                  "p99": 0.06700000000000017
+                },
+                "worstRepeatedIncrease": 0.10499999999999954,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.009000000000000341,
+                    0.01499999999999968
+                  ],
+                  "p95": [
+                    -0.03599999999999959,
+                    0.09200000000000053
+                  ],
+                  "p99": [
+                    -0.10599999999999987,
+                    0.3129999999999997
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 4.763,
+                  "p95": 5.224,
+                  "p99": 6.011,
+                  "max": 12.98
+                },
+                "candidate": {
+                  "p50": 4.76,
+                  "p95": 5.204,
+                  "p99": 5.944,
+                  "max": 12.427
+                },
+                "differences": {
+                  "p50": -0.0030000000000001137,
+                  "p95": -0.020000000000000462,
+                  "p99": -0.06700000000000017
+                },
+                "worstRepeatedIncrease": 0.09799999999999986,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.01499999999999968,
+                    0.009000000000000341
+                  ],
+                  "p95": [
+                    -0.09199999999999964,
+                    0.03599999999999959
+                  ],
+                  "p99": [
+                    -0.3080000000000007,
+                    0.11000000000000032
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "prose-4x",
+          "archive": {
+            "file": "50962862693-prose-4x.zip",
+            "bytes": 22685644,
+            "sha256": "e3fe7ddb0ef5c33b0068d66010ba9f4a8fef5d5f26d681cc87bd2573e36dbdda"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "comparison not measured: control or setup insufficient",
+            "passed": false,
+            "calibrationPassed": false,
+            "comparisonAccepted": false,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "failure",
+              "COMPARISON_MEASURE": "skipped",
+              "COMPARISON_ANALYSIS": "skipped",
+              "AFTER_MEASURE": "skipped",
+              "AFTER_ANALYSIS": "skipped"
+            },
+            "completionAccepted": false
+          },
+          "blocks": {
+            "before": {
+              "passed": false,
+              "reportSha256": "50cdfa3f9eb3a76e10bd9163305fae88db90e6c85a6f4c632cdcc2273a45dd4d",
+              "forward": {
+                "baseline": {
+                  "p50": 13.651,
+                  "p95": 17.257,
+                  "p99": 20.687,
+                  "max": 43.782
+                },
+                "candidate": {
+                  "p50": 13.613,
+                  "p95": 17.41,
+                  "p99": 22.146,
+                  "max": 46.432
+                },
+                "differences": {
+                  "p50": -0.038000000000000256,
+                  "p95": 0.1529999999999987,
+                  "p99": 1.4589999999999996
+                },
+                "worstRepeatedIncrease": 1.290000000000001,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.136000000000001,
+                    0.09299999999999997
+                  ],
+                  "p95": [
+                    -0.3390000000000022,
+                    0.5030000000000001
+                  ],
+                  "p99": [
+                    -1.8649999999999984,
+                    4.280999999999999
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 13.613,
+                  "p95": 17.41,
+                  "p99": 22.146,
+                  "max": 46.432
+                },
+                "candidate": {
+                  "p50": 13.651,
+                  "p95": 17.257,
+                  "p99": 20.687,
+                  "max": 43.782
+                },
+                "differences": {
+                  "p50": 0.038000000000000256,
+                  "p95": -0.1529999999999987,
+                  "p99": -1.4589999999999996
+                },
+                "worstRepeatedIncrease": 0.9210000000000012,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.09200000000000053,
+                    0.13700000000000045
+                  ],
+                  "p95": [
+                    -0.5030000000000001,
+                    0.33999999999999986
+                  ],
+                  "p99": [
+                    -4.280999999999999,
+                    1.8960000000000008
+                  ]
+                }
+              },
+              "precise": false
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "platform": "linux 7.0.0-1020-azure",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50
+        },
+        {
+          "condition": "tools-1x",
+          "archive": {
+            "file": "50962862693-tools-1x.zip",
+            "bytes": 76106001,
+            "sha256": "ff2d4e6867ad70a6ea712acdaf368ed076b9e5e20dfd0335133e930007e48a8f"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "supports completion budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": true
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "790ef499c3ebb67d2374a1a2b0dfd5bbfc1ddc2126d42115a69fff1f2f2d3492",
+              "forward": {
+                "baseline": {
+                  "p50": 3.958,
+                  "p95": 4.983,
+                  "p99": 5.812,
+                  "max": 10.817
+                },
+                "candidate": {
+                  "p50": 3.967,
+                  "p95": 5.073,
+                  "p99": 5.976,
+                  "max": 11.015
+                },
+                "differences": {
+                  "p50": 0.008999999999999897,
+                  "p95": 0.09000000000000075,
+                  "p99": 0.1639999999999997
+                },
+                "worstRepeatedIncrease": 0.26900000000000057,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.02400000000000002,
+                    0.03500000000000014
+                  ],
+                  "p95": [
+                    -0.014000000000000234,
+                    0.12900000000000045
+                  ],
+                  "p99": [
+                    -0.036000000000000476,
+                    0.4499999999999993
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 3.967,
+                  "p95": 5.073,
+                  "p99": 5.976,
+                  "max": 11.015
+                },
+                "candidate": {
+                  "p50": 3.958,
+                  "p95": 4.983,
+                  "p99": 5.812,
+                  "max": 10.817
+                },
+                "differences": {
+                  "p50": -0.008999999999999897,
+                  "p95": -0.09000000000000075,
+                  "p99": -0.1639999999999997
+                },
+                "worstRepeatedIncrease": 0.20099999999999962,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.03500000000000014,
+                    0.02400000000000002
+                  ],
+                  "p95": [
+                    -0.1280000000000001,
+                    0.015000000000000568
+                  ],
+                  "p99": [
+                    -0.4499999999999993,
+                    0.036000000000000476
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "b28d3d9d3ef2e086174e35c1d18364a0fbabf66e2146991421b2daf925d66a23",
+              "forward": {
+                "baseline": {
+                  "p50": 4.673,
+                  "p95": 5.888,
+                  "p99": 6.522,
+                  "max": 14.6
+                },
+                "candidate": {
+                  "p50": 4.176,
+                  "p95": 5.117,
+                  "p99": 5.964,
+                  "max": 11.835
+                },
+                "differences": {
+                  "p50": -0.4969999999999999,
+                  "p95": -0.7709999999999999,
+                  "p99": -0.5579999999999998
+                },
+                "worstRepeatedIncrease": 0.2519999999999998,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.5190000000000001,
+                    -0.45999999999999996
+                  ],
+                  "p95": [
+                    -0.907,
+                    -0.6440000000000001
+                  ],
+                  "p99": [
+                    -0.9449999999999994,
+                    -0.3600000000000003
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 1.787,
+                    "p95": 2.272,
+                    "p99": 2.536,
+                    "max": 6.979
+                  },
+                  "candidate": {
+                    "p50": 1.453,
+                    "p95": 1.869,
+                    "p99": 2.04,
+                    "max": 2.515
+                  },
+                  "differences": {
+                    "p50": -0.33399999999999985,
+                    "p95": -0.4029999999999998,
+                    "p99": -0.496
+                  },
+                  "intervals": {
+                    "p50": [
+                      -0.353,
+                      -0.31800000000000006
+                    ],
+                    "p95": [
+                      -0.44799999999999973,
+                      -0.3720000000000001
+                    ],
+                    "p99": [
+                      -0.5469999999999997,
+                      -0.3959999999999999
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 11.894,
+                    "p95": 14.611,
+                    "p99": 19.134,
+                    "max": 23.292
+                  },
+                  "candidate": {
+                    "p50": 10.591999999999999,
+                    "p95": 12.647,
+                    "p99": 15.919,
+                    "max": 19.212
+                  },
+                  "differences": {
+                    "p50": -1.3020000000000014,
+                    "p95": -1.9640000000000004,
+                    "p99": -3.215
+                  },
+                  "intervals": {
+                    "p50": [
+                      -1.3960000000000008,
+                      -1.200000000000001
+                    ],
+                    "p95": [
+                      -2.1869999999999994,
+                      -1.767999999999999
+                    ],
+                    "p99": [
+                      -5.390000000000001,
+                      -0.25499999999999545
+                    ]
+                  }
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "c381de5232cbfc535f13648189a937227934b3a35c239f30c1f43d2bcc26386a",
+              "forward": {
+                "baseline": {
+                  "p50": 4.169,
+                  "p95": 5.092,
+                  "p99": 5.86,
+                  "max": 11.129
+                },
+                "candidate": {
+                  "p50": 4.171,
+                  "p95": 5.134,
+                  "p99": 5.914,
+                  "max": 10.622
+                },
+                "differences": {
+                  "p50": 0.002000000000000668,
+                  "p95": 0.0420000000000007,
+                  "p99": 0.05399999999999938
+                },
+                "worstRepeatedIncrease": 0.1900000000000004,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.028999999999999915,
+                    0.024999999999999467
+                  ],
+                  "p95": [
+                    -0.1379999999999999,
+                    0.16000000000000014
+                  ],
+                  "p99": [
+                    -0.24299999999999944,
+                    0.21399999999999952
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 4.171,
+                  "p95": 5.134,
+                  "p99": 5.914,
+                  "max": 10.622
+                },
+                "candidate": {
+                  "p50": 4.169,
+                  "p95": 5.092,
+                  "p99": 5.86,
+                  "max": 11.129
+                },
+                "differences": {
+                  "p50": -0.002000000000000668,
+                  "p95": -0.0420000000000007,
+                  "p99": -0.05399999999999938
+                },
+                "worstRepeatedIncrease": 0.3620000000000001,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.02400000000000002,
+                    0.028999999999999915
+                  ],
+                  "p95": [
+                    -0.1589999999999998,
+                    0.1379999999999999
+                  ],
+                  "p99": [
+                    -0.21399999999999952,
+                    0.24299999999999944
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "Intel(R) Xeon(R) 6975P-C",
+          "platform": "linux 7.0.0-1018-aws",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        },
+        {
+          "condition": "tools-4x",
+          "archive": {
+            "file": "50962862693-tools-4x.zip",
+            "bytes": 80362069,
+            "sha256": "248d76d1073703e9e96866dbd13db100926ad65a8dae3f5192a0d4f47134b5ff"
+          },
+          "outcome": {
+            "study": "comparison",
+            "metric": "completion",
+            "outcome": "supports completion budget in this condition only",
+            "passed": true,
+            "calibrationPassed": true,
+            "comparisonAccepted": true,
+            "steps": {
+              "BEFORE_MEASURE": "success",
+              "BEFORE_ANALYSIS": "success",
+              "COMPARISON_MEASURE": "success",
+              "COMPARISON_ANALYSIS": "success",
+              "AFTER_MEASURE": "success",
+              "AFTER_ANALYSIS": "success"
+            },
+            "completionAccepted": true
+          },
+          "blocks": {
+            "before": {
+              "passed": true,
+              "reportSha256": "d7363014060479cc4c078fb35c68d86a7e7601f97db995fbca9b6cb44e51b46e",
+              "forward": {
+                "baseline": {
+                  "p50": 15.331,
+                  "p95": 20.199,
+                  "p99": 23.315,
+                  "max": 38.547
+                },
+                "candidate": {
+                  "p50": 15.352,
+                  "p95": 19.764,
+                  "p99": 22.982,
+                  "max": 34.188
+                },
+                "differences": {
+                  "p50": 0.021000000000000796,
+                  "p95": -0.4350000000000023,
+                  "p99": -0.33300000000000196
+                },
+                "worstRepeatedIncrease": 1.767999999999999,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.16699999999999982,
+                    0.14199999999999946
+                  ],
+                  "p95": [
+                    -0.7970000000000006,
+                    -0.06799999999999784
+                  ],
+                  "p99": [
+                    -1.5150000000000006,
+                    0.4349999999999987
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 15.352,
+                  "p95": 19.764,
+                  "p99": 22.982,
+                  "max": 34.188
+                },
+                "candidate": {
+                  "p50": 15.331,
+                  "p95": 20.199,
+                  "p99": 23.315,
+                  "max": 38.547
+                },
+                "differences": {
+                  "p50": -0.021000000000000796,
+                  "p95": 0.4350000000000023,
+                  "p99": 0.33300000000000196
+                },
+                "worstRepeatedIncrease": 1.4879999999999995,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.14100000000000001,
+                    0.1689999999999987
+                  ],
+                  "p95": [
+                    0.06799999999999784,
+                    0.8000000000000007
+                  ],
+                  "p99": [
+                    -0.41000000000000014,
+                    1.5279999999999987
+                  ]
+                }
+              },
+              "precise": true
+            },
+            "comparison": {
+              "passed": true,
+              "reportSha256": "e57aee9ea6114eac423b8d65529e43ff7c51e51ae34282ab36efcc8010db17af",
+              "forward": {
+                "baseline": {
+                  "p50": 16.095,
+                  "p95": 20.936,
+                  "p99": 24.519,
+                  "max": 41.373
+                },
+                "candidate": {
+                  "p50": 14.248,
+                  "p95": 18.557,
+                  "p99": 21.786,
+                  "max": 32.467
+                },
+                "differences": {
+                  "p50": -1.8469999999999995,
+                  "p95": -2.3790000000000013,
+                  "p99": -2.732999999999997
+                },
+                "worstRepeatedIncrease": -0.35999999999999943,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -1.9640000000000004,
+                    -1.6880000000000006
+                  ],
+                  "p95": [
+                    -2.8359999999999985,
+                    -1.934000000000001
+                  ],
+                  "p99": [
+                    -7.425999999999998,
+                    -0.6879999999999988
+                  ]
+                }
+              },
+              "supplementaryDiagnostics": {
+                "commit": {
+                  "baseline": {
+                    "p50": 7.209,
+                    "p95": 9.201,
+                    "p99": 10.079,
+                    "max": 12.284
+                  },
+                  "candidate": {
+                    "p50": 6.288,
+                    "p95": 8.088,
+                    "p99": 8.861,
+                    "max": 12.844
+                  },
+                  "differences": {
+                    "p50": -0.9209999999999994,
+                    "p95": -1.1130000000000013,
+                    "p99": -1.218
+                  },
+                  "intervals": {
+                    "p50": [
+                      -0.9979999999999993,
+                      -0.8529999999999998
+                    ],
+                    "p95": [
+                      -1.3130000000000006,
+                      -0.9139999999999997
+                    ],
+                    "p99": [
+                      -1.6600000000000001,
+                      -0.7859999999999996
+                    ]
+                  }
+                },
+                "combined": {
+                  "baseline": {
+                    "p50": 43.204,
+                    "p95": 52.967999999999996,
+                    "p99": 60.771,
+                    "max": 77.893
+                  },
+                  "candidate": {
+                    "p50": 38.233999999999995,
+                    "p95": 46.582,
+                    "p99": 52.314,
+                    "max": 66.00200000000001
+                  },
+                  "differences": {
+                    "p50": -4.970000000000006,
+                    "p95": -6.385999999999996,
+                    "p99": -8.457
+                  },
+                  "intervals": {
+                    "p50": [
+                      -5.259,
+                      -4.761000000000003
+                    ],
+                    "p95": [
+                      -7.229000000000006,
+                      -5.487000000000009
+                    ],
+                    "p99": [
+                      -13.675000000000004,
+                      -4.026000000000003
+                    ]
+                  }
+                }
+              }
+            },
+            "after": {
+              "passed": true,
+              "reportSha256": "e3f9029f107d2223f14b5a5fcfc486aaecfef9a74c75cf142c65a54140447c70",
+              "forward": {
+                "baseline": {
+                  "p50": 14.479,
+                  "p95": 18.532,
+                  "p99": 21.909,
+                  "max": 31.954
+                },
+                "candidate": {
+                  "p50": 14.528,
+                  "p95": 18.695,
+                  "p99": 21.691,
+                  "max": 27.956
+                },
+                "differences": {
+                  "p50": 0.049000000000001265,
+                  "p95": 0.16300000000000026,
+                  "p99": -0.21799999999999997
+                },
+                "worstRepeatedIncrease": 1.0310000000000006,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.10000000000000142,
+                    0.16799999999999926
+                  ],
+                  "p95": [
+                    -0.29799999999999827,
+                    0.6799999999999997
+                  ],
+                  "p99": [
+                    -1.144000000000002,
+                    0.5510000000000019
+                  ]
+                }
+              },
+              "reverse": {
+                "baseline": {
+                  "p50": 14.528,
+                  "p95": 18.695,
+                  "p99": 21.691,
+                  "max": 27.956
+                },
+                "candidate": {
+                  "p50": 14.479,
+                  "p95": 18.532,
+                  "p99": 21.909,
+                  "max": 31.954
+                },
+                "differences": {
+                  "p50": -0.049000000000001265,
+                  "p95": -0.16300000000000026,
+                  "p99": 0.21799999999999997
+                },
+                "worstRepeatedIncrease": 0.7990000000000013,
+                "workBudgetPassed": true,
+                "frameBudgetPassed": true,
+                "frames": [
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  },
+                  {
+                    "firstCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    },
+                    "lastCommitFrame": {
+                      "p50": 0,
+                      "p95": 0,
+                      "p99": 0,
+                      "max": 0
+                    }
+                  }
+                ],
+                "intervals": {
+                  "p50": [
+                    -0.16799999999999926,
+                    0.10000000000000142
+                  ],
+                  "p95": [
+                    -0.6799999999999997,
+                    0.2989999999999995
+                  ],
+                  "p99": [
+                    -0.5510000000000019,
+                    1.147000000000002
+                  ]
+                }
+              },
+              "precise": true
+            }
+          },
+          "browser": "158.0.8127.88",
+          "cpu": "Intel(R) Xeon(R) 6975P-C",
+          "platform": "linux 7.0.0-1018-aws",
+          "runs": 40,
+          "warmups": 3,
+          "updates": 50,
+          "completionsPerSidePerBrowser": 50,
+          "builds": [
+            {
+              "/assets/index-BxntBIPe.js": "3a1a64de46df54793a2eda8045cdfcfcb0f08c41190f01e1c270ff3d51e9d84e",
+              "/assets/index-BC00s1dh.css": "ff13eab9edd7d7dfd4f08fe370a4ec31189a3008499ff33113cd00f4193c5d14"
+            },
+            {
+              "/assets/index-BeuvVcP6.js": "a667f7ab619119e4acfef093dbc98293df806dfaf2b62ef08b7fafbf2b33f514",
+              "/assets/index-9525FYM8.css": "5c383250673779c5b5f69549189063dd852762a2677f20b550276f307d3c6f13"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ci": {
+    "run": 50962860573,
+    "unit": 1539,
+    "integration": 199,
+    "browser": 179,
+    "crossBrowserVisual": 11,
+    "compatibilityRun": 50962860560,
+    "compatibility": 7
+  }
+}

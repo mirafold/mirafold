@@ -1,5 +1,10 @@
 # Reducing repeated Markdown work during streaming
 
+The [follow-up](RESPONSE-PRESENTATION-FOLLOWUP.md) covers the three
+previously skipped streaming cases and the separate completion study.
+All twelve streaming conditions now have passing comparisons on these
+production assets. The completion budget remains unmet.
+
 The [controlled comparison](#controlled-comparison-with-the-original-base)
 supports the streaming budget in nine of twelve conditions. The local
 diagnostics below isolate the renderer change with the same six-level
