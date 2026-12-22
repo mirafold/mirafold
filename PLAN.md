@@ -19,7 +19,9 @@ all results, including [earlier fixed-page findings](docs/RESPONSE-PRESENTATION-
 The [streaming optimization](docs/RESPONSE-PRESENTATION-STREAMING.md) reduces
 repeated Markdown work. Local streaming medians and p99 fell in all six
 diagnostics, with a code/table batch above the 5 ms limit and higher
-normal-speed completion medians. RP.P10 covers the new build against `next`.
+normal-speed completion medians. In the subsequent [hosted comparison](docs/RESPONSE-PRESENTATION-STREAMING.md#controlled-comparison-with-the-original-base)
+against `next`, nine of twelve conditions passed, three were skipped after
+imprecise controls, and completion remains uncertified.
 
 **Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
 four. Keep the existing proposed visual direction and make it a complete,
@@ -654,7 +656,7 @@ evidence cache. No repeat, pooling or production change followed.
   typecheck and build. Both local trace archives reproduce all 4,896 timing
   windows. The design, scheduling and lockfile remain unchanged.
 
-- [ ] **RP.P10 — Measure the new renderer against the original base.**
+- [x] **RP.P10 — Measure the new renderer against the original base.**
   Previous controlled results describe the earlier JavaScript bundle.
   Use one manual comparison on the new production build against `dd66015`.
   For each of six workloads at 1× and 4×, use the workflow's default forty
@@ -665,6 +667,17 @@ evidence cache. No repeat, pooling or production change followed.
   comparison. A failed pre-control skips its comparison. Even the previous
   eighty-pair study left some cases unresolved. Retain all outcomes without
   pooling or automatic repeats. Completion certification remains separate.
+
+  [Run 50925430324](https://github.com/mirafold/mirafold/actions/runs/50925430324)
+  on `35669ef` completed. All nine measured comparisons passed both controls
+  and the original streaming limits. Tools at 1× and code/table and history
+  at 4× failed initial control precision, so those comparisons were skipped.
+  The 4× long-response median fell from 56.191 to 13.420 ms. Its separate
+  completion p99 increased 3.437 ms with forty observations per side.
+  [Full results](docs/RESPONSE-PRESENTATION-STREAMING.md#controlled-comparison-with-the-original-base)
+  include both archives, covering all 120,000 updates and 2,400 completions.
+  All functional checks passed. Overall performance acceptance remains open.
+  No further collection, merge or production deployment is scheduled.
 
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 

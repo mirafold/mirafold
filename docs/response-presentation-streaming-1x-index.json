@@ -1,0 +1,137 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-streaming-1x-measurements.json.gz",
+  "archiveSha256": "0b41deff30e69671e539b126440c6dc32abf62814465771495de05744c1869d0",
+  "archiveBytes": 1388841,
+  "uncompressedBytes": 4613793,
+  "scope": "Streaming Markdown on 35669ef against dd66015 at 1×. Forty independent browser pairs per block. Each workload keeps its own controls, measurements and outcome. Completion is diagnostic only.",
+  "streamingObservations": 64000,
+  "completionObservations": 1280,
+  "fullFeatureAcceptanceEstablished": false,
+  "completionAccepted": false,
+  "outcomes": {
+    "prose": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "code-table": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "long-row": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "history": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "tools": {
+      "study": "comparison",
+      "outcome": "comparison not measured: control or setup insufficient",
+      "passed": false,
+      "calibrationPassed": false,
+      "comparisonAccepted": false,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "failure",
+        "COMPARISON_MEASURE": "skipped",
+        "COMPARISON_ANALYSIS": "skipped",
+        "AFTER_MEASURE": "skipped",
+        "AFTER_ANALYSIS": "skipped"
+      },
+      "completionAccepted": false
+    },
+    "paintings": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    }
+  },
+  "conditions": [
+    "streaming-1x-prose-before",
+    "streaming-1x-prose-comparison",
+    "streaming-1x-prose-after",
+    "streaming-1x-code-table-before",
+    "streaming-1x-code-table-comparison",
+    "streaming-1x-code-table-after",
+    "streaming-1x-long-row-before",
+    "streaming-1x-long-row-comparison",
+    "streaming-1x-long-row-after",
+    "streaming-1x-history-before",
+    "streaming-1x-history-comparison",
+    "streaming-1x-history-after",
+    "streaming-1x-tools-before",
+    "streaming-1x-paintings-before",
+    "streaming-1x-paintings-comparison",
+    "streaming-1x-paintings-after"
+  ],
+  "fullTraceArchivePathBase": "Relative to this index file in docs/",
+  "fullTraceArchives": [
+    "../../.cache/core-response-presentation-evidence/50925430324-prose-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50925430324-code-table-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50925430324-long-row-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50925430324-history-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50925430324-tools-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50925430324-paintings-1x.zip"
+  ]
+}

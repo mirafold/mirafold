@@ -1,9 +1,10 @@
 # Reducing repeated Markdown work during streaming
 
-The comparison here isolates the renderer change. Both sides have the six-level
-styling. The earlier [controlled study](RESPONSE-PRESENTATION-CONTROLLED.md)
-compared the styling build with `next`. Neither those results nor the small
-local samples below certify the new build against `next`.
+The [controlled comparison](#controlled-comparison-with-the-original-base)
+supports the streaming budget in nine of twelve conditions. The local
+diagnostics below isolate the renderer change with the same six-level
+styling on both sides. The [earlier study](RESPONSE-PRESENTATION-CONTROLLED.md)
+covered the styling build before this optimization.
 
 ## What was repeated
 
@@ -73,9 +74,10 @@ diagnostics, selection, focus, code copy and mounted node identity.
 ## Local browser measurements
 
 Chrome 159.0.8154.112 on Linux, Intel Core i5-8350U. The production browser
-driver used four fresh browser pairs per condition, one per combination of
-page creation and measurement order, one warmup per side, then fifty measured
-updates and one separate completion. Each condition has 200 streaming
+driver used four fresh browser instances per condition, each with one page
+per build. Each instance covered a different combination of page creation
+and measurement order. Each page had one warmup, fifty measured updates
+and one separate completion. Each condition has 200 streaming
 observations and four completions per build. Times are milliseconds of
 recorded main-thread work inside update windows. They do not measure network
 or model time. The 4× setting is Chrome CPU throttling.
@@ -143,3 +145,81 @@ The [Phase RP plan](../PLAN.md) keeps the separate comparison with the
 original `next` base. That comparison requires an identical-build control
 before and after each measurement. Local times do not transfer between
 machines, and a faster overall median cannot clear a slower individual batch.
+
+## Controlled comparison with the original base
+
+[Run 50925430324](https://github.com/mirafold/mirafold/actions/runs/50925430324)
+measured the full draft at `35669ef` against `next` at `dd66015`.
+The candidate JavaScript and CSS hashes match the final local build.
+The hosted browser was Chrome 158.0.8127.88. Each of twelve jobs had its
+own runner. Each measurement block used forty fresh browser instances with
+two pages each, three warmups per side and fifty streaming updates per side.
+Page creation order and measurement order were balanced independently.
+The uncertainty analysis resampled whole pairs within each combination of orders.
+
+**Nine of twelve conditions support the streaming budget.** All nine that
+reached comparison passed the original work, frame and uncertainty checks
+and both surrounding identical-build checks. Work per update fell at the
+median, p95 and p99 in each comparison. Times are milliseconds. Differences
+are draft minus base. The worst batch column uses the largest difference
+between the two medians for any one update.
+
+| Condition | Median before → after | p95 change | p99 change | 95% interval for p99 change | Worst batch change | Completion median change |
+|---|---:|---:|---:|---:|---:|---:|
+| Code and tables 1× | 16.163 → 8.085 | -15.449 | -26.519 | [-28.964, -24.924] | -1.859 | +0.307 |
+| Conversation history 1× | 9.768 → 6.763 | -2.155 | -5.892 | [-7.281, -5.192] | -1.767 | -0.083 |
+| Long response 1× | 9.278 → 3.652 | -10.292 | -13.156 | [-14.499, -9.890] | -4.272 | +0.237 |
+| Structured cards 1× | 4.413 → 2.640 | -2.480 | -2.703 | [-2.880, -2.496] | +0.063 | +0.067 |
+| Prose 1× | 3.570 → 2.386 | -1.640 | -1.910 | [-2.051, -1.606] | -0.268 | +0.014 |
+| Long response 4× | 56.191 → 13.420 | -57.024 | -79.438 | [-81.457, -76.494] | -33.925 | +0.931 |
+| Structured cards 4× | 17.929 → 11.136 | -10.335 | -11.182 | [-11.837, -10.656] | -0.691 | +0.095 |
+| Prose 4× | 23.713 → 15.646 | -11.982 | -14.008 | [-15.024, -12.404] | -2.025 | +0.658 |
+| Tool activity 4× | 22.869 → 18.078 | -6.622 | -11.356 | [-14.054, -9.021] | -3.191 | -1.758 |
+
+Three initial controls failed the precision check on identical copies of
+the draft. Their work and frame checks passed in both directions. Their
+p99 intervals extended outside the required range of −3 to +3 ms.
+
+| Condition | Identical-build p99 difference | 95% interval |
+|---|---:|---:|
+| Tool activity 1× | -0.079 | [-3.013, +0.394] |
+| Code and tables 4× | +1.655 | [-1.060, +6.871] |
+| Conversation history 4× | -1.522 | [-4.545, +1.413] |
+
+These jobs skipped their comparisons. The workflow therefore failed overall.
+A previous result for the same workload with different assets cannot fill
+these gaps. No repeat or pooling was performed. The hosted code/table 1×
+comparison passed against `next`. The local 1× code/table increase against
+the earlier styled build remains a separate observation on another machine.
+
+**Completion remains uncertified.** Each comparison has only forty completion
+observations per side. The 4× long-response completion median rose from
+15.560 to 16.491 ms. Its p95 difference was +2.737 ms, and its p99 difference
+was +3.437 ms (19.370 to 22.807 ms). With forty observations, p99 selects
+the maximum. This exceeds 3 ms in the recorded sample and cannot resolve
+a 1,000-observation tail requirement. The local and hosted comparisons
+have different baselines and do not isolate a cause for completion variation.
+
+### Retained evidence
+
+The normal-speed archive contains 64,000 streaming observations and 1,280
+completions. The 4× archive contains 56,000 and 1,120 respectively. These
+counts include every measured control, including the failures. All twelve
+full trace ZIPs are retained locally with verified GitHub sizes and checksums.
+Replaying the 2,400 measured Chrome traces locally reproduced all thirty
+analysis reports byte for byte, including the three failed controls.
+
+| Rate | Index and outcomes | Measurements | Numerical reproduction |
+|---|---|---|---|
+| 1× | [Index](response-presentation-streaming-1x-index.json) | [Compressed archive](response-presentation-streaming-1x-measurements.json.gz) | [Report](response-presentation-streaming-1x-reanalysis.json) |
+| 4× | [Index](response-presentation-streaming-4x-index.json) | [Compressed archive](response-presentation-streaming-4x-measurements.json.gz) | [Report](response-presentation-streaming-4x-reanalysis.json) |
+
+The compact archives include both directions of the controls, pair records,
+per-update measurements, source hashes and original outcomes. The numerical
+reproduction reports cover the forward direction only. A forward numerical
+pass alone cannot establish control precision.
+
+[Functional CI](https://github.com/mirafold/mirafold/actions/runs/50925402983)
+passed 1,538 unit, 199 integration, 178 browser and 11 cross-browser and
+visual cases. [Agent compatibility](https://github.com/mirafold/mirafold/actions/runs/50925402930)
+passed seven cases. PR #136 remains a draft.
