@@ -1,6 +1,6 @@
 /* ---- Tool calls ---------------------------------------------
-   Terminal-style records of what the agent actually did: one dim monospace
-   row per call, collapsed by default; errors arrive expanded. Negative
+   Records of what the agent actually did: UI labels around monospace
+   commands and output, collapsed by default; errors arrive expanded. Negative
    margins tighten consecutive rows against the zone's 14px gap so a run of
    tool calls reads as one burst of activity. */
 
@@ -20,8 +20,8 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
   color: var(--fg-dim);
 }
 
@@ -65,6 +65,7 @@ button.response-disclosure-label:focus-visible {
 
 .tool-detail {
   unicode-bidi: isolate;
+  font-family: var(--font-mono);
   color: var(--fg-dimmer);
   white-space: nowrap;
   overflow: hidden;
@@ -221,8 +222,8 @@ button.response-disclosure-label:focus-visible {
   border: 1px solid var(--border-mid);
   border-left: 2px solid var(--border-hover);
   border-radius: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.8em;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
 }
 
 .subagent-deck-head {
@@ -413,7 +414,7 @@ button.response-disclosure-label:focus-visible {
   background: transparent;
   border: 0;
   border-radius: 5px;
-  font: 0.82em/1.4 var(--font-mono);
+  font: 0.875rem/1.4 var(--font-ui);
   text-align: left;
   cursor: pointer;
   min-height: 28px;
@@ -465,8 +466,8 @@ button.response-disclosure-label:focus-visible {
 .tool-activity-narration {
   margin: 2px 4px;
   padding: 2px 0;
-  font-family: var(--font-mono);
-  font-size: 0.82em;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--fg-dim);
   white-space: pre-wrap;
@@ -553,6 +554,8 @@ button.response-disclosure-label:focus-visible {
 /* A group's row: the engine-classified summary plus the paths and queries
    it named, dim and ellipsized. */
 .tool-activity-targets {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

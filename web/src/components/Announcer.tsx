@@ -27,9 +27,19 @@ export function speechFromMarkdown(md: string): string {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const out: string[] = [];
   let inFence = false;
+  const fence = /^\s*(```|~~~)/;
+  const divider = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/;
+  const rule = /^\s*([-*_])(\s*\1){2,}\s*$/;
+  const heading = /^\s{0,3}#{1,6}\s+/;
+  const quote = /^\s*>+\s?/;
+  const task = /^(\s*)[-*+]\s+\[[ xX]\]\s+/;
+  const bullet = /^(\s*)[-*+]\s+/;
+  const ordered = /^(\s*)\d+[.)]\s+/;
+  const pipe = /\s*\|\s*/g;
+  const outerComma = /^,\s*|,\s*$/g;
   for (const raw of lines) {
     let line = raw;
-    if (/^\s*(```|~~~)/.test(line)) {
+    if (fence.test(line)) {
       inFence = !inFence; // drop the fence marker itself, keep the code lines
       continue;
     }
@@ -38,15 +48,15 @@ export function speechFromMarkdown(md: string): string {
       continue;
     }
     // A table separator row (|---|:--:|) carries no words — drop it whole.
-    if (/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(line)) continue;
+    if (divider.test(line)) continue;
     // A horizontal rule is decoration.
-    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) continue;
-    line = line.replace(/^\s{0,3}#{1,6}\s+/, ""); // heading markers
-    line = line.replace(/^\s*>+\s?/, ""); // blockquote markers
-    line = line.replace(/^(\s*)[-*+]\s+\[[ xX]\]\s+/, "$1"); // task checkboxes
-    line = line.replace(/^(\s*)[-*+]\s+/, "$1"); // bullet markers
-    line = line.replace(/^(\s*)\d+[.)]\s+/, "$1"); // ordered markers
-    line = line.replace(/\s*\|\s*/g, ", ").replace(/^,\s*|,\s*$/g, ""); // table cells
+    if (rule.test(line)) continue;
+    line = line.replace(heading, ""); // heading markers
+    line = line.replace(quote, ""); // blockquote markers
+    line = line.replace(task, "$1"); // task checkboxes
+    line = line.replace(bullet, "$1"); // bullet markers
+    line = line.replace(ordered, "$1"); // ordered markers
+    line = line.replace(pipe, ", ").replace(outerComma, ""); // table cells
     out.push(line);
   }
   return (

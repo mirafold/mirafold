@@ -224,6 +224,47 @@ tool activity, errors, and shell boundaries visible. The output zone delegates
 structured content to [`web/src/registry/`](../web/src/registry/) and arbitrary
 HTML to the sandboxed [`Artifact`](../web/src/components/Artifact.tsx) host.
 
+#### Response presentation (Phase RP)
+
+The transparent response document uses a 44rem reading measure and a 1160px
+maximum technical measure, both limited by the available output width.
+The reading length is independent of each child's font size: headings,
+paragraphs, and text paintings align without a heading's `ch` unit widening
+its column. Direct Markdown code fences and tables can use the technical
+measure; nested content stays within its list, quote, or component. CSS
+sets these widths without reparenting nodes or reparsing the response.
+
+Ordinary submitted requests use proportional text in a neutral band, retain
+literal whitespace, and keep their input-navigation controls. Bang commands
+retain their command treatment. Headings establish hierarchy through type
+and spacing; actual Markdown rules and quotes preserve their own meaning.
+Activity labels use UI type while commands, paths, and raw output retain
+monospace. Existing Show/Hide behavior and persisted choices are unchanged.
+
+Output entries and paintings appear without decorative arrival fades or
+slides. Live-state indicators and interaction feedback remain.
+
+For a growing assistant row, [streaming-markdown.ts](../web/src/transcript/streaming-markdown.ts)
+wraps the existing ReactMarkdown parser. It retains one parsed prefix per
+transcript, ending after a top-level paragraph, heading or table followed
+by a blank line. It compares the exact source before reusing any nodes,
+parses the suffix with the same GFM parser and restores its document
+positions. Possible reference definitions or footnotes, carriage returns,
+byte order marks and inputs over 65,536 UTF-16 code units use a full parse.
+The ordinary HTML conversion, URL policy, workspace links and React tree
+still apply to the entire row on each render.
+
+The syntax highlighter reuses tokens for top-level fences only when position
+in the tree, language and full code text match the preceding render.
+Changed and nested fences still run through the highlighter. Oversized
+sources bypass both caches. Session changes replace the caches. Neither
+cache introduces a delay or a separate completion pass.
+
+Pin-dock layout and the sandbox frame remain independent. The design
+and performance acceptance criteria are in
+[`RESPONSE-PRESENTATION.md`](RESPONSE-PRESENTATION.md); verification status
+is recorded in `PLAN.md`.
+
 #### The compact transcript (Phase TF, 2026-09-15)
 
 The projection in

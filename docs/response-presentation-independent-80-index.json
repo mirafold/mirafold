@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-independent-80-measurements.json.gz",
+  "archiveSha256": "54b4f123b19535a2d2be9146320d60335680fdfacf91d31176c04041cd373d34",
+  "archiveBytes": 204821,
+  "uncompressedBytes": 571273,
+  "scope": "Independent browser-pair studies with exact retained analyses, metadata and samples. Failed controls and skipped comparisons remain explicit; completion is diagnostic.",
+  "streamingObservations": 8000,
+  "completionObservations": 160,
+  "fullFeatureAcceptanceEstablished": false,
+  "completionAccepted": false,
+  "outcomes": {
+    "long-row": {
+      "study": "calibration",
+      "outcome": "calibration passed; comparison not requested",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": false,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "skipped",
+        "COMPARISON_ANALYSIS": "skipped",
+        "AFTER_MEASURE": "skipped",
+        "AFTER_ANALYSIS": "skipped"
+      },
+      "completionAccepted": false
+    }
+  },
+  "conditions": [
+    "independent-80-long-row-before"
+  ],
+  "fullTraceArchivePathBase": "Relative to this index file in docs/",
+  "fullTraceArchives": [
+    "../../.cache/core-response-presentation-evidence/50712595331-long-row-4x.zip"
+  ]
+}

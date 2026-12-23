@@ -1,5 +1,820 @@
 # Mirafold — Build Plan
 
+## Phase RP — Opinionated response presentation (active, December 2026)
+
+Kyle authorized the entire agreed feature on a new branch from `next`,
+including autonomous implementation and verification. Branch
+`feature/response-presentation` starts at `dd66015`. Execute all four Steps
+under that authorization; the earlier planning-only boundary is superseded.
+The target remains restrained presentation with no noticeable rendering
+delay beyond a few milliseconds. Production deployment remains later.
+
+**Latest status.** All twelve streaming conditions now pass across two
+studies on identical production assets. The [completion study](docs/RESPONSE-PRESENTATION-FOLLOWUP.md)
+passed five cases. Two normal-speed p99 increases exceed 3 ms and five
+comparisons were skipped after identical-build checks failed. Keep PR #136
+in draft. No merge or release.
+
+**Earlier December 21 status.** The six-level design and functional verification are
+complete. PR #136 remains draft. The [original controlled comparisons](docs/RESPONSE-PRESENTATION-CONTROLLED.md)
+support the streaming budget in eight of twelve conditions. Identical-build
+variation prevented comparison of prose at 1× and code/table at both rates.
+The 4× long-response comparison missed the p99 precision requirement.
+Completion latency remains uncertified. Keep the original thresholds and
+all results, including [earlier fixed-page findings](docs/RESPONSE-PRESENTATION-RESULTS.md).
+The [streaming optimization](docs/RESPONSE-PRESENTATION-STREAMING.md) reduces
+repeated Markdown work. Local streaming medians and p99 fell in all six
+diagnostics, with a code/table batch above the 5 ms limit and higher
+normal-speed completion medians. In the subsequent [hosted comparison](docs/RESPONSE-PRESENTATION-STREAMING.md#controlled-comparison-with-the-original-base)
+against `next`, nine of twelve conditions passed, three were skipped after
+imprecise controls, and completion remains uncertified.
+
+**Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
+four. Keep the existing proposed visual direction and make it a complete,
+coherent improvement for regular use. The familiar shell, controls, and
+workflow remain; a later eight is a separate decision after using six, not
+the next automatic Step. This revision refines execution and acceptance,
+not the size of the redesign.
+
+The detailed intent, verified starting state, visual decisions, file scope,
+performance method, and acceptance matrix live in
+[docs/RESPONSE-PRESENTATION.md](docs/RESPONSE-PRESENTATION.md).
+Investigation used local and remote `next` at
+`dd66015a2ca5b2f4280ade932bb20d13c1048cdd`. An unchanged production build was
+observed in Chrome with four mock scenarios at desktop and phone widths.
+Existing body prose is already proportional and measured; the proposed
+improvement is coherent composition across Markdown, paintings, requests,
+and activity. That investigation did not measure per-update performance;
+the implementation validation below records the subsequent measurements.
+
+Authorized executable scope: response typography, spacing and widths, ordinary
+request styling, activity typography, component framing, and decorative
+arrival motion. Tests will deliberately revise old decorative assertions
+while preserving functional checks. Reuse existing representative
+fixtures; add only uncovered cases and a narrow browser performance driver
+using existing tooling. Agent execution, protocol, content/order,
+projection, mounted identity,
+disclosure behavior, permissions, pinning, and sandbox trust remain
+behaviorally unchanged. No dependency or additional model work is planned.
+
+This is an oversized phase split into four single-pass Steps. All four are
+authorized on `feature/response-presentation` from freshly synchronized
+`next`; finish this branch before opening another.
+
+- [ ] **RP.1 — Freeze the comparison and performance gate.** Goal: make
+  beauty, restraint, and the few-millisecond budget reviewable. Build the
+  content matrix from existing mock scenarios and a test-only browser
+  timing driver. Correct screenshot font normalization before baseline
+  capture so it preserves real proportional/monospace roles on both builds;
+  record the starting commit, real screenshots, computed styles, density,
+  and production-mode baseline. Use the same measurement setup and
+  dependency versions for the baseline and candidate. Files: existing
+  mock/browser harness, `server/testing/ui/visual-snapshot.ts`, new
+  `server/testing/fixtures/response-presentation.ts` only for uncovered cases,
+  proposed `scripts/check-response-presentation-performance.ts`, and this
+  proposal.
+  Done when short/long prose, Markdown/painting code and tables, mixed live
+  activity, failures, and long-history cases have reproducible evidence,
+  the driver separates queue wait and scripting/style/layout/paint work,
+  and its unchanged control establishes measurement noise. No presentation
+  change in this
+  Step. Static screenshot settings must not disable motion or replace
+  fonts in timed runs. Do not claim the timing target already passes.
+- [ ] **RP.2 — Compose ordinary responses.** Goal: improve everyday answers
+  without requiring richer agent output. Build the proposed heading and
+  spacing hierarchy, neutral proportional submitted-request treatment,
+  and consistent prose/rich widths for Markdown code and tables. Keep
+  short answers compact, exact content intact, and actual commands
+  distinct. Use one body-derived prose measure; preserve limits for nested
+  Markdown. Keep requests literal and their navigation usable after glyph
+  removal. Files: transcript/phone styles, minimal existing presentation
+  hooks, document/browser assertions, and relevant snapshots.
+  Done when desktop/phone before-and-after views show the intended change,
+  headings/code/copy/links/input navigation/overflow remain correct,
+  medium-length content stays within the 15% height-growth guard, and
+  the scoped performance comparison stays inside the proposal's budget.
+- [ ] **RP.3 — Align paintings and supporting activity.** Goal: make the
+  complete output zone read as one designed document. Build consistent
+  widths, headers, borders, and padding for related content, use UI type
+  for natural-language activity, and remove decorative arrival motion
+  from this scope. Preserve technical strings, failures, source
+  attribution, Show/Hide behavior, controls, and sandbox/pin boundaries.
+  Files: registry/tool/polish styles, narrow artifact overrides if needed,
+  and relevant browser tests. Done when the complete content matrix works
+  in dark/light and with side surfaces/pins, actions and mounted identity
+  survive streaming/replay, first/mid/final response states read coherently,
+  reading earlier output is not interrupted, and focused timing comparisons
+  remain within budget. Quiet styling must not obscure errors or decisions.
+- [ ] **RP.4 — Verify the whole design and prepare review.** Goal: prove
+  visual improvement without a fidelity or performance regression. Build
+  the final cross-theme/browser evidence, update the live-document and
+  architecture contracts, and simplify any styling that exceeds the
+  budget. Files: remaining browser/visual assertions and snapshots,
+  performance records, and presentation docs. Done when functional,
+  accessibility, responsive, visual, and production browser-timing gates
+  pass; an ordinary explanation, code review, and tool-heavy session show
+  the intended improvement in complete before/after views; typecheck/build
+  and required CI pass; and a signed-off PR to `next` has received review.
+  Map coverage to existing suites, adding only meaningful missing checks.
+  Report source, test, and doc changes separately. Stop at the agreed six;
+  a more ambitious restyle is not an unfinished item in this phase.
+  PR readiness is not merge approval; production deployment remains later.
+
+Proposed timing gate: at most 3ms incremental browser presentation work at
+median/p95/p99 on recorded reference conditions; any reproducible added
+cost above 5ms fails. Apply the budget per scenario and recorded condition,
+including the throttled run; do not average away a failing case. Count
+actual content-changing batches and verify equivalent rendered work.
+No extra scheduled frame or formatting wait. Report worst observations
+and measurement noise; do not claim a universal device guarantee or
+mistake animation duration for CPU
+time. Full criteria and limitations are in the proposal.
+
+Planning record, December 19: only this plan, the new presentation proposal,
+and coordination status were changed. No product code, configuration,
+tests, dependencies, or branch state were changed for the redesign.
+Refined after Kyle selected six: fixed the stylistic finish line, moved
+font normalization before baseline capture, specified realistic-use and
+density checks, and made fixture reuse and the bounded comparison method
+explicit. Implementation was unstarted at the time of that planning record.
+
+Implementation record, December 20: the agreed presentation is implemented.
+Production changes comprise five stylesheets and removal of the ordinary
+request's decorative glyph; no runtime dependency, rendering scheduler,
+protocol, projection, or agent execution change was added. The 44rem prose
+measure aligns headings and text paintings while allowing direct Markdown
+code/tables to share the 1160px technical maximum. Ordinary requests and
+activity labels use proportional type; technical strings retain monospace.
+
+Typecheck and production build pass. The permitted unit run passes 1,378
+cases; four new timing-analysis cases also pass. Ten dotenv-related or
+repository-inspection unit files remain excluded locally. Forty-five
+relevant browser cases pass across document composition, native paintings,
+disclosures, follow-tail, input navigation, phone behavior, transcript
+fidelity, and workspace links. The new two presentation cases and the
+adjusted phone-navigation fixture pass three consecutive unchanged runs.
+Chromium, Firefox, and WebKit pass the existing browser matrix; all eight
+visual cases pass against nine inspected updated PNGs. The isolated
+integration run recorded 154 passing cases before SIGTERM interrupted it;
+the unfinished filesystem-watch file and remaining files pass all 25 cases
+in a separate run (one case overlaps). Two dotenv-related integration files
+were excluded locally. No product fix was inferred from that interruption.
+
+Fixed-content before/after measurements preserve exact text and stay within
+the 15% content-height guard: desktop explanation +2.26%, review +4.97%;
+phone explanation -1.37% to -1.42%, review -0.33% to -0.36%. The corrected
+font normalization preserves proportional and monospace roles. System-font
+and normalized screenshots were inspected for full responses and activity.
+
+Test review proved and repaired a hidden-error assertion gap, verified the
+budget gate rejects forced success, and corrected the phone fixture's
+scrollback premise: six compact turns provided only 83px of scroll range,
+so eight turns are needed for its unchanged earlier-response assertions.
+Independent review also required a separate frame-scheduling gate; first
+and last mutation frame counts now participate in failure status. The final
+independent follow-up found no further blocking test issues. Streaming
+timings exclude `turn_end`; completion fidelity is checked separately by
+source inspection and the document/transcript tests.
+
+All twelve initial timing conditions and the bounded confirmations are
+complete. Unthrottled long prose passes after sixty matched pairs; its p99
+difference is -0.943ms with uncertainty upper bound +1.899ms. Mixed paintings
+pass after forty pairs, with p99 +0.302ms and upper bound +2.669ms. All other
+unthrottled numerical gates pass, although code/table tail precision remains
+unresolved. At 4×, prose, history, and tools pass numerically; tools' p99
+precision remains unresolved. Long prose, code/tables, and paintings fail
+the 4× tail gate. First/last mutation-frame percentile gates pass, but one
+4× code/table candidate update takes two frames where its baseline samples
+take one; the outlier and its unverified cause remain in the record.
+
+The fixed 4× long-prose confirmation still fails. Pooling its two complete
+blocks gives median/p95/p99 differences +0.851/+2.296/+37.015ms, with p99
+uncertainty spanning -0.484 to +93.832ms. The matching unchanged-build control
+also triggers the selected per-batch alert and cannot resolve the tail budget.
+Thread-clock diagnosis shows waiting within individual outliers but does not
+establish the cause of the population difference or clear the candidate.
+No speculative product edit or weaker threshold was introduced. Repeating
+the same matrix until it passes is not the next step.
+
+The [validation record](docs/RESPONSE-PRESENTATION-RESULTS.md),
+[measurement index](docs/response-presentation-measurements.json), and
+compressed raw measurements preserve original failures, independent
+confirmations, controls, uncertainty, build identities, and limitations.
+The extra seven-theme screenshot/overflow/accessibility review passes.
+The phase remains unchecked because its performance requirement is unmet.
+
+CI on `a19b1693c45c9c015163f122a781bef110e0f67a` is fully green:
+[CI run 50649188466](https://github.com/mirafold/mirafold/actions/runs/50649188466)
+passes 1,516 unit, 199 integration, 174 browser, and 11 browser/visual cases,
+plus typecheck, production builds, consumer package checks, and notices.
+Agent compatibility and DCO also pass. Automated review completed without
+findings on the same commit. CI exposed one additional obsolete composer
+glyph assertion; the correction preserves all input behavior checks and
+passes locally as well. [PR #136](https://github.com/mirafold/mirafold/pull/136)
+remains draft for performance acceptance. No merge or production deployment
+occurred.
+
+### RP hardening pass — authorized December 20
+
+Kyle requested the focused follow-up audit on the existing branch. Modify
+the timing helper/driver and their tests; create repository-owned saved-data
+analysis tooling and targeted rendered security checks where existing tests
+do not protect the observed class. Update this plan and validation record.
+Production behavior, dependencies, the styling target, and the 3ms/5ms
+budgets stay unchanged unless a demonstrated cause justifies a scoped fix.
+
+- [x] **RP.H1 — Audit measurement and preserve reproducibility.** Prove the
+  rare-frame gap, make it require review, time completion separately, and
+  recalculate the archived comparisons from repository-owned tooling.
+- [x] **RP.H2 — Diagnose the remaining performance findings.** Inspect the
+  retained traces and use bounded, declared diagnostic comparisons. Preserve
+  failures and controls; do not repeat the original matrix until it passes
+  or replace the elapsed-work requirement with a different clock.
+- [x] **RP.H3 — Verify security and tests, then obtain cold review.** Exercise
+  hostile Markdown through the real renderer, falsify the relevant guards,
+  check the changed files' publishing/CI/dependency exposure, run the required
+  checks, and have a fresh reviewer examine the completed changes. Keep the
+  PR draft if any performance requirement remains unresolved.
+
+Starting evidence: HEAD `04f2fa1` has green full CI and code review. The
+focused timing/Markdown baseline passes 18 tests. A direct probe shows the
+existing frame gate returns true for 999 one-frame updates and one two-frame
+update against 1,000 one-frame baseline updates. The recorded code/table 4×
+outlier is run 11, batch 21: its DOM commit occurs 200.323ms after dispatch,
+after two observed animation frames. Its cause is not yet established.
+
+December 20 hardening status: H1 and the bounded investigation in H2 are
+complete in source commit `7161510`. The frame gate now detects the rare
+outlier; completion has a separate diagnostic interval; content comparisons
+preserve literal glyphs; and repository-owned analysis reproduces the saved
+point estimates. Four fixed stylesheet-isolation diagnostics retain 3,200
+streaming updates and 64 completions. Their uncertainty remains too broad
+to attribute a specific CSS cost or satisfy acceptance. H2's diagnostic work
+is complete, not the performance requirement; RP.1–RP.4 remain unchecked.
+The [hardening record](docs/RESPONSE-PRESENTATION-HARDENING.md) retains the
+findings, falsification evidence, diagnostic limits, and remaining work.
+H3 is complete: focused tests, source cold review, final evidence/documentation
+review, and automated review pass. [Full CI on `7161510`](https://github.com/mirafold/mirafold/actions/runs/50672473230)
+passes 1,521 unit, 199 integration, 177 browser, and 11 cross-browser/visual
+cases, plus typecheck, builds, package-consumer checks, and notices. Agent
+compatibility and DCO pass. The five presentation browser cases passed three
+unchanged local runs; deliberate mutations demonstrated the repaired tests
+catch their named failures. The dependency audit reports zero advisories
+across 481 dependencies. No production optimization, dependency change,
+merge, or production deployment was made in this pass. PR #136 stays draft
+until the original performance acceptance requirements are satisfied.
+
+### RP performance investigation — authorized December 20, 23:09 UTC
+
+Kyle requested the next work needed to establish a trustworthy performance
+comparison. Starting state is `c2afa65`, with green functional CI and the
+unresolved findings above. The existing production browser driver and both
+isolated builds remain available. Reported host load is now 0.77 on eight
+logical CPUs, versus 13.49 during the previous diagnostic; this observation
+does not itself establish adequate timing precision.
+
+- [x] **RP.P1 — Characterize the environment and investigate timing.** Begin
+  with an unchanged candidate/candidate long-response control at 4× CPU
+  throttling: three warmups, twenty matched pairs, fifty updates per run,
+  all traces retained, followed by the existing whole-run uncertainty
+  analysis. For identical builds require both comparison directions to pass
+  the unchanged 3ms/5ms work and frame gates, with all three uncertainty
+  intervals contained in [-3ms, +3ms], before using this environment for an
+  acceptance comparison. This prevents a large negative control difference
+  from being mistaken for precision. Retain failures. If the control is sufficiently
+  precise, compare `next` and candidate on the affected conditions, with
+  matched controls and completion recorded separately. If it is not,
+  diagnose the measured variation and evaluate a distinct, justified setup;
+  do not repeat runs until one passes. Change production code only after
+  observing a cause, then verify the class and obtain independent review.
+  Save the plan, measurements, analysis, conclusions, and any remaining
+  limitation. No merge or production deployment is part of this step.
+
+Initial file boundary: update this plan and the evidence documents; create
+new retained measurement records. The first control uses the existing
+benchmark without executable changes. Any later instrumentation or product
+change must be justified by an observed finding before it is made.
+
+The quiet local control completed all twenty pairs and failed: p50/p95/p99
+differences +0.201/+6.961/+8.555ms; p99 uncertainty [-41.417,+53.371]ms;
+matching one-frame summaries. Its two inspected largest scheduler callbacks
+also have large recorded thread durations, so scheduling delay alone is not
+an established explanation. No baseline/candidate comparison was run in
+that environment after calibration failed.
+
+The distinct second setup is an explicitly triggered GitHub Actions job on
+a fresh standard Ubuntu 24.04 runner. Scope is long-response at 1× and 4×,
+with an identical-build control before and after any attempted comparison,
+on the same runner and at the same rate. Builds and installs finish first.
+Freeze explicit baseline/head commits, retain every result, and record a
+blocked comparison as not measured. This creates a bounded opt-in workflow
+and a single-run analysis CLI, extends the existing analysis helper/tests
+for symmetric control checks, and adds the CLI to typecheck. It does not
+change product code, packages, or acceptance thresholds. Independent method
+review required the workload-matched surrounding controls and frozen commits.
+
+December 20 outcome: the bounded investigation is complete; acceptance is
+not. [Hosted run 50696746957](https://github.com/mirafold/mirafold/actions/runs/50696746957)
+collected the declared long-response controls at 1× and 4×. Both passed
+the original numerical/frame gates in both directions, but p99 intervals
+[-4.608,+6.940]ms and [-7.994,+3.939]ms exceed the ±3ms calibration limit.
+Both baseline/candidate comparisons were explicitly not measured. Together
+with the local control, the new archive retains 6,000 streaming observations
+and 120 separate completions. The [environment investigation record](docs/RESPONSE-PRESENTATION-ENVIRONMENT.md)
+contains the raw-data index, precise limits, and next-study cost projections.
+No product optimization was made. Benchmarking was paused after these two
+calibration experiments; applying the debugging stopping rule to them was
+too broad, as acknowledged to Kyle. He explicitly requested continuation.
+RP.1–RP.4 remain unchecked and PR #136
+remains draft. Source `0779ec3` has green full functional CI and automated
+review; the performance investigation correctly has a failed-calibration
+status. It must not be reported as all checks green.
+
+- [x] **RP.P2 — Increase calibration precision, then follow the evidence.**
+  Run one declared 100-pair long-response control at each of 1× and 4× on
+  fresh hosted runners, retaining three warmups and fifty updates per run.
+  This study is control-only: no automatic build comparison, no relaxed
+  threshold, and no reruns selected for a pass. Modify the existing opt-in
+  workflow and evidence documents; the initial study keeps production code
+  and the measurement driver behaviorally unchanged. Archive every result. If controls
+  establish precision, proceed to baseline/candidate comparisons with
+  surrounding controls. Otherwise diagnose the measurement variation and
+  correct its demonstrated cause. A confirmed product slowdown calls for
+  profiling and a narrow optimization; simplify a costly visual treatment
+  if needed to retain the design within budget. Neither more repetitions
+  alone nor calibration success establishes feature acceptance. Continue
+  under Kyle's existing authorization; no merge or deployment is included.
+
+During RP.P2, retained traces established a measurement defect: the named
+event whitelist omitted independent garbage collection, callback dispatch,
+and hit testing. Hosted 4× side 0/run 15/batch 5 records 35.073ms under the
+old metric but 61.740ms when all recorded main-thread complete scopes are
+clipped and unioned. This is an accounting defect, not attribution of a
+product regression. Timing version 2 counts all such scopes; its `script`
+field is residual main-thread work. These are elapsed durations, not literal
+CPU time. Marker uniqueness, phase and thread identity are checked.
+
+The new trace-recalculation CLI preserves originals, requires every measured
+trace, reproduces all legacy fields exactly, then derives version 2 totals
+and carries forward the browser's mutation-frame counts. The acceptance CLI
+refuses legacy totals. Historical reports stay intact; records lacking full
+traces cannot be silently converted. Thirteen focused tests pass, and an
+independent reviewer confirmed four deliberate regressions are caught.
+Product code, dependencies, rendering behavior and thresholds remain
+behaviorally unchanged. The 100-pair study retains full traces, so correcting
+its accounting does not require rerunning the browser.
+
+The 100-pair normal-speed control now passes under timing version 2:
+differences +0.154/-0.223/-0.756ms; whole-run intervals
+[+0.047,+0.238], [-0.706,+0.145], and [-1.410,-0.081]ms. Both directions
+pass the unchanged work/frame checks and precision limit. All recorded
+mutation-frame counts are one. These describe the fixed-instance samples;
+the sampling finding below prevents using this result for acceptance.
+
+- [ ] **RP.P3 — Compare the complete normal-speed workload set.** Run one
+  fixed comparison of `next` against the candidate for prose, long response,
+  history, code/table, tools, and paintings at 1×. Each fresh runner uses
+  timing version 2 and its own before/after identical-build controls, with
+  100 matched pairs, three warmups and fifty updates per block. A failed
+  pre-control skips that workload's comparison; every attempted comparison
+  retains its post-control. Keep every result, with no retry-for-pass or
+  threshold change. The long-response projection is about 48–51 minutes
+  for three blocks plus setup/analysis; six jobs run independently in
+  parallel, and other workloads may differ. Throttled and completion
+  acceptance remain separate. This is authorized continuation of the
+  presentation verification, not a merge or deployment.
+
+RP.P3 update: run `50705108616` was canceled during all six pre-controls,
+before any A/B step began. The completed 100-pair 4× control reveals a
+second measurement defect: every paired-run median difference is positive
+despite identical builds. Corrected pooled differences are
++11.189/+22.507/+23.550ms; p99 interval [+20.108,+27.359]ms. Build assignment
+was fixed to one persistent page/context, while surrounding controls used
+different browser instances. Repetition within that pair cannot estimate
+between-instance variation. The passing 1× numerical control therefore does
+not establish an unbiased comparison pair. Its historical result is retained,
+with that interpretation corrected; no styling acceptance follows.
+
+The independently reviewed replacement uses **forty independently launched
+browser pairs per block**, with three warmups per build inside every fresh
+pair and fifty measured updates per build. Shuffle one recorded schedule
+containing ten of each creation-order/measurement-order combination. Warmup
+order follows a balanced factor and alternates. Resample ten whole pairs
+within each of the four cells, preserving both builds and all updates, then
+recompute pooled quantiles. Refuse incomplete/unbalanced assignments or
+repeated browser process identities. The analysis CLI must reject the old
+fixed-page design for acceptance, including recalculated timing-version-2
+records. Fresh launches do not guarantee quiet host conditions; calibration
+remains mandatory. Thresholds and product code remain behaviorally unchanged.
+
+Implementation is complete in `presentation-sampling.ts`, the existing
+driver and analysis helpers/CLIs. A four-pair, five-update local diagnostic
+verified four browser and eight renderer identities; it cannot certify
+performance. Nineteen focused tests cover the timing and sampling rules,
+within-cell uncertainty and partial setup cleanup. Acceptance also requires
+full-trace retention and an exact match to the declared seeded shuffle.
+Independent review verified the archived original/corrected data and found
+the cleanup and test gaps addressed in this implementation. Six deliberate
+regressions fail the repaired suite, which passes after restoring source;
+typecheck and the post-extraction four-pair lifecycle smoke also pass. The new
+calibration index retains 20,000 new observations/400 completions plus the
+overlapping 24,000 corrected observations/480 completions, CPU profiles and
+canceled-job manifests. RP.P2's bounded study and diagnosis are complete;
+the feature's performance acceptance is not. Next run one declared
+40-pair control-only study at
+each rate on fresh hosted runners. The 100-pair runtimes project roughly
+25/33 minutes of timed runs before new-launch/setup overhead, not a precision
+guarantee. Only after calibrated evidence should normal or throttled
+comparisons resume. Interrupted controls and all original/corrected results
+remain evidence, never selected out to obtain a pass.
+
+The declared forty-pair calibration is running as `50708132884` on frozen
+source `5c6785e`, one long-response job at each rate. Automated PR review
+then found that the existing completion E2E invokes a one-run diagnostic,
+which the new unconditional four-cell schedule rejected before measurement.
+That exact failure was reproduced. Diagnostic mode now permits a partial
+shuffled schedule; acceptance still requires all four balanced cells. The
+unchanged targeted completion E2E passes, all twenty focused tests pass,
+and typecheck passes. The forty-pair study's accepted sampling path is
+behaviorally unchanged by this compatibility repair and continues; it is
+not restarted to seek a passing result.
+
+The forty-pair 1× control completed successfully on an Intel Xeon 6975P-C
+runner with the exact candidate assets, forty unique browser processes and
+eighty renderer identities. All eighty traces reproduce 4,080 saved windows
+(streaming plus separate completion); stratified analysis reproduces exactly.
+Median/p95/p99 differences are -0.010/-0.079/+0.137ms, with p99 interval
+[-0.597,+0.872]ms; both directional work/frame/precision checks pass. This
+supports proceeding to the declared six normal-speed comparisons, each with
+its own before/after controls and forty independent pairs per block. The
+`presentation-comparison-1x` label was applied to frozen head `29c1a29` for
+that single study; no styling acceptance follows from the control alone.
+The 4× calibration remains in progress. Full functional CI on `29c1a29`
+passes 1,532 unit, 199 integration, 177 browser and 11 cross-browser/visual
+cases, plus compatibility and automated review.
+
+The 4× forty-pair control also completed, with the same CPU model and browser
+but a separate runner. It fails only uncertainty: differences
+-0.054/-0.299/+0.560ms, p99 interval [-1.793,+3.337]ms. Both directional work
+and frame gates pass, all mutation-frame counts are one, and the complete
+trace/identity/analysis reproduction passes independent review. The new
+independent-pair archive retains all 8,000 streaming observations and 160
+completions from both controls. Full trace ZIPs are copied with verified
+checksums into the umbrella project's `.cache/core-response-presentation-evidence/`
+alongside the earlier hosted and local diagnostic archives.
+
+- [x] **RP.P4 — One larger independent 4× calibration.** Run one fresh,
+  fixed eighty-pair long-response control at 4×, twenty pairs per order cell,
+  with the same per-pair warmups, fifty updates, retained traces and unchanged
+  gates. Keep the failed forty-pair study separate; no pooling, favorable
+  subset, early stopping or automatic further calibration attempt. The
+  observed p99 interval half-width is 2.565ms; rough inverse-square-root
+  scaling suggests about 66 pairs for a 2ms half-width. Eighty allows some
+  margin, not a precision guarantee. The measured 26m14s forty-pair collection
+  projects 52m28s for eighty, roughly 55 minutes plus queueing. Modify only
+  the opt-in workflow's explicit CPU/pair dispatch choices and evidence/docs;
+  product source, sampler and thresholds remain behaviorally unchanged.
+  Independent review approved this bounded design. A passing control only
+  supports proceeding to separately controlled comparisons; it never certifies
+  the styling. The six normal-speed comparisons continue on frozen `29c1a29`
+  in run `50711366788`.
+
+RP.P4 was dispatched successfully with `cpu_rate=4`, `pairs=80` and
+`study=calibration` as run `50712595331`, on frozen source
+`b4e32fb00dc6d560841dfb912521605340078438`. It has one 4× long-response job.
+The direct dispatch works on this registered feature-branch workflow;
+no default-branch merge or additional label was needed. Independent review
+verified the final workflow choices, all 254 new source hashes, both control
+analyses and sixteen local trace ZIPs. Automated review of `b4e32fb` reported
+no major issues. Collection and the six normal-speed comparisons continue.
+
+Normal-speed run `50711366788`: history, paintings, long-row and tools
+passed their own pre-controls and began baseline/candidate collection.
+Prose and code/table completed their controls but failed only precision;
+both work/frame gates pass in both directions, and their A/B/post-control
+steps were explicitly skipped. Prose (AMD EPYC 9V45) records differences
+-0.015/-0.100/-2.443ms with p99 interval [-3.313,-0.638]ms, reverse upper
++3.316ms. Code/table (Intel Xeon 6973P-C) records +0.038/-0.040/+0.412ms,
+p99 interval [-3.347,+3.981]ms. These identical-build differences do not
+establish styling regressions. Both full trace artifacts are retained locally
+and are under independent review; no repeat of these failed controls has
+been started. The four comparisons and the declared eighty-pair 4× control
+continue.
+
+- [x] **RP.P5 — First diagnostic comparisons for skipped workloads.**
+  Run the existing driver locally at 1× for prose and code/table, as two
+  sequential invocations: twenty independently launched pairs per workload,
+  three warmups per side inside each pair, fifty updates and all traces.
+  Use explicit `--diagnostic` with exact frozen baseline/candidate assets.
+  This is the first A/B collection for these skipped workloads, not another
+  control attempt. No sampler/product change, stylesheet substitution,
+  pooling with hosted runs, or performance-acceptance claim is permitted.
+  Keep both complete results, favorable or unfavorable, and stop after these
+  two invocations. A corrective change still needs a demonstrated mechanism;
+  numerical differences alone do not identify one. Local load was 1.89 on
+  eight logical CPUs and 60-second CPU pressure 0.00% before preparation;
+  this helps collection but does not establish calibration. Driver/helper
+  bytes and actual built asset hashes match the frozen sources. Estimated
+  runtime is roughly thirteen minutes per workload before local-machine
+  variation. During each collection, avoid local builds, bulk archive
+  analysis and reviewer work; perform hosted-result validation between
+  invocations. Independent review approved this bounded diagnostic scope.
+
+RP.P5 prose finished all twenty pairs. Streaming differences are
+-0.070/-0.468/-0.614ms, all streaming mutation-frame counts one. These are local
+diagnostic estimates, not acceptance. Separate completion p95/p99 differences
+are +9.336ms from twenty observations per side, with candidate maximum
+16.859ms versus baseline 7.523ms. Independent trace review found garbage
+collection within that outlier, after the completion mutation; no
+presentation-induced allocation regression is established. Hosted
+normal-speed long-row, history, paintings and tools completed with passing
+before/after controls and passing comparisons. Prose and code/table remain
+unmeasured in that hosted study because their pre-controls failed precision.
+
+RP.P4 completed on AMD EPYC 7763: differences +0.461/-0.397/+0.502ms,
+p99 interval [-2.658,+2.715]ms, with both directional gates and precision
+passing. Independent review reproduced all 160 traces / 8,160 windows and
+the full analyses, verified eighty distinct browsers / 160 renderers and
+twenty pairs per order cell. Artifact `17404261883` has SHA-256
+`50fdc43470975c4b4157b479125f238e06d798613f0a420022f7d3b01db77dc0`
+and is retained in the local evidence cache. This validates that recorded
+control, not the styling or completion latency.
+
+- [x] **RP.P6 — One controlled throttled comparison study.** After verifying
+  the completed eighty-pair calibration's retained evidence, run one fresh
+  six-workload comparison at 4×, eighty independent pairs per block, twenty
+  per order cell, three warmups per side inside each pair and fifty updates.
+  Every workload must pass its own pre-control before A/B collection; every
+  attempted comparison must retain its post-control. Preserve all failed,
+  skipped and completed results; no automatic repeats or cross-study pooling.
+  The eighty-pair calibration took 67m39s, projecting 3h22m57s for three
+  blocks before setup/analysis. Increase only the manually selected
+  eighty-pair comparison job timeout from 180 to 240 minutes; leave other
+  jobs at 180. This is an execution allowance, not a change to performance
+  limits. Product source, driver, analysis and sample thresholds remain
+  behaviorally unchanged. Completion remains separately diagnostic.
+  Independent review approved this bounded scope and workflow change after
+  reproducing the larger calibration. YAML parsing and all nine timeout
+  selection combinations pass; no new functional suite is needed for this
+  execution-time allowance alone.
+
+RP.P6 dispatched successfully as run `50722142470` on frozen source
+`f1572da23bc57ce2c32704a2d7354f8ed0b3ec81`. All six cases are preparing or
+collecting their pre-controls. RP.P5 prose has been independently reproduced;
+the completion outlier contains garbage collection after the completion
+mutation, without evidence of a presentation-induced allocation regression.
+No product change follows. Full normal-speed trace and analysis reproduction
+completed, and independent review verified both new archives and the narrative
+record before the second local diagnostic starts. Both archive reanalyses
+reproduce their numerical summaries. Performance acceptance remains open.
+
+RP.P5 code/table completed its twenty pairs and independent trace review:
+differences -1.654/-2.877/-5.355ms, intervals [-2.273,-1.024], [-4.702,-1.185]
+and [-11.850,+2.337]ms. No recorded numerical, uncertainty-upper-bound or
+frame check fails; p99 improvement is not established. Completion differences
+are -0.335/+0.219/+0.219ms. The 4.477ms largest separate-batch median increase
+remains below the unchanged 5ms limit. Both declared local diagnostics are
+complete, their original traces retained locally, with no repeats scheduled.
+They do not replace the failed hosted controls or establish acceptance.
+
+- [x] **RP.P7 — Accurate archive-method descriptions.** Independent review
+  found that `scripts/analyze-response-presentation.ts` unconditionally says
+  original intervals came from historical Python draws, even for archives
+  produced and exactly reproduced by the current TypeScript implementation.
+  Replace only that generated explanation with method-neutral wording and
+  refresh affected derived reports. Preserve all numerical records, archived
+  inputs and acceptance decisions. Verify representative historical/current
+  archive CLI outputs and exact equality of every report field other than
+  the explanation, then cold-review the change. No new product feature,
+  sampling change, acceptance rule or benchmark collection is needed.
+
+RP.P7 passed fresh cold review. Both representative CLI checks reproduce their
+saved records; all seven existing derived reports preserve every other field.
+The isolated repository-required typecheck passes in 22.93s. Local diagnostic
+archive review verified all 135 source hashes, 138 ZIP members, both complete
+analyses and the GC diagnosis. Full CI on `de9abd8` passes 1,532 unit, 199
+integration, 177 browser and eleven cross-browser/visual cases, plus agent
+compatibility and automated review. The earlier `f1572da` CI was superseded
+and canceled by the next push, not reported as passed. RP.P6 was still
+running on its independently frozen `f1572da` source at that checkpoint.
+
+**RP.P6 completed December 21.** [Run 50722142470](https://github.com/mirafold/mirafold/actions/runs/50722142470)
+passed for prose, history, tools and paintings. Code/table compared identical
+builds only. Its p99 interval [-8.573,+6.021]ms exceeded the ±3ms control
+limit. Long response passed both controls and measured +0.896ms at p99.
+Its upper bound of +3.320ms exceeded the 3ms limit. The long-response
+completion p95 difference was +3.592ms with only eighty observations per
+side. No causal regression was established. The [4× archive](docs/response-presentation-controlled-4x-index.json)
+retains every outcome, 128,000 streaming updates and 2,560 completions.
+All six original ZIPs match GitHub's sizes and SHA-256 digests in the local
+evidence cache. No repeat, pooling or production change followed.
+
+- [x] **RP.P8 — Verify retained traces before accepting a run.** The
+  [review finding](https://github.com/mirafold/mirafold/pull/136#discussion_r4996134003)
+  reproduced on `1d46a6f`. A copy of the passing normal-speed history
+  comparison with no trace files still passed because the CLI trusted
+  `allTraces` and read only metadata, pair records and samples. The CLI
+  now requires each measured trace, verifies its renderer and reproduces
+  the recorded timing fields for streaming and completion before analysis.
+  Browser-observed frame counts remain separate. The new test covers missing
+  files, malformed events, a swapped renderer, a mismatched completion and
+  an intact run. The test failed against the original analyzer.
+  Independent review reproduced another gap when 51 batches reused one
+  time interval. The shared timing reader now rejects overlapping and
+  out-of-order windows, including the final completion. The second regression
+  test failed on the original reader. The minimum gap across 128,000 real
+  transitions was 597 microseconds. A second review showed that moving a
+  whole batch to another thread could pass the per-batch checks. The CLI
+  and regression test now require one renderer thread throughout each trace.
+  All 522,240 markers match the recorded renderer and a single thread per
+  trace. Valid measurements, statistics, limits and production code remain
+  behaviorally unchanged.
+
+- [x] **RP.P9 — Reduce repeated work in a growing response.** Kyle requested
+  the performance investigation and measured optimization on December 21.
+  Baseline `2c4ba8d` renders every changed assistant row with ReactMarkdown.
+  An isolated Chrome probe recorded 823,255 parser input characters for
+  19,058 final characters in 50 long-response updates. The code/table
+  workload presented 1,275 top-level fences for highlighting while growing
+  to 50. Even prose initialized the highlighter 50 times.
+  Reuse completed top-level Markdown only where earlier blocks cannot
+  change, and avoid repeated highlighter setup and tokenization. Keep one
+  bounded cache per transcript. Use the existing Markdown engine, URL and
+  component policies and DOM hierarchy. Compare with the original renderer
+  throughout streaming, including reference definitions and incomplete
+  constructs. Verify parser work, code copy, links, mounted identity and
+  production browser timings. Keep the original 3ms/5ms limits, separate
+  completion observations and controls. No automatic reruns, styling
+  changes, changes to scheduling, merge or deployment.
+
+  Compare two distinct development builds with `2c4ba8d` locally. The
+  second adds memory retention safeguards and preserves unknown-language
+  diagnostics after review. For each build, measure prose, long responses
+  and code/table at 1× and 4×, four fresh balanced browser pairs, one
+  warmup per side and fifty updates. Retain all traces. These observations
+  isolate the effect of the renderer work and cannot certify the redesign.
+
+  The new implementation and [measurement record](docs/RESPONSE-PRESENTATION-STREAMING.md)
+  cover both builds. The final version parses 5,808 characters during the
+  fifty long-response updates and avoids parsing on completion in the probe.
+  Review found retained V8 substrings, grammar state and lost diagnostics.
+  The corrections passed fresh review, 38 focused tests, 26 browser cases,
+  typecheck and build. Both local trace archives reproduce all 4,896 timing
+  windows. The design, scheduling and lockfile remain unchanged.
+
+- [x] **RP.P10 — Measure the new renderer against the original base.**
+  Previous controlled results describe the earlier JavaScript bundle.
+  Use one manual comparison on the new production build against `dd66015`.
+  For each of six workloads at 1× and 4×, use the workflow's default forty
+  pairs per block, three warmups per side, fifty updates and all traces.
+  This yields 2,000 updates per side and forty separate completions per
+  measured block. Use the original thresholds, including precision checks in
+  both directions for the identical-build controls before and after each
+  comparison. A failed pre-control skips its comparison. Even the previous
+  eighty-pair study left some cases unresolved. Retain all outcomes without
+  pooling or automatic repeats. Completion certification remains separate.
+
+  [Run 50925430324](https://github.com/mirafold/mirafold/actions/runs/50925430324)
+  on `35669ef` completed. All nine measured comparisons passed both controls
+  and the original streaming limits. Tools at 1× and code/table and history
+  at 4× failed initial control precision, so those comparisons were skipped.
+  The 4× long-response median fell from 56.191 to 13.420 ms. Its separate
+  completion p99 increased 3.437 ms with forty observations per side.
+  [Full results](docs/RESPONSE-PRESENTATION-STREAMING.md#controlled-comparison-with-the-original-base)
+  include both archives, covering all 120,000 updates and 2,400 completions.
+  All functional checks passed. Overall performance acceptance remains open.
+  No further collection, merge or production deployment is scheduled.
+
+- [x] **RP.P11 — Resolve the three unmeasured streaming comparisons.**
+  Kyle requested the remaining investigation and a merge into `next` if
+  it shows no meaningful regression. The prior forty-pair controls on
+  `35669ef` had p99 intervals reaching −3.013 ms for tools at 1×, +6.871 ms
+  for code/table at 4× and −4.545 ms for history at 4×. They compared
+  identical builds only. Run one fixed comparison of just those three
+  cases against `dd66015` with 120 independent browsers per block, thirty
+  per order cell.
+  Tripling the number of independent draws should improve precision but
+  cannot guarantee it. The previous 4× history pre-control took about
+  thirty minutes, projecting about 270 minutes for three larger blocks.
+  Use a 330-minute job limit for this opt-in study. Preserve the original
+  sampling, three warmups, fifty updates, both controls, full trace replay
+  and thresholds. Keep prior failures separate. No automatic repeat,
+  pooling, product change or release. Completion requires separate evidence.
+
+  [Run 50961690973](https://github.com/mirafold/mirafold/actions/runs/50961690973)
+  completed on frozen `0bdc141`. All three comparisons and six controls
+  passed. The 4× code/table p99 fell 84.243 ms, history fell 25.795 ms
+  and normal-speed tools fell 4.488 ms. These results apply to the same
+  production assets as RP.P10. The single completion per stream remained
+  diagnostic, including a 4× history p99 increase of 9.373 ms.
+
+- [x] **RP.P12 — Measure completion separately at each rate.** The original
+  driver observes one completion per side per browser. With forty samples
+  per side, p99 was the maximum. The largest positive change was +3.437 ms for
+  long responses at 4×. Add a separate completion mode to the existing
+  driver, replay analyzer, regression tests and opt-in workflow. Keep
+  production assets unchanged. Run one study against `dd66015` for all six
+  workloads at 1× and 4×. Require the same thresholds, independently passing
+  surrounding controls, balanced page order and full trace replay.
+
+  Per block, launch forty browsers with two pages each. Use three warmups
+  per side, starting with a full fifty-update stream as the content
+  reference. For each of fifty measured completions per side, send the
+  original setup and first 49 batches in order, wait for a settled prefix,
+  then trace the final live update and real `turn_end` separately. Match
+  rendered text against the full reference. This isolates completion for
+  equivalent content after a settled prefix. It cannot duplicate the
+  memory history of fifty separately painted updates. Retain and replay
+  both windows of every turn, reject duplicate or reordered turns and
+  resample whole matched browsers within the four order cells. The 2,000
+  completions per side do not constitute 2,000 independent browser launches.
+  No pooling with streaming results, repeat or automatic fallback.
+
+  Local diagnostic runs matched content on all six workloads at normal
+  speed and on history, long responses and code/table at 4×. Slowest
+  observed average spacing between turns on the same page was 1.96 s in
+  the throttled history probe. That projects about 196 minutes for three
+  blocks plus warmups, launch and analysis. Allow 330 minutes per job.
+
+  [Run 50962862693](https://github.com/mirafold/mirafold/actions/runs/50962862693)
+  completed on `d635c0b`. Five cases passed. Five controls failed before
+  comparison. Code/table and long responses at 1× exceeded the completion
+  budget with both surrounding controls passing. Their p99 changes were
+  +4.461 and +3.612 ms. Chrome recorded more garbage collection after
+  indicator removal. The time to that mutation changed by −0.686 and
+  +0.016 ms at p99. The separate allocation probe found no common increase
+  in application allocation at completion. The [follow-up record](docs/RESPONSE-PRESENTATION-FOLLOWUP.md)
+  preserves the failed checks, controls and diagnostic limitations.
+  Measurement is complete. Acceptance remains open.
+
+### December 22 review of PR #136
+
+Streaming analysis accepted synthetic traces with a repeated renderer,
+overlapping measurements or a reversed measurement order. Both modes also
+accepted simultaneous browser pairs and identical assets as a comparison.
+Both now require distinct process IDs across the block and check the
+declared order within and between pairs against trace timestamps through
+completion. A comparison requires different JS or CSS content. Renaming
+identical assets cannot qualify. The timing windows, thresholds and
+production renderer retain their existing behavior.
+
+The parser tests now observe reuse at 65,536 UTF-16 code units, fallback
+above the limit and eviction on returning to a shorter answer. The browser
+tests require both nested code examples, their exact text and containment.
+Removing the parser limit or either example in isolation now fails the
+corresponding test. Desktop and phone Chrome checks also exercised eight
+cycles of 161 requests, scrollback, live updates and session changes.
+
+The original fully streamed 1× runs on code/table and long responses
+provided only forty completions per side. At that count the reported p99
+is the maximum. Neither those observations nor the earlier removal of an
+activity indicator establishes that the repeated completion failures are
+irrelevant to users. Keep the existing decision and PR #136 in draft.
+
+### December 22 frame and input investigation
+
+The [frame and input report](docs/RESPONSE-PRESENTATION-INTERACTIONS.md)
+matches all 24,000 hosted completions for the two normal-speed failures
+and their controls. The p99 time to presentation rose 2.527 ms on code
+and tables and 0.269 ms on long responses. Those figures measure a
+different interval from the failed work checks. An opaque background
+reduced drawing work locally but did not consistently improve input.
+Keep the measured assets and the existing budget. PR #136 remains draft.
+
+### December 22 full-stream input diagnostic
+
+Kyle requested an independent machine check of typing, clicking and
+scrolling at completion. The existing performance driver measures
+renderer work. The local input probes prefilled the first 49 updates.
+Reuse the built-page setup and asset identity checks, add a separate
+input driver, trace analysis and regression tests, and expose it only
+as an explicit choice in the existing performance workflow. Preserve
+application code and the streaming and completion acceptance rules.
+
+At 1× on long responses and code/table, launch 36 fresh browsers per
+workload. Each has three isolated pages, one on `dd66015` and two on
+the same draft. Cross all six creation orders with all six measurement
+orders and balance action order. After one full warmup per page, give
+each action its own 50 individually rendered updates followed by
+`turn_end`. Send trusted input on dispatch, verify its visible or DOM
+effect and compare rendered text. Retain the time between the last
+update and completion and any overlap with major or minor collection.
+
+Compare median Chrome keydown and click durations and the time from
+dispatch until scroll movement. Report both draft comparisons and the
+identical-build difference, with 5,000 matched whole-browser bootstrap
+draws for exploratory 95% intervals. Retain the selected trace events
+for replay. This diagnostic cannot certify the p99 budget or authorize
+a merge. No provider calls or change to production scheduling.
+
+Completed December 22 on `20dc04e`.
+[Run 51184701233](https://github.com/mirafold/mirafold/actions/runs/51184701233)
+finished both workloads. All 648 measured interactions and both summaries
+replayed. The [results](docs/RESPONSE-PRESENTATION-INTERACTIONS.md#full-stream-input-on-github-actions)
+show median typing increases of 0.483–0.663 ms. Settings added at most
+1.106 ms at the median, scroll at most 0.092 ms. Some individual delays
+were larger. The completion budget remains open.
+
 ## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
 
 Branch `refactor/response-disclosure-controls` starts from refreshed `next`

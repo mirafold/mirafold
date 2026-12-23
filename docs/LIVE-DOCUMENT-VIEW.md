@@ -3,6 +3,16 @@
 Status: approved, implemented, and verified 2026-08-19. This is the canonical
 product and implementation specification for Phase LD in `PLAN.md`.
 
+> **Presentation revision (Phase RP, December 2026).** The document grouping,
+> stable ancestry, ordering, and trust contracts below remain in force.
+> [`RESPONSE-PRESENTATION.md`](RESPONSE-PRESENTATION.md) specifies the agreed
+> six-level refinement: a fixed 44rem reading measure and 1160px technical
+> maximum, ordinary requests in neutral proportional bands, hierarchy from
+> type and spacing, and immediate appearance without decorative entrance
+> motion. Markdown code/tables can use the technical measure without moving
+> nodes; nested content retains its containing width. Phase RP's validation
+> status lives in `PLAN.md`, separately from the historical LD evidence.
+
 > **Status note (2026-09-15, after Phase TF — transcript fidelity).** The
 > document layer this specification describes is intact: grouping still
 > operates on projected rows, `ResponseDocument` ancestry is still stable, and
@@ -615,10 +625,11 @@ coverage.
 
 Streaming is already the animation.
 
-The document may inherit current entry/component arrival behavior. Do not
-animate every token, continuously animate section height, slide existing
-components around, or add decorative motion that reads as latency. Preserve
-reduced-motion behavior.
+Response entries and paintings appear without decorative arrival fades or
+slides (Phase RP). Do not animate every token, continuously animate section
+height, slide existing components around, or add motion that reads as
+latency. Preserve meaningful live-state indicators and reduced-motion
+behavior.
 
 ## 21. Expected file-level scope
 

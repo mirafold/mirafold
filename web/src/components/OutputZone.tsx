@@ -10,8 +10,7 @@ import {
   useState,
 } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeHighlight from "rehype-highlight";
+import { createStreamingMarkdown } from "../transcript/streaming-markdown";
 import type { Action, AgentCapabilities } from "@protocol";
 import type { ZoneMsg } from "../transport/session-bus";
 import { loadDisclosure, saveDisclosure, withChoice } from "../transcript/disclosure-store";
@@ -119,7 +118,7 @@ function DisclosedTool({ row, d, defaultOpen = false }: { row: ToolRow; d: Discl
 
 // Memoized on the entry's text: a settled block's markdown tree is reused
 // as-is while later entries stream.
-type AssistantMarkdown = ReturnType<typeof workspaceMarkdown>;
+type AssistantMarkdown = ReturnType<typeof workspaceMarkdown> & ReturnType<typeof createStreamingMarkdown>;
 
 const AssistantTurn = memo(function AssistantTurn({
   text,
@@ -134,14 +133,7 @@ const AssistantTurn = memo(function AssistantTurn({
 }) {
   return (
     <div className={narration ? "turn turn-assistant turn-narration markdown" : "turn turn-assistant markdown"}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHighlight]}
-        urlTransform={markdown.urlTransform}
-        components={markdown.components}
-      >
-        {text}
-      </ReactMarkdown>
+      <ReactMarkdown {...markdown}>{text}</ReactMarkdown>
     </div>
   );
 });
@@ -467,8 +459,8 @@ export const OutputZone = forwardRef<InputNavigationHandle, OutputZoneProps>(fun
     saveDisclosure(sessionKey, choices.map);
   }, [sessionKey, choices]);
   const assistantMarkdown = useMemo(
-    () => workspaceMarkdown(workspaceRoot, onOpenWorkspaceFile),
-    [workspaceRoot, onOpenWorkspaceFile],
+    () => ({ ...workspaceMarkdown(workspaceRoot, onOpenWorkspaceFile), ...createStreamingMarkdown() }),
+    [workspaceRoot, onOpenWorkspaceFile, sessionKey],
   );
 
   useEffect(() => {
@@ -920,7 +912,6 @@ function ZoneEntry({
   }
   return entry.role === "user" ? (
     <InputNavigationStop className="turn turn-user" navigation={inputNavigation}>
-      <span className="glyph" aria-hidden="true">❯</span>
       <span className="turn-user-text">{entry.text}</span>
     </InputNavigationStop>
   ) : (

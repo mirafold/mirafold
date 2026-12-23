@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-local-diagnostic-measurements.json.gz",
+  "archiveSha256": "3f68f2a10eed52b088d35dca48cd96a866c811b544b3559aa41706450dce3ce7",
+  "archiveBytes": 102324,
+  "uncompressedBytes": 294712,
+  "scope": "Two declared local diagnostic A/B collections, without calibrated surrounding controls. No performance acceptance; no repeats or cross-study pooling.",
+  "diagnosticOnly": true,
+  "acceptanceEstablished": false,
+  "streamingObservations": 4000,
+  "completionObservations": 80,
+  "conditions": [
+    "local-diagnostic-prose",
+    "local-diagnostic-code-table"
+  ],
+  "fullTraceArchivePathBase": "Relative to this index file in docs/",
+  "fullTraceArchives": [
+    "../../.cache/core-response-presentation-evidence/local-skipped-prose-diagnostic.zip",
+    "../../.cache/core-response-presentation-evidence/local-skipped-code-table-diagnostic.zip"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-environment-measurements.json.gz",
+  "archiveSha256": "abf5e9a8d96b3dfc99cfa5b75c320c866ab32a85fe52eba09f79dec05f3abf41",
+  "archiveBytes": 145460,
+  "uncompressedBytes": 422132,
+  "scope": "All three records are identical-build controls. No baseline/candidate comparison was measured because calibration failed.",
+  "streamingUpdates": 6000,
+  "completionObservations": 120,
+  "conditions": [
+    "quiet-local-long-row-4",
+    "hosted-long-row-1",
+    "hosted-long-row-4"
+  ],
+  "controlNote": "All controlAnalysis.passed fields are false. Ordinary point-estimate reanalysis is not a substitute for symmetric control calibration.",
+  "limitations": [
+    "No production optimization or performance acceptance follows from these controls.",
+    "Different hosts, operating systems and Chrome versions are separate environments, never pooled.",
+    "Full traces and artifact ZIPs are retained locally; this archive retains measurements, metadata, outcomes and analyses.",
+    "Completion observations remain separate and diagnostic."
+  ]
+}

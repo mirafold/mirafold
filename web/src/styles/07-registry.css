@@ -21,6 +21,40 @@
   overflow-wrap: anywhere;
 }
 
+/* Text paintings share the reading measure; technical paintings retain the
+   rich measure from the response layout. Pin-dock geometry stays independent. */
+.response-document > .turn-render > :is(.rc-card, .rc-list, .rc-todos, .rc-kv, .rc-timeline) {
+  width: 100%;
+  max-width: var(--response-prose-measure);
+  padding: 12px 16px;
+}
+
+.response-document > .turn-render > :is(.rc-list, .rc-todos, .rc-kv, .rc-timeline) {
+  border-color: var(--border);
+  background: transparent;
+}
+
+.response-document :is(.rc-title, .rc-card-title) {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.response-document .rc-action-btn {
+  font-family: var(--font-ui);
+}
+
+/* Fences and code paintings use one readable size. Inline-code's relative
+   sizing must not shrink the code inside an already smaller pre element. */
+.response-document .rc-code-body {
+  font: 0.84375rem/1.55 var(--font-mono);
+}
+
+.response-document .rc-code-body code {
+  font: inherit;
+}
+
 @keyframes rc-mount {
   from {
     opacity: 0;

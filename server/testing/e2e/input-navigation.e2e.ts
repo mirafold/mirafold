@@ -334,6 +334,7 @@ test("explicit input jumps stay detached until End returns to the live tail", as
 });
 
 test("phone disclosure selects the input governing a non-tail response", async () => {
+  const turnCount = 8;
   await withFreshMockPage(
     browser,
     {
@@ -347,7 +348,9 @@ test("phone disclosure selects the input governing a non-tail response", async (
     },
     async (page) => {
       await enterMockSession(page);
-      for (let index = 0; index < 6; index += 1) {
+      // Proportional request text fits on one line. Six short turns leave
+      // only 83px to scroll, with the first response still in tail slack.
+      for (let index = 0; index < turnCount; index += 1) {
         await sendShortTurn(page, `phone-viewport-${index}`, "phone");
       }
 
@@ -393,12 +396,12 @@ test("phone disclosure selects the input governing a non-tail response", async (
       await page.locator(".input-nav-phone-toggle").tap();
       const card = page.locator(".input-nav-phone-card");
       await card.waitFor();
-      assert.match(await card.innerText(), new RegExp(`input ${expectedIndex + 1} of 6`, "i"));
+      assert.match(await card.innerText(), new RegExp(`input ${expectedIndex + 1} of ${turnCount}`, "i"));
       assert.match(
         (await page.locator(".input-nav-stop").nth(expectedIndex).getAttribute("class")) ?? "",
         /is-input-nav-current/,
       );
-      assert.notEqual(expectedIndex, 5, "fixture accidentally selected the newest input");
+      assert.notEqual(expectedIndex, turnCount - 1, "fixture accidentally selected the newest input");
     },
   );
 });

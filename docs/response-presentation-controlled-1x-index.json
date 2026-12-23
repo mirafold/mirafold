@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-controlled-1x-measurements.json.gz",
+  "archiveSha256": "764caaefd51690a2b7bce4306e8445d76cfcb56fed9ae42ae2f605871d4b0fad",
+  "archiveBytes": 1256845,
+  "uncompressedBytes": 4003488,
+  "scope": "Independent browser-pair studies with exact retained analyses, metadata and samples. Failed controls and skipped comparisons remain explicit; completion is diagnostic.",
+  "streamingObservations": 56000,
+  "completionObservations": 1120,
+  "fullFeatureAcceptanceEstablished": false,
+  "completionAccepted": false,
+  "outcomes": {
+    "prose": {
+      "study": "comparison",
+      "outcome": "comparison not measured: control or setup insufficient",
+      "passed": false,
+      "calibrationPassed": false,
+      "comparisonAccepted": false,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "failure",
+        "COMPARISON_MEASURE": "skipped",
+        "COMPARISON_ANALYSIS": "skipped",
+        "AFTER_MEASURE": "skipped",
+        "AFTER_ANALYSIS": "skipped"
+      },
+      "completionAccepted": false
+    },
+    "code-table": {
+      "study": "comparison",
+      "outcome": "comparison not measured: control or setup insufficient",
+      "passed": false,
+      "calibrationPassed": false,
+      "comparisonAccepted": false,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "failure",
+        "COMPARISON_MEASURE": "skipped",
+        "COMPARISON_ANALYSIS": "skipped",
+        "AFTER_MEASURE": "skipped",
+        "AFTER_ANALYSIS": "skipped"
+      },
+      "completionAccepted": false
+    },
+    "long-row": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "history": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "tools": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "paintings": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    }
+  },
+  "conditions": [
+    "controlled-1x-prose-before",
+    "controlled-1x-code-table-before",
+    "controlled-1x-long-row-before",
+    "controlled-1x-long-row-comparison",
+    "controlled-1x-long-row-after",
+    "controlled-1x-history-before",
+    "controlled-1x-history-comparison",
+    "controlled-1x-history-after",
+    "controlled-1x-tools-before",
+    "controlled-1x-tools-comparison",
+    "controlled-1x-tools-after",
+    "controlled-1x-paintings-before",
+    "controlled-1x-paintings-comparison",
+    "controlled-1x-paintings-after"
+  ],
+  "fullTraceArchivePathBase": "Relative to this index file in docs/",
+  "fullTraceArchives": [
+    "../../.cache/core-response-presentation-evidence/50711366788-prose-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50711366788-code-table-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50711366788-long-row-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50711366788-history-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50711366788-tools-1x.zip",
+    "../../.cache/core-response-presentation-evidence/50711366788-paintings-1x.zip"
+  ]
+}

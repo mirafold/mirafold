@@ -1,0 +1,137 @@
+{
+  "formatVersion": 1,
+  "archive": "response-presentation-controlled-4x-measurements.json.gz",
+  "archiveSha256": "69917a30682a62ae5bb1b65647551748da1d5a7a163cae2cb288944b9b7b03a9",
+  "archiveBytes": 3191785,
+  "uncompressedBytes": 9193188,
+  "scope": "Independent browser pairs under 4× CPU slowdown. Each workload keeps its own controls, measurements and outcome. Completion is diagnostic only.",
+  "streamingObservations": 128000,
+  "completionObservations": 2560,
+  "fullFeatureAcceptanceEstablished": false,
+  "completionAccepted": false,
+  "outcomes": {
+    "prose": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "code-table": {
+      "study": "comparison",
+      "outcome": "comparison not measured: control or setup insufficient",
+      "passed": false,
+      "calibrationPassed": false,
+      "comparisonAccepted": false,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "failure",
+        "COMPARISON_MEASURE": "skipped",
+        "COMPARISON_ANALYSIS": "skipped",
+        "AFTER_MEASURE": "skipped",
+        "AFTER_ANALYSIS": "skipped"
+      },
+      "completionAccepted": false
+    },
+    "long-row": {
+      "study": "comparison",
+      "outcome": "comparison attempted; performance acceptance not established",
+      "passed": false,
+      "calibrationPassed": true,
+      "comparisonAccepted": false,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "failure",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "history": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "tools": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    },
+    "paintings": {
+      "study": "comparison",
+      "outcome": "supports streaming budget in this condition only",
+      "passed": true,
+      "calibrationPassed": true,
+      "comparisonAccepted": true,
+      "steps": {
+        "BEFORE_MEASURE": "success",
+        "BEFORE_ANALYSIS": "success",
+        "COMPARISON_MEASURE": "success",
+        "COMPARISON_ANALYSIS": "success",
+        "AFTER_MEASURE": "success",
+        "AFTER_ANALYSIS": "success"
+      },
+      "completionAccepted": false
+    }
+  },
+  "conditions": [
+    "controlled-4x-prose-before",
+    "controlled-4x-prose-comparison",
+    "controlled-4x-prose-after",
+    "controlled-4x-code-table-before",
+    "controlled-4x-long-row-before",
+    "controlled-4x-long-row-comparison",
+    "controlled-4x-long-row-after",
+    "controlled-4x-history-before",
+    "controlled-4x-history-comparison",
+    "controlled-4x-history-after",
+    "controlled-4x-tools-before",
+    "controlled-4x-tools-comparison",
+    "controlled-4x-tools-after",
+    "controlled-4x-paintings-before",
+    "controlled-4x-paintings-comparison",
+    "controlled-4x-paintings-after"
+  ],
+  "fullTraceArchivePathBase": "Relative to this index file in docs/",
+  "fullTraceArchives": [
+    "../../.cache/core-response-presentation-evidence/50722142470-prose-4x.zip",
+    "../../.cache/core-response-presentation-evidence/50722142470-code-table-4x.zip",
+    "../../.cache/core-response-presentation-evidence/50722142470-long-row-4x.zip",
+    "../../.cache/core-response-presentation-evidence/50722142470-history-4x.zip",
+    "../../.cache/core-response-presentation-evidence/50722142470-tools-4x.zip",
+    "../../.cache/core-response-presentation-evidence/50722142470-paintings-4x.zip"
+  ]
+}
