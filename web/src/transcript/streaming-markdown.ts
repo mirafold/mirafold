@@ -66,6 +66,10 @@ type Highlight = ReturnType<typeof rehypeHighlight>;
 type Element = Extract<Parameters<Highlight>[0]["children"][number], { type: "element" }>;
 type Fence = { language: string; text: string; code: Element };
 
+function containsPre(node: Element["children"][number]): boolean {
+  return node.type === "element" && (node.tagName === "pre" || node.children.some(containsPre));
+}
+
 function createHighlighter() {
   // ReactMarkdown creates a new processor for every update. Initialize the
   // language registry only once, when a fence can actually be present.
@@ -83,7 +87,8 @@ function createHighlighter() {
     // Keep only the preceding render's top-level code tokens. Nested fences
     // and changed text or language always go through the original plugin.
     const children = tree.children.filter((node, index) => {
-      if (node.type !== "element" || node.tagName !== "pre") return true;
+      if (node.type !== "element") return false;
+      if (node.tagName !== "pre") return node.children.some(containsPre);
       const code = node.children[0];
       if (code?.type !== "element" || code.tagName !== "code") return true;
       const body = code.children[0], classes = code.properties.className;
