@@ -153,7 +153,7 @@ dependency change.
 | es-define-property | 1.0.1 | MIT |
 | es-errors | 1.3.0 | MIT |
 | es-object-atoms | 1.1.2 | MIT |
-| es-toolkit | 1.50.0 | MIT |
+| es-toolkit | 1.53.1 | MIT |
 | escape-html | 1.0.3 | MIT |
 | escape-string-regexp | 5.0.0 | MIT |
 | estree-util-is-identifier-name | 3.0.0 | MIT |
@@ -4265,7 +4265,7 @@ SOFTWARE.
 
 ---
 
-### es-toolkit@1.50.0 (MIT)
+### es-toolkit@1.53.1 (MIT)
 
 ```
 MIT License
