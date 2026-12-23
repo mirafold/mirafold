@@ -34,7 +34,7 @@ test("desktop composer: Shift+Enter keeps a multiline draft; Enter sends it", as
     const sent = page.locator(".turn-user").last();
     await sent.waitFor();
     assert.equal(await sent.locator(".turn-user-label").count(), 0);
-    assert.equal(await sent.locator(".glyph").innerText(), "❯");
+    assert.equal(await sent.locator(".glyph").count(), 0);
     const echoedPrompt = await sent.locator(".turn-user-text").innerText();
     assert.equal(echoedPrompt, "kpi coverage\ninclude details");
     assert.equal(await prompt.inputValue(), "", "sent text remained in the composer");

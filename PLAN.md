@@ -1,5 +1,1133 @@
 # Mirafold — Build Plan
 
+## Phase RP — Opinionated response presentation (active, December 2026)
+
+Kyle authorized the entire agreed feature on a new branch from `next`,
+including autonomous implementation and verification. Branch
+`feature/response-presentation` starts at `dd66015`. Execute all four Steps
+under that authorization; the earlier planning-only boundary is superseded.
+The target remains restrained presentation with no noticeable rendering
+delay beyond a few milliseconds. Production deployment remains later.
+
+**Latest status.** All twelve streaming conditions now pass across two
+studies on identical production assets. The [completion study](docs/RESPONSE-PRESENTATION-FOLLOWUP.md)
+passed five cases. Two normal-speed p99 increases exceed 3 ms and five
+comparisons were skipped after identical-build checks failed. Keep PR #136
+in draft. No merge or release.
+
+**Earlier December 21 status.** The six-level design and functional verification are
+complete. PR #136 remains draft. The [original controlled comparisons](docs/RESPONSE-PRESENTATION-CONTROLLED.md)
+support the streaming budget in eight of twelve conditions. Identical-build
+variation prevented comparison of prose at 1× and code/table at both rates.
+The 4× long-response comparison missed the p99 precision requirement.
+Completion latency remains uncertified. Keep the original thresholds and
+all results, including [earlier fixed-page findings](docs/RESPONSE-PRESENTATION-RESULTS.md).
+The [streaming optimization](docs/RESPONSE-PRESENTATION-STREAMING.md) reduces
+repeated Markdown work. Local streaming medians and p99 fell in all six
+diagnostics, with a code/table batch above the 5 ms limit and higher
+normal-speed completion medians. In the subsequent [hosted comparison](docs/RESPONSE-PRESENTATION-STREAMING.md#controlled-comparison-with-the-original-base)
+against `next`, nine of twelve conditions passed, three were skipped after
+imprecise controls, and completion remains uncertified.
+
+**Agreed target: six on Kyle's stylistic scale**, from Mirafold's current
+four. Keep the existing proposed visual direction and make it a complete,
+coherent improvement for regular use. The familiar shell, controls, and
+workflow remain; a later eight is a separate decision after using six, not
+the next automatic Step. This revision refines execution and acceptance,
+not the size of the redesign.
+
+The detailed intent, verified starting state, visual decisions, file scope,
+performance method, and acceptance matrix live in
+[docs/RESPONSE-PRESENTATION.md](docs/RESPONSE-PRESENTATION.md).
+Investigation used local and remote `next` at
+`dd66015a2ca5b2f4280ade932bb20d13c1048cdd`. An unchanged production build was
+observed in Chrome with four mock scenarios at desktop and phone widths.
+Existing body prose is already proportional and measured; the proposed
+improvement is coherent composition across Markdown, paintings, requests,
+and activity. That investigation did not measure per-update performance;
+the implementation validation below records the subsequent measurements.
+
+Authorized executable scope: response typography, spacing and widths, ordinary
+request styling, activity typography, component framing, and decorative
+arrival motion. Tests will deliberately revise old decorative assertions
+while preserving functional checks. Reuse existing representative
+fixtures; add only uncovered cases and a narrow browser performance driver
+using existing tooling. Agent execution, protocol, content/order,
+projection, mounted identity,
+disclosure behavior, permissions, pinning, and sandbox trust remain
+behaviorally unchanged. No dependency or additional model work is planned.
+
+This is an oversized phase split into four single-pass Steps. All four are
+authorized on `feature/response-presentation` from freshly synchronized
+`next`; finish this branch before opening another.
+
+- [ ] **RP.1 — Freeze the comparison and performance gate.** Goal: make
+  beauty, restraint, and the few-millisecond budget reviewable. Build the
+  content matrix from existing mock scenarios and a test-only browser
+  timing driver. Correct screenshot font normalization before baseline
+  capture so it preserves real proportional/monospace roles on both builds;
+  record the starting commit, real screenshots, computed styles, density,
+  and production-mode baseline. Use the same measurement setup and
+  dependency versions for the baseline and candidate. Files: existing
+  mock/browser harness, `server/testing/ui/visual-snapshot.ts`, new
+  `server/testing/fixtures/response-presentation.ts` only for uncovered cases,
+  proposed `scripts/check-response-presentation-performance.ts`, and this
+  proposal.
+  Done when short/long prose, Markdown/painting code and tables, mixed live
+  activity, failures, and long-history cases have reproducible evidence,
+  the driver separates queue wait and scripting/style/layout/paint work,
+  and its unchanged control establishes measurement noise. No presentation
+  change in this
+  Step. Static screenshot settings must not disable motion or replace
+  fonts in timed runs. Do not claim the timing target already passes.
+- [ ] **RP.2 — Compose ordinary responses.** Goal: improve everyday answers
+  without requiring richer agent output. Build the proposed heading and
+  spacing hierarchy, neutral proportional submitted-request treatment,
+  and consistent prose/rich widths for Markdown code and tables. Keep
+  short answers compact, exact content intact, and actual commands
+  distinct. Use one body-derived prose measure; preserve limits for nested
+  Markdown. Keep requests literal and their navigation usable after glyph
+  removal. Files: transcript/phone styles, minimal existing presentation
+  hooks, document/browser assertions, and relevant snapshots.
+  Done when desktop/phone before-and-after views show the intended change,
+  headings/code/copy/links/input navigation/overflow remain correct,
+  medium-length content stays within the 15% height-growth guard, and
+  the scoped performance comparison stays inside the proposal's budget.
+- [ ] **RP.3 — Align paintings and supporting activity.** Goal: make the
+  complete output zone read as one designed document. Build consistent
+  widths, headers, borders, and padding for related content, use UI type
+  for natural-language activity, and remove decorative arrival motion
+  from this scope. Preserve technical strings, failures, source
+  attribution, Show/Hide behavior, controls, and sandbox/pin boundaries.
+  Files: registry/tool/polish styles, narrow artifact overrides if needed,
+  and relevant browser tests. Done when the complete content matrix works
+  in dark/light and with side surfaces/pins, actions and mounted identity
+  survive streaming/replay, first/mid/final response states read coherently,
+  reading earlier output is not interrupted, and focused timing comparisons
+  remain within budget. Quiet styling must not obscure errors or decisions.
+- [ ] **RP.4 — Verify the whole design and prepare review.** Goal: prove
+  visual improvement without a fidelity or performance regression. Build
+  the final cross-theme/browser evidence, update the live-document and
+  architecture contracts, and simplify any styling that exceeds the
+  budget. Files: remaining browser/visual assertions and snapshots,
+  performance records, and presentation docs. Done when functional,
+  accessibility, responsive, visual, and production browser-timing gates
+  pass; an ordinary explanation, code review, and tool-heavy session show
+  the intended improvement in complete before/after views; typecheck/build
+  and required CI pass; and a signed-off PR to `next` has received review.
+  Map coverage to existing suites, adding only meaningful missing checks.
+  Report source, test, and doc changes separately. Stop at the agreed six;
+  a more ambitious restyle is not an unfinished item in this phase.
+  PR readiness is not merge approval; production deployment remains later.
+
+Proposed timing gate: at most 3ms incremental browser presentation work at
+median/p95/p99 on recorded reference conditions; any reproducible added
+cost above 5ms fails. Apply the budget per scenario and recorded condition,
+including the throttled run; do not average away a failing case. Count
+actual content-changing batches and verify equivalent rendered work.
+No extra scheduled frame or formatting wait. Report worst observations
+and measurement noise; do not claim a universal device guarantee or
+mistake animation duration for CPU
+time. Full criteria and limitations are in the proposal.
+
+Planning record, December 19: only this plan, the new presentation proposal,
+and coordination status were changed. No product code, configuration,
+tests, dependencies, or branch state were changed for the redesign.
+Refined after Kyle selected six: fixed the stylistic finish line, moved
+font normalization before baseline capture, specified realistic-use and
+density checks, and made fixture reuse and the bounded comparison method
+explicit. Implementation was unstarted at the time of that planning record.
+
+Implementation record, December 20: the agreed presentation is implemented.
+Production changes comprise five stylesheets and removal of the ordinary
+request's decorative glyph; no runtime dependency, rendering scheduler,
+protocol, projection, or agent execution change was added. The 44rem prose
+measure aligns headings and text paintings while allowing direct Markdown
+code/tables to share the 1160px technical maximum. Ordinary requests and
+activity labels use proportional type; technical strings retain monospace.
+
+Typecheck and production build pass. The permitted unit run passes 1,378
+cases; four new timing-analysis cases also pass. Ten dotenv-related or
+repository-inspection unit files remain excluded locally. Forty-five
+relevant browser cases pass across document composition, native paintings,
+disclosures, follow-tail, input navigation, phone behavior, transcript
+fidelity, and workspace links. The new two presentation cases and the
+adjusted phone-navigation fixture pass three consecutive unchanged runs.
+Chromium, Firefox, and WebKit pass the existing browser matrix; all eight
+visual cases pass against nine inspected updated PNGs. The isolated
+integration run recorded 154 passing cases before SIGTERM interrupted it;
+the unfinished filesystem-watch file and remaining files pass all 25 cases
+in a separate run (one case overlaps). Two dotenv-related integration files
+were excluded locally. No product fix was inferred from that interruption.
+
+Fixed-content before/after measurements preserve exact text and stay within
+the 15% content-height guard: desktop explanation +2.26%, review +4.97%;
+phone explanation -1.37% to -1.42%, review -0.33% to -0.36%. The corrected
+font normalization preserves proportional and monospace roles. System-font
+and normalized screenshots were inspected for full responses and activity.
+
+Test review proved and repaired a hidden-error assertion gap, verified the
+budget gate rejects forced success, and corrected the phone fixture's
+scrollback premise: six compact turns provided only 83px of scroll range,
+so eight turns are needed for its unchanged earlier-response assertions.
+Independent review also required a separate frame-scheduling gate; first
+and last mutation frame counts now participate in failure status. The final
+independent follow-up found no further blocking test issues. Streaming
+timings exclude `turn_end`; completion fidelity is checked separately by
+source inspection and the document/transcript tests.
+
+All twelve initial timing conditions and the bounded confirmations are
+complete. Unthrottled long prose passes after sixty matched pairs; its p99
+difference is -0.943ms with uncertainty upper bound +1.899ms. Mixed paintings
+pass after forty pairs, with p99 +0.302ms and upper bound +2.669ms. All other
+unthrottled numerical gates pass, although code/table tail precision remains
+unresolved. At 4×, prose, history, and tools pass numerically; tools' p99
+precision remains unresolved. Long prose, code/tables, and paintings fail
+the 4× tail gate. First/last mutation-frame percentile gates pass, but one
+4× code/table candidate update takes two frames where its baseline samples
+take one; the outlier and its unverified cause remain in the record.
+
+The fixed 4× long-prose confirmation still fails. Pooling its two complete
+blocks gives median/p95/p99 differences +0.851/+2.296/+37.015ms, with p99
+uncertainty spanning -0.484 to +93.832ms. The matching unchanged-build control
+also triggers the selected per-batch alert and cannot resolve the tail budget.
+Thread-clock diagnosis shows waiting within individual outliers but does not
+establish the cause of the population difference or clear the candidate.
+No speculative product edit or weaker threshold was introduced. Repeating
+the same matrix until it passes is not the next step.
+
+The [validation record](docs/RESPONSE-PRESENTATION-RESULTS.md),
+[measurement index](docs/response-presentation-measurements.json), and
+compressed raw measurements preserve original failures, independent
+confirmations, controls, uncertainty, build identities, and limitations.
+The extra seven-theme screenshot/overflow/accessibility review passes.
+The phase remains unchecked because its performance requirement is unmet.
+
+CI on `a19b1693c45c9c015163f122a781bef110e0f67a` is fully green:
+[CI run 50649188466](https://github.com/mirafold/mirafold/actions/runs/50649188466)
+passes 1,516 unit, 199 integration, 174 browser, and 11 browser/visual cases,
+plus typecheck, production builds, consumer package checks, and notices.
+Agent compatibility and DCO also pass. Automated review completed without
+findings on the same commit. CI exposed one additional obsolete composer
+glyph assertion; the correction preserves all input behavior checks and
+passes locally as well. [PR #136](https://github.com/mirafold/mirafold/pull/136)
+remains draft for performance acceptance. No merge or production deployment
+occurred.
+
+### RP hardening pass — authorized December 20
+
+Kyle requested the focused follow-up audit on the existing branch. Modify
+the timing helper/driver and their tests; create repository-owned saved-data
+analysis tooling and targeted rendered security checks where existing tests
+do not protect the observed class. Update this plan and validation record.
+Production behavior, dependencies, the styling target, and the 3ms/5ms
+budgets stay unchanged unless a demonstrated cause justifies a scoped fix.
+
+- [x] **RP.H1 — Audit measurement and preserve reproducibility.** Prove the
+  rare-frame gap, make it require review, time completion separately, and
+  recalculate the archived comparisons from repository-owned tooling.
+- [x] **RP.H2 — Diagnose the remaining performance findings.** Inspect the
+  retained traces and use bounded, declared diagnostic comparisons. Preserve
+  failures and controls; do not repeat the original matrix until it passes
+  or replace the elapsed-work requirement with a different clock.
+- [x] **RP.H3 — Verify security and tests, then obtain cold review.** Exercise
+  hostile Markdown through the real renderer, falsify the relevant guards,
+  check the changed files' publishing/CI/dependency exposure, run the required
+  checks, and have a fresh reviewer examine the completed changes. Keep the
+  PR draft if any performance requirement remains unresolved.
+
+Starting evidence: HEAD `04f2fa1` has green full CI and code review. The
+focused timing/Markdown baseline passes 18 tests. A direct probe shows the
+existing frame gate returns true for 999 one-frame updates and one two-frame
+update against 1,000 one-frame baseline updates. The recorded code/table 4×
+outlier is run 11, batch 21: its DOM commit occurs 200.323ms after dispatch,
+after two observed animation frames. Its cause is not yet established.
+
+December 20 hardening status: H1 and the bounded investigation in H2 are
+complete in source commit `7161510`. The frame gate now detects the rare
+outlier; completion has a separate diagnostic interval; content comparisons
+preserve literal glyphs; and repository-owned analysis reproduces the saved
+point estimates. Four fixed stylesheet-isolation diagnostics retain 3,200
+streaming updates and 64 completions. Their uncertainty remains too broad
+to attribute a specific CSS cost or satisfy acceptance. H2's diagnostic work
+is complete, not the performance requirement; RP.1–RP.4 remain unchecked.
+The [hardening record](docs/RESPONSE-PRESENTATION-HARDENING.md) retains the
+findings, falsification evidence, diagnostic limits, and remaining work.
+H3 is complete: focused tests, source cold review, final evidence/documentation
+review, and automated review pass. [Full CI on `7161510`](https://github.com/mirafold/mirafold/actions/runs/50672473230)
+passes 1,521 unit, 199 integration, 177 browser, and 11 cross-browser/visual
+cases, plus typecheck, builds, package-consumer checks, and notices. Agent
+compatibility and DCO pass. The five presentation browser cases passed three
+unchanged local runs; deliberate mutations demonstrated the repaired tests
+catch their named failures. The dependency audit reports zero advisories
+across 481 dependencies. No production optimization, dependency change,
+merge, or production deployment was made in this pass. PR #136 stays draft
+until the original performance acceptance requirements are satisfied.
+
+### RP performance investigation — authorized December 20, 23:09 UTC
+
+Kyle requested the next work needed to establish a trustworthy performance
+comparison. Starting state is `c2afa65`, with green functional CI and the
+unresolved findings above. The existing production browser driver and both
+isolated builds remain available. Reported host load is now 0.77 on eight
+logical CPUs, versus 13.49 during the previous diagnostic; this observation
+does not itself establish adequate timing precision.
+
+- [x] **RP.P1 — Characterize the environment and investigate timing.** Begin
+  with an unchanged candidate/candidate long-response control at 4× CPU
+  throttling: three warmups, twenty matched pairs, fifty updates per run,
+  all traces retained, followed by the existing whole-run uncertainty
+  analysis. For identical builds require both comparison directions to pass
+  the unchanged 3ms/5ms work and frame gates, with all three uncertainty
+  intervals contained in [-3ms, +3ms], before using this environment for an
+  acceptance comparison. This prevents a large negative control difference
+  from being mistaken for precision. Retain failures. If the control is sufficiently
+  precise, compare `next` and candidate on the affected conditions, with
+  matched controls and completion recorded separately. If it is not,
+  diagnose the measured variation and evaluate a distinct, justified setup;
+  do not repeat runs until one passes. Change production code only after
+  observing a cause, then verify the class and obtain independent review.
+  Save the plan, measurements, analysis, conclusions, and any remaining
+  limitation. No merge or production deployment is part of this step.
+
+Initial file boundary: update this plan and the evidence documents; create
+new retained measurement records. The first control uses the existing
+benchmark without executable changes. Any later instrumentation or product
+change must be justified by an observed finding before it is made.
+
+The quiet local control completed all twenty pairs and failed: p50/p95/p99
+differences +0.201/+6.961/+8.555ms; p99 uncertainty [-41.417,+53.371]ms;
+matching one-frame summaries. Its two inspected largest scheduler callbacks
+also have large recorded thread durations, so scheduling delay alone is not
+an established explanation. No baseline/candidate comparison was run in
+that environment after calibration failed.
+
+The distinct second setup is an explicitly triggered GitHub Actions job on
+a fresh standard Ubuntu 24.04 runner. Scope is long-response at 1× and 4×,
+with an identical-build control before and after any attempted comparison,
+on the same runner and at the same rate. Builds and installs finish first.
+Freeze explicit baseline/head commits, retain every result, and record a
+blocked comparison as not measured. This creates a bounded opt-in workflow
+and a single-run analysis CLI, extends the existing analysis helper/tests
+for symmetric control checks, and adds the CLI to typecheck. It does not
+change product code, packages, or acceptance thresholds. Independent method
+review required the workload-matched surrounding controls and frozen commits.
+
+December 20 outcome: the bounded investigation is complete; acceptance is
+not. [Hosted run 50696746957](https://github.com/mirafold/mirafold/actions/runs/50696746957)
+collected the declared long-response controls at 1× and 4×. Both passed
+the original numerical/frame gates in both directions, but p99 intervals
+[-4.608,+6.940]ms and [-7.994,+3.939]ms exceed the ±3ms calibration limit.
+Both baseline/candidate comparisons were explicitly not measured. Together
+with the local control, the new archive retains 6,000 streaming observations
+and 120 separate completions. The [environment investigation record](docs/RESPONSE-PRESENTATION-ENVIRONMENT.md)
+contains the raw-data index, precise limits, and next-study cost projections.
+No product optimization was made. Benchmarking was paused after these two
+calibration experiments; applying the debugging stopping rule to them was
+too broad, as acknowledged to Kyle. He explicitly requested continuation.
+RP.1–RP.4 remain unchecked and PR #136
+remains draft. Source `0779ec3` has green full functional CI and automated
+review; the performance investigation correctly has a failed-calibration
+status. It must not be reported as all checks green.
+
+- [x] **RP.P2 — Increase calibration precision, then follow the evidence.**
+  Run one declared 100-pair long-response control at each of 1× and 4× on
+  fresh hosted runners, retaining three warmups and fifty updates per run.
+  This study is control-only: no automatic build comparison, no relaxed
+  threshold, and no reruns selected for a pass. Modify the existing opt-in
+  workflow and evidence documents; the initial study keeps production code
+  and the measurement driver behaviorally unchanged. Archive every result. If controls
+  establish precision, proceed to baseline/candidate comparisons with
+  surrounding controls. Otherwise diagnose the measurement variation and
+  correct its demonstrated cause. A confirmed product slowdown calls for
+  profiling and a narrow optimization; simplify a costly visual treatment
+  if needed to retain the design within budget. Neither more repetitions
+  alone nor calibration success establishes feature acceptance. Continue
+  under Kyle's existing authorization; no merge or deployment is included.
+
+During RP.P2, retained traces established a measurement defect: the named
+event whitelist omitted independent garbage collection, callback dispatch,
+and hit testing. Hosted 4× side 0/run 15/batch 5 records 35.073ms under the
+old metric but 61.740ms when all recorded main-thread complete scopes are
+clipped and unioned. This is an accounting defect, not attribution of a
+product regression. Timing version 2 counts all such scopes; its `script`
+field is residual main-thread work. These are elapsed durations, not literal
+CPU time. Marker uniqueness, phase and thread identity are checked.
+
+The new trace-recalculation CLI preserves originals, requires every measured
+trace, reproduces all legacy fields exactly, then derives version 2 totals
+and carries forward the browser's mutation-frame counts. The acceptance CLI
+refuses legacy totals. Historical reports stay intact; records lacking full
+traces cannot be silently converted. Thirteen focused tests pass, and an
+independent reviewer confirmed four deliberate regressions are caught.
+Product code, dependencies, rendering behavior and thresholds remain
+behaviorally unchanged. The 100-pair study retains full traces, so correcting
+its accounting does not require rerunning the browser.
+
+The 100-pair normal-speed control now passes under timing version 2:
+differences +0.154/-0.223/-0.756ms; whole-run intervals
+[+0.047,+0.238], [-0.706,+0.145], and [-1.410,-0.081]ms. Both directions
+pass the unchanged work/frame checks and precision limit. All recorded
+mutation-frame counts are one. These describe the fixed-instance samples;
+the sampling finding below prevents using this result for acceptance.
+
+- [ ] **RP.P3 — Compare the complete normal-speed workload set.** Run one
+  fixed comparison of `next` against the candidate for prose, long response,
+  history, code/table, tools, and paintings at 1×. Each fresh runner uses
+  timing version 2 and its own before/after identical-build controls, with
+  100 matched pairs, three warmups and fifty updates per block. A failed
+  pre-control skips that workload's comparison; every attempted comparison
+  retains its post-control. Keep every result, with no retry-for-pass or
+  threshold change. The long-response projection is about 48–51 minutes
+  for three blocks plus setup/analysis; six jobs run independently in
+  parallel, and other workloads may differ. Throttled and completion
+  acceptance remain separate. This is authorized continuation of the
+  presentation verification, not a merge or deployment.
+
+RP.P3 update: run `50705108616` was canceled during all six pre-controls,
+before any A/B step began. The completed 100-pair 4× control reveals a
+second measurement defect: every paired-run median difference is positive
+despite identical builds. Corrected pooled differences are
++11.189/+22.507/+23.550ms; p99 interval [+20.108,+27.359]ms. Build assignment
+was fixed to one persistent page/context, while surrounding controls used
+different browser instances. Repetition within that pair cannot estimate
+between-instance variation. The passing 1× numerical control therefore does
+not establish an unbiased comparison pair. Its historical result is retained,
+with that interpretation corrected; no styling acceptance follows.
+
+The independently reviewed replacement uses **forty independently launched
+browser pairs per block**, with three warmups per build inside every fresh
+pair and fifty measured updates per build. Shuffle one recorded schedule
+containing ten of each creation-order/measurement-order combination. Warmup
+order follows a balanced factor and alternates. Resample ten whole pairs
+within each of the four cells, preserving both builds and all updates, then
+recompute pooled quantiles. Refuse incomplete/unbalanced assignments or
+repeated browser process identities. The analysis CLI must reject the old
+fixed-page design for acceptance, including recalculated timing-version-2
+records. Fresh launches do not guarantee quiet host conditions; calibration
+remains mandatory. Thresholds and product code remain behaviorally unchanged.
+
+Implementation is complete in `presentation-sampling.ts`, the existing
+driver and analysis helpers/CLIs. A four-pair, five-update local diagnostic
+verified four browser and eight renderer identities; it cannot certify
+performance. Nineteen focused tests cover the timing and sampling rules,
+within-cell uncertainty and partial setup cleanup. Acceptance also requires
+full-trace retention and an exact match to the declared seeded shuffle.
+Independent review verified the archived original/corrected data and found
+the cleanup and test gaps addressed in this implementation. Six deliberate
+regressions fail the repaired suite, which passes after restoring source;
+typecheck and the post-extraction four-pair lifecycle smoke also pass. The new
+calibration index retains 20,000 new observations/400 completions plus the
+overlapping 24,000 corrected observations/480 completions, CPU profiles and
+canceled-job manifests. RP.P2's bounded study and diagnosis are complete;
+the feature's performance acceptance is not. Next run one declared
+40-pair control-only study at
+each rate on fresh hosted runners. The 100-pair runtimes project roughly
+25/33 minutes of timed runs before new-launch/setup overhead, not a precision
+guarantee. Only after calibrated evidence should normal or throttled
+comparisons resume. Interrupted controls and all original/corrected results
+remain evidence, never selected out to obtain a pass.
+
+The declared forty-pair calibration is running as `50708132884` on frozen
+source `5c6785e`, one long-response job at each rate. Automated PR review
+then found that the existing completion E2E invokes a one-run diagnostic,
+which the new unconditional four-cell schedule rejected before measurement.
+That exact failure was reproduced. Diagnostic mode now permits a partial
+shuffled schedule; acceptance still requires all four balanced cells. The
+unchanged targeted completion E2E passes, all twenty focused tests pass,
+and typecheck passes. The forty-pair study's accepted sampling path is
+behaviorally unchanged by this compatibility repair and continues; it is
+not restarted to seek a passing result.
+
+The forty-pair 1× control completed successfully on an Intel Xeon 6975P-C
+runner with the exact candidate assets, forty unique browser processes and
+eighty renderer identities. All eighty traces reproduce 4,080 saved windows
+(streaming plus separate completion); stratified analysis reproduces exactly.
+Median/p95/p99 differences are -0.010/-0.079/+0.137ms, with p99 interval
+[-0.597,+0.872]ms; both directional work/frame/precision checks pass. This
+supports proceeding to the declared six normal-speed comparisons, each with
+its own before/after controls and forty independent pairs per block. The
+`presentation-comparison-1x` label was applied to frozen head `29c1a29` for
+that single study; no styling acceptance follows from the control alone.
+The 4× calibration remains in progress. Full functional CI on `29c1a29`
+passes 1,532 unit, 199 integration, 177 browser and 11 cross-browser/visual
+cases, plus compatibility and automated review.
+
+The 4× forty-pair control also completed, with the same CPU model and browser
+but a separate runner. It fails only uncertainty: differences
+-0.054/-0.299/+0.560ms, p99 interval [-1.793,+3.337]ms. Both directional work
+and frame gates pass, all mutation-frame counts are one, and the complete
+trace/identity/analysis reproduction passes independent review. The new
+independent-pair archive retains all 8,000 streaming observations and 160
+completions from both controls. Full trace ZIPs are copied with verified
+checksums into the umbrella project's `.cache/core-response-presentation-evidence/`
+alongside the earlier hosted and local diagnostic archives.
+
+- [x] **RP.P4 — One larger independent 4× calibration.** Run one fresh,
+  fixed eighty-pair long-response control at 4×, twenty pairs per order cell,
+  with the same per-pair warmups, fifty updates, retained traces and unchanged
+  gates. Keep the failed forty-pair study separate; no pooling, favorable
+  subset, early stopping or automatic further calibration attempt. The
+  observed p99 interval half-width is 2.565ms; rough inverse-square-root
+  scaling suggests about 66 pairs for a 2ms half-width. Eighty allows some
+  margin, not a precision guarantee. The measured 26m14s forty-pair collection
+  projects 52m28s for eighty, roughly 55 minutes plus queueing. Modify only
+  the opt-in workflow's explicit CPU/pair dispatch choices and evidence/docs;
+  product source, sampler and thresholds remain behaviorally unchanged.
+  Independent review approved this bounded design. A passing control only
+  supports proceeding to separately controlled comparisons; it never certifies
+  the styling. The six normal-speed comparisons continue on frozen `29c1a29`
+  in run `50711366788`.
+
+RP.P4 was dispatched successfully with `cpu_rate=4`, `pairs=80` and
+`study=calibration` as run `50712595331`, on frozen source
+`b4e32fb00dc6d560841dfb912521605340078438`. It has one 4× long-response job.
+The direct dispatch works on this registered feature-branch workflow;
+no default-branch merge or additional label was needed. Independent review
+verified the final workflow choices, all 254 new source hashes, both control
+analyses and sixteen local trace ZIPs. Automated review of `b4e32fb` reported
+no major issues. Collection and the six normal-speed comparisons continue.
+
+Normal-speed run `50711366788`: history, paintings, long-row and tools
+passed their own pre-controls and began baseline/candidate collection.
+Prose and code/table completed their controls but failed only precision;
+both work/frame gates pass in both directions, and their A/B/post-control
+steps were explicitly skipped. Prose (AMD EPYC 9V45) records differences
+-0.015/-0.100/-2.443ms with p99 interval [-3.313,-0.638]ms, reverse upper
++3.316ms. Code/table (Intel Xeon 6973P-C) records +0.038/-0.040/+0.412ms,
+p99 interval [-3.347,+3.981]ms. These identical-build differences do not
+establish styling regressions. Both full trace artifacts are retained locally
+and are under independent review; no repeat of these failed controls has
+been started. The four comparisons and the declared eighty-pair 4× control
+continue.
+
+- [x] **RP.P5 — First diagnostic comparisons for skipped workloads.**
+  Run the existing driver locally at 1× for prose and code/table, as two
+  sequential invocations: twenty independently launched pairs per workload,
+  three warmups per side inside each pair, fifty updates and all traces.
+  Use explicit `--diagnostic` with exact frozen baseline/candidate assets.
+  This is the first A/B collection for these skipped workloads, not another
+  control attempt. No sampler/product change, stylesheet substitution,
+  pooling with hosted runs, or performance-acceptance claim is permitted.
+  Keep both complete results, favorable or unfavorable, and stop after these
+  two invocations. A corrective change still needs a demonstrated mechanism;
+  numerical differences alone do not identify one. Local load was 1.89 on
+  eight logical CPUs and 60-second CPU pressure 0.00% before preparation;
+  this helps collection but does not establish calibration. Driver/helper
+  bytes and actual built asset hashes match the frozen sources. Estimated
+  runtime is roughly thirteen minutes per workload before local-machine
+  variation. During each collection, avoid local builds, bulk archive
+  analysis and reviewer work; perform hosted-result validation between
+  invocations. Independent review approved this bounded diagnostic scope.
+
+RP.P5 prose finished all twenty pairs. Streaming differences are
+-0.070/-0.468/-0.614ms, all streaming mutation-frame counts one. These are local
+diagnostic estimates, not acceptance. Separate completion p95/p99 differences
+are +9.336ms from twenty observations per side, with candidate maximum
+16.859ms versus baseline 7.523ms. Independent trace review found garbage
+collection within that outlier, after the completion mutation; no
+presentation-induced allocation regression is established. Hosted
+normal-speed long-row, history, paintings and tools completed with passing
+before/after controls and passing comparisons. Prose and code/table remain
+unmeasured in that hosted study because their pre-controls failed precision.
+
+RP.P4 completed on AMD EPYC 7763: differences +0.461/-0.397/+0.502ms,
+p99 interval [-2.658,+2.715]ms, with both directional gates and precision
+passing. Independent review reproduced all 160 traces / 8,160 windows and
+the full analyses, verified eighty distinct browsers / 160 renderers and
+twenty pairs per order cell. Artifact `17404261883` has SHA-256
+`50fdc43470975c4b4157b479125f238e06d798613f0a420022f7d3b01db77dc0`
+and is retained in the local evidence cache. This validates that recorded
+control, not the styling or completion latency.
+
+- [x] **RP.P6 — One controlled throttled comparison study.** After verifying
+  the completed eighty-pair calibration's retained evidence, run one fresh
+  six-workload comparison at 4×, eighty independent pairs per block, twenty
+  per order cell, three warmups per side inside each pair and fifty updates.
+  Every workload must pass its own pre-control before A/B collection; every
+  attempted comparison must retain its post-control. Preserve all failed,
+  skipped and completed results; no automatic repeats or cross-study pooling.
+  The eighty-pair calibration took 67m39s, projecting 3h22m57s for three
+  blocks before setup/analysis. Increase only the manually selected
+  eighty-pair comparison job timeout from 180 to 240 minutes; leave other
+  jobs at 180. This is an execution allowance, not a change to performance
+  limits. Product source, driver, analysis and sample thresholds remain
+  behaviorally unchanged. Completion remains separately diagnostic.
+  Independent review approved this bounded scope and workflow change after
+  reproducing the larger calibration. YAML parsing and all nine timeout
+  selection combinations pass; no new functional suite is needed for this
+  execution-time allowance alone.
+
+RP.P6 dispatched successfully as run `50722142470` on frozen source
+`f1572da23bc57ce2c32704a2d7354f8ed0b3ec81`. All six cases are preparing or
+collecting their pre-controls. RP.P5 prose has been independently reproduced;
+the completion outlier contains garbage collection after the completion
+mutation, without evidence of a presentation-induced allocation regression.
+No product change follows. Full normal-speed trace and analysis reproduction
+completed, and independent review verified both new archives and the narrative
+record before the second local diagnostic starts. Both archive reanalyses
+reproduce their numerical summaries. Performance acceptance remains open.
+
+RP.P5 code/table completed its twenty pairs and independent trace review:
+differences -1.654/-2.877/-5.355ms, intervals [-2.273,-1.024], [-4.702,-1.185]
+and [-11.850,+2.337]ms. No recorded numerical, uncertainty-upper-bound or
+frame check fails; p99 improvement is not established. Completion differences
+are -0.335/+0.219/+0.219ms. The 4.477ms largest separate-batch median increase
+remains below the unchanged 5ms limit. Both declared local diagnostics are
+complete, their original traces retained locally, with no repeats scheduled.
+They do not replace the failed hosted controls or establish acceptance.
+
+- [x] **RP.P7 — Accurate archive-method descriptions.** Independent review
+  found that `scripts/analyze-response-presentation.ts` unconditionally says
+  original intervals came from historical Python draws, even for archives
+  produced and exactly reproduced by the current TypeScript implementation.
+  Replace only that generated explanation with method-neutral wording and
+  refresh affected derived reports. Preserve all numerical records, archived
+  inputs and acceptance decisions. Verify representative historical/current
+  archive CLI outputs and exact equality of every report field other than
+  the explanation, then cold-review the change. No new product feature,
+  sampling change, acceptance rule or benchmark collection is needed.
+
+RP.P7 passed fresh cold review. Both representative CLI checks reproduce their
+saved records; all seven existing derived reports preserve every other field.
+The isolated repository-required typecheck passes in 22.93s. Local diagnostic
+archive review verified all 135 source hashes, 138 ZIP members, both complete
+analyses and the GC diagnosis. Full CI on `de9abd8` passes 1,532 unit, 199
+integration, 177 browser and eleven cross-browser/visual cases, plus agent
+compatibility and automated review. The earlier `f1572da` CI was superseded
+and canceled by the next push, not reported as passed. RP.P6 was still
+running on its independently frozen `f1572da` source at that checkpoint.
+
+**RP.P6 completed December 21.** [Run 50722142470](https://github.com/mirafold/mirafold/actions/runs/50722142470)
+passed for prose, history, tools and paintings. Code/table compared identical
+builds only. Its p99 interval [-8.573,+6.021]ms exceeded the ±3ms control
+limit. Long response passed both controls and measured +0.896ms at p99.
+Its upper bound of +3.320ms exceeded the 3ms limit. The long-response
+completion p95 difference was +3.592ms with only eighty observations per
+side. No causal regression was established. The [4× archive](docs/response-presentation-controlled-4x-index.json)
+retains every outcome, 128,000 streaming updates and 2,560 completions.
+All six original ZIPs match GitHub's sizes and SHA-256 digests in the local
+evidence cache. No repeat, pooling or production change followed.
+
+- [x] **RP.P8 — Verify retained traces before accepting a run.** The
+  [review finding](https://github.com/mirafold/mirafold/pull/136#discussion_r4996134003)
+  reproduced on `1d46a6f`. A copy of the passing normal-speed history
+  comparison with no trace files still passed because the CLI trusted
+  `allTraces` and read only metadata, pair records and samples. The CLI
+  now requires each measured trace, verifies its renderer and reproduces
+  the recorded timing fields for streaming and completion before analysis.
+  Browser-observed frame counts remain separate. The new test covers missing
+  files, malformed events, a swapped renderer, a mismatched completion and
+  an intact run. The test failed against the original analyzer.
+  Independent review reproduced another gap when 51 batches reused one
+  time interval. The shared timing reader now rejects overlapping and
+  out-of-order windows, including the final completion. The second regression
+  test failed on the original reader. The minimum gap across 128,000 real
+  transitions was 597 microseconds. A second review showed that moving a
+  whole batch to another thread could pass the per-batch checks. The CLI
+  and regression test now require one renderer thread throughout each trace.
+  All 522,240 markers match the recorded renderer and a single thread per
+  trace. Valid measurements, statistics, limits and production code remain
+  behaviorally unchanged.
+
+- [x] **RP.P9 — Reduce repeated work in a growing response.** Kyle requested
+  the performance investigation and measured optimization on December 21.
+  Baseline `2c4ba8d` renders every changed assistant row with ReactMarkdown.
+  An isolated Chrome probe recorded 823,255 parser input characters for
+  19,058 final characters in 50 long-response updates. The code/table
+  workload presented 1,275 top-level fences for highlighting while growing
+  to 50. Even prose initialized the highlighter 50 times.
+  Reuse completed top-level Markdown only where earlier blocks cannot
+  change, and avoid repeated highlighter setup and tokenization. Keep one
+  bounded cache per transcript. Use the existing Markdown engine, URL and
+  component policies and DOM hierarchy. Compare with the original renderer
+  throughout streaming, including reference definitions and incomplete
+  constructs. Verify parser work, code copy, links, mounted identity and
+  production browser timings. Keep the original 3ms/5ms limits, separate
+  completion observations and controls. No automatic reruns, styling
+  changes, changes to scheduling, merge or deployment.
+
+  Compare two distinct development builds with `2c4ba8d` locally. The
+  second adds memory retention safeguards and preserves unknown-language
+  diagnostics after review. For each build, measure prose, long responses
+  and code/table at 1× and 4×, four fresh balanced browser pairs, one
+  warmup per side and fifty updates. Retain all traces. These observations
+  isolate the effect of the renderer work and cannot certify the redesign.
+
+  The new implementation and [measurement record](docs/RESPONSE-PRESENTATION-STREAMING.md)
+  cover both builds. The final version parses 5,808 characters during the
+  fifty long-response updates and avoids parsing on completion in the probe.
+  Review found retained V8 substrings, grammar state and lost diagnostics.
+  The corrections passed fresh review, 38 focused tests, 26 browser cases,
+  typecheck and build. Both local trace archives reproduce all 4,896 timing
+  windows. The design, scheduling and lockfile remain unchanged.
+
+- [x] **RP.P10 — Measure the new renderer against the original base.**
+  Previous controlled results describe the earlier JavaScript bundle.
+  Use one manual comparison on the new production build against `dd66015`.
+  For each of six workloads at 1× and 4×, use the workflow's default forty
+  pairs per block, three warmups per side, fifty updates and all traces.
+  This yields 2,000 updates per side and forty separate completions per
+  measured block. Use the original thresholds, including precision checks in
+  both directions for the identical-build controls before and after each
+  comparison. A failed pre-control skips its comparison. Even the previous
+  eighty-pair study left some cases unresolved. Retain all outcomes without
+  pooling or automatic repeats. Completion certification remains separate.
+
+  [Run 50925430324](https://github.com/mirafold/mirafold/actions/runs/50925430324)
+  on `35669ef` completed. All nine measured comparisons passed both controls
+  and the original streaming limits. Tools at 1× and code/table and history
+  at 4× failed initial control precision, so those comparisons were skipped.
+  The 4× long-response median fell from 56.191 to 13.420 ms. Its separate
+  completion p99 increased 3.437 ms with forty observations per side.
+  [Full results](docs/RESPONSE-PRESENTATION-STREAMING.md#controlled-comparison-with-the-original-base)
+  include both archives, covering all 120,000 updates and 2,400 completions.
+  All functional checks passed. Overall performance acceptance remains open.
+  No further collection, merge or production deployment is scheduled.
+
+- [x] **RP.P11 — Resolve the three unmeasured streaming comparisons.**
+  Kyle requested the remaining investigation and a merge into `next` if
+  it shows no meaningful regression. The prior forty-pair controls on
+  `35669ef` had p99 intervals reaching −3.013 ms for tools at 1×, +6.871 ms
+  for code/table at 4× and −4.545 ms for history at 4×. They compared
+  identical builds only. Run one fixed comparison of just those three
+  cases against `dd66015` with 120 independent browsers per block, thirty
+  per order cell.
+  Tripling the number of independent draws should improve precision but
+  cannot guarantee it. The previous 4× history pre-control took about
+  thirty minutes, projecting about 270 minutes for three larger blocks.
+  Use a 330-minute job limit for this opt-in study. Preserve the original
+  sampling, three warmups, fifty updates, both controls, full trace replay
+  and thresholds. Keep prior failures separate. No automatic repeat,
+  pooling, product change or release. Completion requires separate evidence.
+
+  [Run 50961690973](https://github.com/mirafold/mirafold/actions/runs/50961690973)
+  completed on frozen `0bdc141`. All three comparisons and six controls
+  passed. The 4× code/table p99 fell 84.243 ms, history fell 25.795 ms
+  and normal-speed tools fell 4.488 ms. These results apply to the same
+  production assets as RP.P10. The single completion per stream remained
+  diagnostic, including a 4× history p99 increase of 9.373 ms.
+
+- [x] **RP.P12 — Measure completion separately at each rate.** The original
+  driver observes one completion per side per browser. With forty samples
+  per side, p99 was the maximum. The largest positive change was +3.437 ms for
+  long responses at 4×. Add a separate completion mode to the existing
+  driver, replay analyzer, regression tests and opt-in workflow. Keep
+  production assets unchanged. Run one study against `dd66015` for all six
+  workloads at 1× and 4×. Require the same thresholds, independently passing
+  surrounding controls, balanced page order and full trace replay.
+
+  Per block, launch forty browsers with two pages each. Use three warmups
+  per side, starting with a full fifty-update stream as the content
+  reference. For each of fifty measured completions per side, send the
+  original setup and first 49 batches in order, wait for a settled prefix,
+  then trace the final live update and real `turn_end` separately. Match
+  rendered text against the full reference. This isolates completion for
+  equivalent content after a settled prefix. It cannot duplicate the
+  memory history of fifty separately painted updates. Retain and replay
+  both windows of every turn, reject duplicate or reordered turns and
+  resample whole matched browsers within the four order cells. The 2,000
+  completions per side do not constitute 2,000 independent browser launches.
+  No pooling with streaming results, repeat or automatic fallback.
+
+  Local diagnostic runs matched content on all six workloads at normal
+  speed and on history, long responses and code/table at 4×. Slowest
+  observed average spacing between turns on the same page was 1.96 s in
+  the throttled history probe. That projects about 196 minutes for three
+  blocks plus warmups, launch and analysis. Allow 330 minutes per job.
+
+  [Run 50962862693](https://github.com/mirafold/mirafold/actions/runs/50962862693)
+  completed on `d635c0b`. Five cases passed. Five controls failed before
+  comparison. Code/table and long responses at 1× exceeded the completion
+  budget with both surrounding controls passing. Their p99 changes were
+  +4.461 and +3.612 ms. Chrome recorded more garbage collection after
+  indicator removal. The time to that mutation changed by −0.686 and
+  +0.016 ms at p99. The separate allocation probe found no common increase
+  in application allocation at completion. The [follow-up record](docs/RESPONSE-PRESENTATION-FOLLOWUP.md)
+  preserves the failed checks, controls and diagnostic limitations.
+  Measurement is complete. Acceptance remains open.
+
+### December 22 review of PR #136
+
+Streaming analysis accepted synthetic traces with a repeated renderer,
+overlapping measurements or a reversed measurement order. Both modes also
+accepted simultaneous browser pairs and identical assets as a comparison.
+Both now require distinct process IDs across the block and check the
+declared order within and between pairs against trace timestamps through
+completion. A comparison requires different JS or CSS content. Renaming
+identical assets cannot qualify. The timing windows, thresholds and
+production renderer retain their existing behavior.
+
+The parser tests now observe reuse at 65,536 UTF-16 code units, fallback
+above the limit and eviction on returning to a shorter answer. The browser
+tests require both nested code examples, their exact text and containment.
+Removing the parser limit or either example in isolation now fails the
+corresponding test. Desktop and phone Chrome checks also exercised eight
+cycles of 161 requests, scrollback, live updates and session changes.
+
+The original fully streamed 1× runs on code/table and long responses
+provided only forty completions per side. At that count the reported p99
+is the maximum. Neither those observations nor the earlier removal of an
+activity indicator establishes that the repeated completion failures are
+irrelevant to users. Keep the existing decision and PR #136 in draft.
+
+### December 22 frame and input investigation
+
+The [frame and input report](docs/RESPONSE-PRESENTATION-INTERACTIONS.md)
+matches all 24,000 hosted completions for the two normal-speed failures
+and their controls. The p99 time to presentation rose 2.527 ms on code
+and tables and 0.269 ms on long responses. Those figures measure a
+different interval from the failed work checks. An opaque background
+reduced drawing work locally but did not consistently improve input.
+Keep the measured assets and the existing budget. PR #136 remains draft.
+
+### December 22 full-stream input diagnostic
+
+Kyle requested an independent machine check of typing, clicking and
+scrolling at completion. The existing performance driver measures
+renderer work. The local input probes prefilled the first 49 updates.
+Reuse the built-page setup and asset identity checks, add a separate
+input driver, trace analysis and regression tests, and expose it only
+as an explicit choice in the existing performance workflow. Preserve
+application code and the streaming and completion acceptance rules.
+
+At 1× on long responses and code/table, launch 36 fresh browsers per
+workload. Each has three isolated pages, one on `dd66015` and two on
+the same draft. Cross all six creation orders with all six measurement
+orders and balance action order. After one full warmup per page, give
+each action its own 50 individually rendered updates followed by
+`turn_end`. Send trusted input on dispatch, verify its visible or DOM
+effect and compare rendered text. Retain the time between the last
+update and completion and any overlap with major or minor collection.
+
+Compare median Chrome keydown and click durations and the time from
+dispatch until scroll movement. Report both draft comparisons and the
+identical-build difference, with 5,000 matched whole-browser bootstrap
+draws for exploratory 95% intervals. Retain the selected trace events
+for replay. This diagnostic cannot certify the p99 budget or authorize
+a merge. No provider calls or change to production scheduling.
+
+Completed December 22 on `20dc04e`.
+[Run 51184701233](https://github.com/mirafold/mirafold/actions/runs/51184701233)
+finished both workloads. All 648 measured interactions and both summaries
+replayed. The [results](docs/RESPONSE-PRESENTATION-INTERACTIONS.md#full-stream-input-on-github-actions)
+show median typing increases of 0.483–0.663 ms. Settings added at most
+1.106 ms at the median, scroll at most 0.092 ms. Some individual delays
+were larger. The completion budget remains open.
+
+## Phase RD — Response disclosure controls (Kyle-directed, December 2026)
+
+Branch `refactor/response-disclosure-controls` starts from refreshed `next`
+at `933a7de`. Kyle requested planning and implementing inline text controls
+in place of the response's small disclosure carets.
+
+Verified starting state: `OutputZone.tsx` owns `ThinkingBlock`,
+`ToolActivityGroup`, and `SubagentDeck`; `ToolBlock.tsx` owns individual
+calls and the native `details` element for original edit input. Tool and
+activity headings use triangle glyphs; reasoning uses a star and a
+"Thinking" label. Opening routine activity currently reveals calls and
+interior reasoning behind additional closed controls. Explicit choices are
+already keyed by wire identity in the per-session disclosure store.
+
+Modify those existing components, their transcript/tool styles, and the
+affected browser tests. Add regression coverage for labelled controls and
+group expansion; no new package or application subsystem is needed.
+Keep agent execution, protocol, projection/group membership, session-storage
+format, edit previews, command outcomes, error defaults, and retained output
+behaviorally unchanged. This phase does not change folder-tree/navigation
+carets, add a global disclosure setting, or introduce a separate panel.
+
+- [x] **RD.1 — Label the inline controls.** Use Show/Hide reasoning,
+  Show/Hide details for calls, routine groups and tasks (the task's title
+  specifies report and activity), and Show/Hide original input for edit arguments. Preserve
+  running state and readable summaries, native button keyboard operation,
+  expanded state, focus visibility, and phone-sized targets. Inspect the
+  current and resulting desktop/phone renderings.
+- [x] **RD.2 — Open routine group contents in one action.** Once a group
+  opens, untouched calls and interior reasoning are visible immediately.
+  Previously saved child choices still win; each child remains independently
+  collapsible, and explicit parent collapse still wins over open children.
+  Task reports remain immediately visible when their own control opens;
+  child tools retain previews and individual controls.
+- [x] **RD.3 — Verify and prepare the pull request.** Exercise keyboard and
+  touch controls, live-to-settled transitions, session switching/replay,
+  retained/truncated output, errors, edit previews, and original input. Run
+  typecheck, applicable unit/browser tests, build, accessibility checks, and
+  inspect screenshots for desktop and phone. Update the architecture's
+  disclosure contract, push a signed-off commit and PR to `next`, and address
+  confirmed review/CI findings. Leave production deployment for the later
+  release; merge follows the repository's explicit approval rule.
+
+Done when response content uses labelled controls without triangle markers,
+routine groups expose untouched contents on the first expansion, explicit
+choices survive replay, and the verification above passes.
+
+Completed December 19: typecheck and build pass. All 1,388 permitted unit
+cases pass (ten dotenv-related or repository-inspection suites excluded
+locally), including 100 focused component/projection/disclosure cases.
+Twenty browser cases pass: two new desktop-keyboard/phone-touch regressions,
+eight transcript scenarios, eight shell interaction scenarios, and two
+native edit-preview scenarios. The affected controls pass axe checks and
+horizontal-overflow checks; phone targets measure at least 44 CSS pixels.
+Before/after desktop and phone screenshots were inspected. A final layout
+adjustment keeps text actions beside their summaries; both new browser
+cases and the affected shell interaction pass on the final build.
+
+Executable changes are limited to the existing response components and
+their styles. Test changes add `response-disclosures.e2e.ts` and update two
+existing suites for direct group expansion. Documentation changes are this
+phase and the architecture's disclosure contract. No dependencies were
+added. Full remote CI and automated review remain PR merge gates, recorded
+on the pull request rather than asserted by this local validation record.
+
+## Phase AC — Current-agent compatibility (Kyle-directed, December 2026)
+
+Branch `fix/agent-compatibility-2026-12-19` starts from `next` at `c2d292a`.
+Kyle authorized addressing upstream compatibility before further product work.
+Scope: the four existing adapters, their native protocols, render/permission/
+edit/task/interrupt/resume behavior, and recurring compatibility verification.
+No release or production deployment belongs to this pass.
+
+Verified starting state: installed Codex 0.179.0, Gemini CLI 0.74.1, and
+OpenCode 1.19.6; the repository pins Claude Agent SDK 0.3.353, which is current
+on npm. OpenCode's upstream latest release is 2.6.5 while its `opencode-ai`
+npm package remains on 1.19.6. The current Codex-generated schema differs from
+the committed digest (nine notifications, additional item fields, and the
+`partial_answer` message phase). The existing drift assertion lives only in
+the optional live suite. These are verified interface/coverage gaps;
+user-visible breakage must be reproduced before changing production behavior.
+
+Confirmed and corrected so far:
+- Codex `partial_answer` lost its phase in root and child text. Added the
+  additive `partial` phase through mapper, transcript, and checkpoint schema.
+  The failing regressions now pass; all 220 related unit cases passed.
+- Codex authentication recovery notifications became unsupported-event
+  warnings. Both now carry the engine's attributed, redacted status messages.
+- The Codex v2 aggregate omits server requests. The digest generator had
+  silently recorded zero approvals. It now reads `ServerRequest.json`, rejects
+  empty protocol surfaces, and records the approval payload fields. Current
+  digest: 19 item kinds, 88 notifications, 10 request methods. Existing
+  unsupported request surfaces remain explicitly rejected, not auto-approved.
+- OpenCode 1.19.6 retains a cancelled MCP initialization: the one-second
+  readiness abort caused persistent HTTP 499 responses. Independent native
+  probes reproduced cancellation versus successful initialization (1.77 s).
+  Readiness now uses the remaining overall startup budget. All 83 unit cases
+  and the native render/permission/edit/subagent/usage/resume flow pass.
+- Claude SDK 0.3.353 acknowledges interruption before publishing the aborted
+  result. The adapter's early `turn_end` let that late result overlap the
+  next prompt, and `aborted_streaming`/`aborted_tools` became execution errors.
+  Result events now own turn completion; those native cancellation reasons
+  are not presented as failures. All 46 Claude adapter tests and the native
+  render/edit/usage/resume/interrupt/recovery probe pass.
+
+Expanded native probes passed render, file changes, usage, resume,
+interruption and recovery on Gemini CLI 0.74.1, Codex 0.179.0 and Claude SDK
+0.3.353 using isolated state and local scripted providers. Local Codex command
+verification required execution outside the outer managed sandbox, which
+masks Codex's required socket directory as mode 000. The disposable Codex
+user explicitly selects workspace-write; an empty native config correctly
+denies the fixture's file write.
+Fresh cold review of the Codex delta reported no confirmed findings. The
+final independent review found a native-test teardown gap: killing only the
+fixture worker left Claude alive. Dedicated POSIX process groups now stop
+the whole fixture tree and await drained output; its bounded descendant
+regression passed independently. The corrected full diff has no remaining
+confirmed review findings.
+
+OpenCode 2.6.5 is a confirmed incompatible protocol, not merely a version
+number change: `/global/health` and `/mcp` serve HTML, `/api/info` identifies
+2.6.5, and `/api/mcp` returns a location-scoped data array with no injected
+renderer. The v1 `OPENCODE_CONFIG_CONTENT` injection is not honored by that
+API. Published v2 contracts replace message/part events with session text/tool/
+execution events and make permission replies session-scoped. This requires
+a transport, event mapper, configuration, provider-policy, and recovery
+migration, with v1 session-history migration handled deliberately. Do not
+describe v2 as compatible or auto-upgrade users into it. The current pass
+must report this boundary clearly and detect unsupported startup promptly;
+full v2 migration is a separate adapter redesign before claiming v2 support.
+Source: https://opencode.ai/docs/build/api (checked December 19, 2026).
+
+**Deferred redesign — OpenCode 2:** retain v1 support while implementing the
+v2 transport and event mapper, file-free render injection, provider-policy
+classification, session-scoped permissions, subagent attribution, interrupt
+recovery and deliberate v1 history migration. Done only when native v2 probes
+cover the same flows and its failures as v1. This is a full replacement of
+the adapter's engine-facing contracts, so it is split from the bounded
+maintenance fixes; it remains outstanding, not silently treated as fixed.
+Startup now rejects the incompatible API with the supported v1 path instead
+of mistaking HTTP 200 HTML for health and eventually reporting an MCP timeout.
+
+The new `test:agents` gate is separate from model-dependent Tier 4 and runs
+real pinned engines in PR CI. Weekly/manual runs compare upstream npm
+versions, including the separately recorded, unsupported OpenCode 2 package.
+No new application dependency was added. The test-only installations are
+the engines already integrated by the product, kept in runner temporary
+storage; the Linux tool installation added ten packages and measured
+774,688,285 bytes in node_modules. Gemini's upstream tree prints a deprecated
+`@github/keytar` notice; no new library enters Mirafold's shipped bundle.
+Schedule activation awaits the workflow
+reaching the repository's default branch. See `docs/AGENT-COMPATIBILITY.md`.
+
+- [x] **AC.1 — Establish current contracts and reproduce mismatches.**
+  Inspect official releases and installed schemas/source, then use isolated
+  native-agent probes with local scripted endpoints. Cover startup, render
+  tools, command/edit events, approvals, tasks, interruption, and recovery.
+  Distinguish unsupported upstream features from regressions in existing
+  behavior. No metered model calls or user agent-state changes.
+- [x] **AC.2 — Fix confirmed compatibility failures serially.** Name the
+  cause first; add regression coverage for each affected family; verify it
+  before starting the next fix. Preserve provider-native semantics and the
+  shared shell's trust boundary. Review batches of at most ten fixes cold.
+- [x] **AC.3 — Make compatibility checks routine.** Keep native protocol
+  checks separate from model-dependent tests, use exact tested versions, and
+  add a recurring way to detect supported upstream releases moving. A stale
+  fixture must not be mistaken for proof that a current engine still works.
+- [x] **AC.4 — Validate the final branch and review.** Run appropriate local
+  checks and native CI, review the full delta independently, and record exact
+  versions, observed behaviors, and any environment-dependent limits.
+  Completed December 19: the final executable change (`75b1d97`) passes all
+  seven native CI cases and all 1,512 application unit cases with typecheck.
+  Independent review of the writer-retirement correction has no remaining
+  confirmed findings. Integration/browser CI remains a separate merge gate;
+  [PR #134](https://github.com/mirafold/mirafold/pull/134) carries its current status.
+
+Local final validation: typecheck and build pass; 358 focused adapter,
+transcript and persistence cases pass, plus the process-tree regression.
+All seven native gate cases pass against fresh installations made with the
+CI recipe; all eight browser transcript scenarios pass. The final Codex
+adapter/transport run passes 141 cases, including five new writer-retirement
+regressions. Native CI run 50584505121 and the typecheck/unit job in run
+50584505024 passed on `75b1d97`.
+
+PR #134 targets `next`. GitHub's first native run passed six cases but Codex
+reported a sandbox denial. A diagnostic-only follow-up ran
+`codex sandbox -- /bin/true` before constructing the adapter and reproduced
+`bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` on the Ubuntu
+24.04 runner (run 50583160601). This proves native sandbox initialization
+fails independently of Mirafold. The gate now selects Ubuntu 22.04; it keeps
+the preflight and workspace-write sandbox, with no host security mutations.
+Ubuntu 22.04 passed the native sandbox and command/write steps, then exposed
+a separate immediate-resume failure: `already has an active writer` (run
+50583489311). `close()` and forced interruption signalled app-server but did
+not wait for its exit before another client resumed the same thread. Five
+unchanged local reruns passed, confirming this was timing-dependent. Four
+deterministic close/recovery/cancellation regressions failed before the fix
+and pass after it. Codex now tracks retiring writers by agent home and thread,
+and waits for their actual exit before resuming; Stop still cancels the wait.
+Cold review caught a relative-home sibling: resolve `CODEX_HOME` against the
+app-server's working directory, not the session's project directory. Its
+cross-workspace regression failed before that correction and passes after it.
+The native Codex flow and its adapter/transport unit tests pass locally.
+The corrected native gate passed on Ubuntu 22.04. Full integration/browser
+CI must pass before merge; no merge or production release belongs to this
+verification record.
+
+Coverage ledger: close-read `docs/ADAPTERS.md`, Codex's changed item/notice
+mapping and schema/approval seams, Claude construction/result/interrupt paths,
+OpenCode transport readiness and both native probes, Gemini startup/config
+and headless event seams, the implicated transcript/checkpoint code, all new
+native fixtures and workflow, and `.github/workflows/ci.yml`. Other adapter
+event paths and existing tests were skimmed or exercised, not presented as
+a fresh line-by-line whole-adapter audit. Unrelated application code is
+outside this compatibility pass. Dotenv files and `decks/` remain excluded
+from all inspection and validation copies.
+
+## Security maintenance — December 2026 (Kyle-directed)
+
+Branch `fix/security-maintenance-2026-12-19`, based on refreshed `origin/next`
+at `2862b6b`. Scope: dependency advisories and required tooling maintenance;
+no new product features or release/deployment. Subsequent maintenance branches
+will also target `next`; release happens after the batch is ready.
+
+- [x] **Runtime dependency updates.** The baseline full
+  Yarn audit reported 95 advisory paths across 19 package names (including
+  development dependencies), not 95 demonstrated product exploits. Updated
+  MCP, Express, fast-uri, ws, Zod, the Hono adapter and affected runtime
+  transitives; the production Yarn audit is zero. Typecheck, build, focused
+  schema tests and 27 integration cases pass. Lockfile regression checks
+  cover every matching stanza, not only direct dependency selectors.
+  Cold review also identified the consumer-upgrade issue addressed below.
+- [x] **npm consumer upgrades.** A consumer lock could retain vulnerable
+  transitive copies because dependency-level overrides do not apply. The
+  server now bundles locked JavaScript dependencies and carries the Claude
+  SDK's files unchanged under `dist-server/vendor/claude-agent-sdk/`. Native
+  PTY/watcher packages remain normal runtime dependencies; all eight Claude
+  platform packages are optional dependencies pinned to SDK 0.3.353. Existing
+  adapter event handling was adjusted to the SDK's current event types, and
+  conversation reset events update the persisted provider identity and clear
+  stale per-conversation tool state. No new direct library was added.
+  The actual npm 12 upgrade test first installs MCP 1.29.0, Hono 4.13.7,
+  its adapter 1.19.20 and qs 6.16.0 from the old lock; upgrading removes that
+  external tree. Both upgraded and fresh consumers load the SDK and native
+  modules. The regression driver and old lock fixture now run in CI.
+- [ ] **Desktop test-harness follow-up before release.** Linux Electron
+  Builder preserves the final bundle and SDK files. The packaged daemon,
+  native modules, render-MCP handshake, authentication, and process-tree
+  shutdown passed the existing Desktop probes with test clients resolved from
+  the test checkout. Desktop's current smoke script and one test import `ws`
+  and MCP from Mirafold's former hoisted transitive dependencies. A subsequent
+  Desktop maintenance branch must declare those test dependencies and resolve
+  them from its test installation. The product artifact required no Desktop
+  runtime changes. Native Windows packaging remains a Windows-runner check.
+- [x] **Browser and development dependencies.** Updated affected Vite,
+  Electron, shell-quote, source-map-js, Undici, semver, DOMPurify and KaTeX.
+  The full Yarn audit now reports zero advisories across 481 dependencies
+  after the SDK update.
+  Mermaid now builds from locked modules using the existing esbuild dependency:
+  its old 11.16.1 prebuilt runtime embedded DOMPurify 3.4.0, and 11.17.2's
+  prebuilt still embeds 3.4.12. No new direct package was added. Mermaid's
+  updated tree adds the MIT-licensed fastdom/strictdom helpers; its generated
+  lazy browser chunk is 3.49 MB (974 kB gzip). The opaque iframe, no-network
+  policy, source messaging and error fallback retain their existing behavior.
+  The provenance test verifies the installed sanitizer/math modules and a
+  single script with no external imports; real Chrome flowchart, sequence,
+  math and malformed-source checks pass. The Electron 43.10.1 render-MCP
+  handshake and six tool-contract integration tests pass.
+- [x] **Tooling and local verification.** Remaining Node 20 GitHub Actions
+  now use verified, SHA-pinned Node 24 versions. License notices are current;
+  permitted local checks and fresh cold reviews are complete. This branch's
+  integration path is a PR targeting `next`; full CI must pass before merge.
+  Kyle explicitly authorized completing this work without further routine
+  permission requests; no release or production deployment is authorized now.
+
+Validation of the installation follow-up: typecheck, the server build,
+1,490 permitted unit tests, all 44 Claude adapter cases, the real npm 10 and 12
+fresh/upgrade gate, the packaged checkpoint/recovery case and all six
+Electron render-MCP cases pass. The server inventory contains 78 JavaScript
+packages; generated notices cover 319 package versions including installed
+optional peers. The SDK's source and license files retain their original
+bytes. The full source Yarn audit reports zero advisories across 481 packages.
+The measured 54-file archive is 3,807,807 bytes compressed; native engines are
+selected at install time and are not embedded in the portable archive.
+Cold review found and verified corrections for stale checklist/task identities
+after a conversation reset and Windows npm test launching. The upgrade gate
+checks every remaining lock entry, including nested copies. All 199 server
+integration cases pass. GitHub CI for the new commit must pass before merge;
+its result is recorded on PR #133.
+
+The full browser run passed 165/170 cases. Its five failures were diagnosed
+and corrected, then all five passed focused reruns: three direct-esbuild
+component fixtures needed a resolver for the real Mermaid runtime, and two
+focus tests depended on Chrome permitting a cross-origin focus attempt.
+Identical probes on untouched `2862b6b` with its original dependencies and
+the candidate showed Chrome 159 blocking the attempt before Mirafold's guard;
+the prompt kept focus and directly exercising the guard worked. The tests now
+exercise that transition explicitly, establish actual frame-to-frame focus,
+and prove automatic prompt focus restoration without a compensating click.
+Product focus handling is unchanged. All 11 visual/compatibility cases pass,
+including Chromium, Firefox and WebKit; no screenshot baselines changed.
+Fresh review covered the test corrections too, with no remaining findings.
+
+Local daemon/build/browser verification uses
+`/tmp/mirafold-maintenance-validation/mirafold`, copied with `.env`, `*.env`,
+`.env.*`, and `*.env.*` excluded. Its dependencies are a physical copy for
+valid npm packaging (a node_modules symlink produces invalid archive paths).
+The existing dotenv-reading/staging unit cases remain excluded. The user's
+untracked `decks/` directory is untouched. This is a dependency-maintenance
+pass, not a fresh whole-project source-code security audit.
+
+---
+
 A faithful browser re-skin of terminal coding agents — Claude Code, Codex,
 and Gemini CLI, one adapter each (Phase P, shipped). The agent's full backend
 (filesystem, bash, tools, the warm session loop) runs behind a web front end
@@ -3214,13 +4342,14 @@ named from daily use, each pinned in Tier 3 and falsified both ways:
   PLAN-ARCHIVE.md, “Moved 2026-09-15 (prune — completed bodies).”
 
 **Open records (Kyle's calls):**
-- **Release-tooling maintenance (non-blocking):** v0.8.1 release workflow
+- **Release-tooling maintenance — addressed on the December 2026 branch:** v0.8.1 release workflow
   #33547726085 passed, but GitHub annotated the pinned
   `actions/upload-artifact` v4 commit because its declared Node 20 runtime is
   deprecated and was forcibly run on Node 24. The same advisory recurred on
-  successful v0.9.0 release workflow #34010536859. Review/update that action on
-  a normal branch; it is not a release-integrity failure and was not changed in
-  the protected DA.6 release.
+  successful v0.9.0 release workflow #34010536859. The December maintenance
+  branch updates upload-artifact, download-artifact and cache to verified
+  SHA-pinned actions declaring Node 24. Release triggers and permissions are
+  unchanged; no release workflow has been run for this branch.
 - **Intermittent:** the artifact-pin e2e failed once in eight clean
   full-suite runs (never in isolation; the failing assertion was not
   captured). Same load-sensitive family as IH.F / CR.2; recorded, not
@@ -4061,7 +5190,25 @@ regenerated (unchanged), version bumped, release PR #124 → `main`.
   64 kB allowance and another elision marker every turn (the budget now
   keeps the lanes of children still running: Codex's `runningChildren`
   anchors, OpenCode's busy + unsettled background lanes). Five regression
-  tests, each mutation-checked.
+  tests, each mutation-checked. #126 merged into next (`366d358`); next
+  merged into the release branch (`75d2d6a`), Codex clean on it; its CI
+  Tier 2+3 failed `desktop-children.itest.ts` DA.3 a SECOND time
+  (`timed out waiting for error` after the prompt: the real engine child
+  has a 15 s budget to fail on stripped credentials — it took longer on the
+  runner; first: round-6 head, whose re-run passed). Same-commit re-run
+  PASSED (no code changed between runs) → **#124 MERGED into `main`
+  (`5a59e8d`)**. `npm pack` on main: sha256
+  `ec29873a5b3217cf49ccb9b51b9037ac29aad2810215e502793ea1da3469c2bb`; tag
+  `v0.10.0` signed with that hash as its message and pushed → Release run
+  35108876902: "verify + pack" green; "publish with provenance" waited on
+  the `npm-publish` environment, approved via the API on Kyle's word in
+  chat ("i approve"), then published `mirafold@0.10.0` with a signed
+  provenance statement (sigstore log index 2866050836). **Verified
+  (step 6):** `npm view mirafold version` = 0.10.0 (visible ~2 min after
+  publish, tarball ~2.5 min); the registry tarball's sha256 equals the tag
+  message; `node scripts/packaged-pass.mjs` against the global install of
+  the published package: 9/9. Sync `main` → `next` via
+  `sync/main-into-next-v0.10.0` (step 7) carries this record.
   **Recorded intermittent (not chased):** the round-5 head's CI Tier 2+3
   (run 35060430431) failed `follow-tail.e2e.ts` "desktop: the pill…" at
   its own precondition — `overflow=0 after 6 turns`, i.e. six completed mock
@@ -4079,6 +5226,1112 @@ regenerated (unchanged), version bumped, release PR #124 → `main`.
   was probed deterministically and held, so it stays as a guard test, not
   an explanation. Verdict: runner flakiness on 2026-09-16; three different
   tests, one re-run green, no cause named.
+
+## Phase CPERF — Checkpoint performance (opened 2026-09-17; Kyle-directed: "execute on this" on `mirafold-checkpoint-performance-spec.md`; branch `feature/checkpoint-performance` → `next`)
+
+Kyle's symptom: ~30 s of unresponsiveness with five busy long-running
+sessions, then recovery. Not reproduced as such; the spec's inspected
+bottleneck IS real at `next` @ `8008d49` (package 0.10.0, clean tree apart
+from the untracked `decks/`): the 250 ms interior debounce called the same
+synchronous `store.write()` as every boundary — whole-ring `JSON.stringify`,
+then open/write/fsync/rename on the loop — once per session per 250 ms, and
+five streaming sessions with real histories starve the loop that serves
+every session and browser. Attribution of the original freeze to this path
+stays unproven; the fix removes a measured bottleneck.
+
+- [x] **CPERF.1 — Baseline (✅ 2026-09-17).** `checkpoint-load.bench.ts`
+  (no glob matches `.bench.ts`; asserts nothing): the real registry + store,
+  five mock sessions, rings seeded to ~5 MB / ~20 MB with tool results, one
+  delta per session every 20 ms for 6 s (300 ticks), event-loop delay from
+  `monitorEventLoopDelay`, sync/routine saves timed from outside the store.
+  Before, three runs each — 5 MB: 14.2–14.9 s wall for the 6 s workload,
+  loop max 405–507 ms, p99 331–358 ms, 115–120 sync saves totalling
+  7.9–8.6 s on the loop (serialize ~2.0 s, write+fsync ~6.1 s). 20 MB:
+  38.4–39.0 s wall, loop max 1.5–1.7 s, p99 ~1.4 s, 115 sync saves
+  totalling 31.6–32.2 s on the loop (serialize ~9.4 s, write+fsync
+  ~22.4 s). Every session saved repeatedly; all files ≤ 20.2 MB, within the
+  count/byte caps. Focused Tier 1 (store + registry) 73/73 and `yarn
+  typecheck` clean before any change. **Checkpoint A: scope confirmed.**
+- [x] **CPERF.2 — Store: `writeRoutine()` (✅ 2026-09-17).** Serialize
+  before the first yield (the snapshot shares the live ring array); prepare
+  a uniquely named sibling temp with `fs/promises` (mkdir/chmod, exclusive
+  owner-only open, `writeFile`, `sync`, close); then check the per-id
+  validity token and `renameSync` in the SAME turn. `write()`/`delete()`
+  invalidate the pending routine save before their own work, including
+  work that then fails; one routine save per id at a time (`busy` before
+  any serialization while one — valid or superseded — is unsettled);
+  identity-checked bookkeeping release; temp removed on every outcome;
+  `superseded` is a cancellation, never a success or an error. The sync
+  path's disk stage became `writeRecordSync()` (same fd bookkeeping as the
+  async path) so a test can fail it below the invalidation. Test seam:
+  `routineHold()` (production adds no yield). Regressions: held save vs
+  newer sync save, vs delete, snapshot stability, owner-only atomic
+  round-trip, failure before/after the temp exists plus a real rename
+  failure (temp gone, id not stuck busy, no unhandled rejection), busy/
+  independence/identity.
+- [x] **CPERF.3 — Registry routing and coalescing (✅ 2026-09-17).** Only
+  the 250 ms timer takes the new path; the seven boundary types and every
+  lifecycle save are untouched (turn_end still lands before fanout). State
+  is one in-flight promise plus `checkpointDirty`: a request while one is
+  preparing only marks dirty; dirty is cleared when an attempt starts or a
+  sync save succeeds, never in a completion; a save that settles
+  committed/superseded with dirty state re-arms the timer once; a failed
+  save logs once, marks dirty, and waits for the next stream event or
+  boundary; a failed sync save/delete marks dirty. Regressions: 50-message
+  burst during a held save → one payload, one follow-up with the latest
+  state; continuous output saves without quiet; a boundary suppresses the
+  redundant follow-up but a later message saves; boundary supersession +
+  one message + settlement + silence saves that message (both orders:
+  settle before and after the debounce fires); failure without retry spin.
+- [x] **CPERF.4 — Lifecycle and recovery races (✅ 2026-09-17).** End while
+  held (file stays gone); failed End via a real EACCES (directory write bit
+  dropped) while held — session live, last good file intact, next routine
+  save proceeds; failed rename via the sync disk stage — rollback kept by
+  both the canceled save and the later fresh one; idle unload + reopen of
+  the same id while the old preparation is held — the new entry's request
+  reads busy, keeps its own dirty/timer state, and saves after the old work
+  settles without touching it; a viewport's `turn_end` reads the complete
+  record at once while an unrelated session keeps flowing during the held
+  preparation. Tier 2: `session-recovery.itest.ts` now reads the record
+  from disk right after the socket sees `turn_end`, before detaching, and
+  checks no temp file outlives the stop; recovery itest + cockpit itest
+  11/11. **Checkpoint B: integrity preserved** — diff read against the
+  lifecycle table: no yield between the validity check and the rename;
+  no completion path clears newer dirty state; every rejection caught.
+- [x] **CPERF.5 — User-visible improvement (✅ 2026-09-17).** Same fixture,
+  same machine, three paired runs after — 5 MB: 8.8–9.0 s wall, loop max
+  149–172 ms, p99 96–109 ms, 105–114 routine saves all committed, on-loop
+  2.3–2.5 s (serialization; max single 42–61 ms), off-loop wait 22–25 s,
+  max 5 in flight (one per session). 20 MB: 12.2–13.7 s wall, loop max
+  444–585 ms, p99 145–289 ms, 55–60 saves all committed, on-loop 4.5–5.6 s
+  (max single ~155 ms), max 5 in flight. Improvement beyond run-to-run
+  noise at both sizes; the residue is `JSON.stringify` of the whole ring
+  plus the rename, exactly the spec's explicit limit. Real Chrome
+  (`cockpit-five-sessions.e2e.ts`): five tabs each streaming a 10 s mock
+  subagent turn while the driver tab switches through all five from the
+  cockpit panel and types into each destination; click-to-destination-ready
+  (destination's prompt echo on screen + usable prompt box) 255–634 ms
+  after vs 235–437 ms on the baseline build — tiny mock histories, so this
+  case is functional evidence, not a discriminator; replies ~1.1 s (the
+  mock's scripted delay); all five checkpoints on disk, no temp left.
+- [x] **CPERF.6 — Review and final gates (✅ 2026-09-17).**
+  `docs/ARCHITECTURE.md` checkpoint paragraph rewritten (two paths, the
+  guard, the measurements, the remaining synchronous costs).
+  `itest-harness.ts` gained `startDaemon(env, { built: true })`;
+  `packaged-checkpoint.e2e.ts` runs five sessions to `turn_end` against
+  `dist-server/index.js` + the built bundle, checks each record, restarts,
+  recovers all five, prompts one. **Cold review (fresh agent, read-only,
+  ran typecheck + the focused unit file itself):** no data-integrity
+  defect — it traced the check→rename turn, snapshot stability, both
+  invalidations, the dirty-flag rules, the old-entry guard, and every
+  lifecycle row, and confirmed the guard tests fail when the guard is
+  removed. One real finding, fixed: a routine save's temp now lives for the
+  whole asynchronous preparation, so a daemon killed mid-stream (no SIGTERM
+  handler) orphaned `.tmp` files nothing ever swept; `loadAll()` now removes
+  temps matching the store's OWN naming whose embedded pid no longer exists
+  (never our pid, never a live process's, never a foreign name) — tested
+  with a real exited child pid. Recovery semantics and crash/shutdown
+  behavior are otherwise unchanged; if Kyle reads the sweep as outside the
+  spec's "no crash/shutdown policy change", it is one method to drop. Three
+  nits fixed: a superseded save whose temp cannot be removed now warns
+  instead of reporting a failed checkpoint (disk already holds the newer
+  record); the "bookkeeping released" test proved it on a fresh instance
+  (now the same one); four `sleep(50)`s became `await entry.routineSave`.
+  Kept as-is with reasons: the cross-incarnation `busy` re-arm is a bounded
+  250 ms poll (one fsync long), not a failure retry; the identity check in
+  `finally` is unreachable under the busy gate but is what the spec asks
+  for; the two "loop stays free" assertions are tautological under the hold
+  seam — the bench, not those lines, is the evidence for that claim.
+  **Final gates on the final inputs** (tree = this branch's head): `yarn
+  typecheck` clean; `yarn test` 1441/1441; `yarn test:server` 198/198;
+  `yarn test:e2e` 162/162 (includes the five-session Chrome case and the
+  packaged-daemon smoke against the freshly built `dist-server/index.js`).
+  **Checkpoint C: ready for owner review.** Built and tested locally; the
+  PR into `next` is Kyle's to merge. No version bump, tag, publish, or
+  daemon restart was part of this work.
+
+## Returning to a session mid-`!` (2026-09-18; Kyle-reported, diagnosed by reading the code; branch `fix/bang-reclaim` → `next`)
+
+Kyle: with an interactive `!` terminal open, switching to another session
+from the cockpit panel and coming back shows no terminal, and a new `!` is
+refused "because behind the scenes it's still open". Cause, from the code:
+the daemon keeps the PTY on the session entry (a session outlives its
+viewports, by design), but the browser showed the stdin/stop bar only for
+a command id it minted itself in this page lifetime, and a cockpit switch
+is a plain link — a full page load. The returning tab could neither drive
+nor stop the running command, and the one-PTY guard (correctly) refused a
+second. Reload and a second tab hit the same wall (the code's own comment
+said "Lost on refresh"). The Esc/Stop keys key off the model turn, which a
+bare `!` is not, so only the cockpit's Stop could end it.
+
+Kyle's first idea was to kill the PTY whenever the user leaves the session.
+Declined on the merits: detach also fires on a socket blip, a phone
+disconnect, or a second tab closing, so a Wi-Fi hiccup would abort a
+running build, and a killed non-silent `!` hands its partial transcript
+to the agent as a fresh turn the user never asked for. The session-outlives-
+viewports promise is the product; the returning tab should reclaim instead.
+
+- [x] **Fix:** `session_created` gains an additive `bang` field (id,
+  command, silent) filled from the still-running PTY at attach; `entry.bang`
+  now records the command; the shell claims the bar from that field. The
+  issuer-only rule was a browser convention, never enforced server-side (any
+  attached viewport with the id could already drive or kill it), and the
+  relay gate on `bang_input` for non-silent commands is untouched, so a
+  remote viewport gains nothing it could not do before. The "already
+  running" refusal already renders in the transcript, so no message change
+  was needed (the diagnosis had guessed otherwise). Tests: connection unit
+  (field present/absent/silent), browser reload mid-command (bar returns,
+  stdin reaches the process, stop ends it, a new `!` runs), browser cockpit
+  switch away and back mid-command (same). Both browser cases fail without
+  the shell change (verified by stashing it: 0/2), pass with it.
+- [x] **Cold review (fresh agent, read-only):** no race between the ack
+  and the replay (both are built in one synchronous attach; the PTY exit
+  clears the entry before its bang_end is broadcast), no new capability for
+  a remote viewport, no new exposure of the command string (bang_start
+  already carried it), the field is additive. Two real gaps in the shell's
+  claim, both fixed: a resumed reconnect that names the command already
+  held now leaves the bar untouched (resetting its tail would have flipped
+  a masked password field to clear text mid-typing); an ack that reports no
+  running command now clears a stale bar (a daemon restart that killed the
+  PTY, or a refusal lost with the socket, used to leave dead controls with
+  no way to start a new `!`). Stale "issuer-only" comments in Shell and
+  BangBar rewritten to the actual rule: a live bang_start from another tab
+  is not claimed; a viewport that attaches mid-command is. Kept: that rule
+  means a second tab gets the field only if it (re)attaches after the
+  start — a deliberate product reading, not a bug. The cockpit test's "no
+  bar on the other session" check now waits for the attach first.
+- [x] **Gates on the final tree:** `yarn typecheck` clean; `yarn test`
+  1442/1442; `yarn test:server` 198/198; `yarn test:e2e` 163/164 — the one
+  failure is `transcript-fidelity.e2e.ts` "TF5.1 noisy process", a
+  PRE-EXISTING intermittent case: run alone three times it passed 1/3 on
+  this branch and 1/3 on the unmodified `next` @ fbf0e61 (same build
+  procedure, no code changed between runs), while it passed in the full
+  Tier-3 run and in CI earlier the same day. Unrelated to this fix (it
+  exercises tool-output snapshots, not `!`); left untouched and noted here
+  as owed: characterize the 70 ms snapshot cadence vs the 10 s wait.
+- [x] **PR #129 Codex review, two findings, both legitimate and fixed:**
+  (P1) the hosted app can be newer than the daemon it reaches over the
+  relay, and such a daemon never sends the field — reading absence as
+  "nothing running" would have stripped a phone's controls for its own
+  command after a reconnect. The field is now tri-state: an object (running),
+  `null` (this daemon reports nothing running), absent (older daemon: leave
+  the bar alone). (P2) `BangBar` is unkeyed, so adopting a different
+  command id after a reconnect would have inherited the previous bar's
+  typed input and mask override; it is now keyed by the command id. Unit
+  test updated to the explicit `null`; both browser cases re-run green.
+- [x] **CI flake in the new reload case, diagnosed and fixed in the test:**
+  it failed once in CI and 3 of ~43 local runs, always on the final "a new
+  `!` is accepted" step. Captured on a failing run: the transcript held
+  "! commands are arriving too fast — wait a moment" — the daemon's burst
+  throttle (`BANG_MIN_INTERVAL_MS`, 400 ms since the last accepted start).
+  Measured: the whole sequence from the first `!!` through reload, reclaim,
+  stdin, and kill takes 376–546 ms on this machine, straddling the window,
+  so the second command was refused on the fast tail. Product behavior is
+  correct; the test now waits out the window before the second command
+  (both browser cases). Reload case 10/10 alone after, cockpit case 3/3.
+  The same local Tier-3 run also hit the documented recurrent CR.2 phone
+  file-review timeout once (`diff-panel.e2e.ts:751`, characterized as
+  active Changes-suite debt earlier in this plan), unrelated to this fix.
+- [x] **Codex round 3, two P2s, both legitimate and fixed:** (a) a request
+  that left with a dropped socket could be replayed as an already-finished
+  start after the ack had adopted another viewport's live command, and the
+  replayed start — still in `ownBangRequests` — stole the bar, whose end
+  then cleared it, leaving no controls for the running command. A replayed
+  `bang_start` no longer claims (the ack is authoritative), and a start for
+  the id already held keeps its state (no tail reset on a resumed replay).
+  (b) When a running command's start had fallen out of the bounded replay
+  ring, the returning viewport got the bar but no transcript row, and the
+  projection dropped its output. `bang_output` for an unknown id now opens
+  an orphan row ("(earlier command — its start was not retained)"), the
+  same convention as an evicted tool call; unit-tested in the projection.
+- [x] **Codex round 4, three P2s, all legitimate and fixed:** (a) the
+  orphan row discarded the command and silent flag the attach snapshot had
+  already supplied, so a `!!` could render as `!` (implying a transcript to
+  the agent); the projection now remembers `session_created.bang` and seeds
+  the row from it, placeholder only for a command the snapshot did not
+  name. (b) The bar's prompt-detection tail appended EVERY command's
+  output, so an earlier command's replayed "Password:" could mask and
+  focus the adopted command's bar; the tail now follows only the controlled
+  id. (c) Against an older daemon that gives no snapshot, a replayed start
+  of our own request is the only way back to the bar, so the replay-claim
+  suppression applies only when the attach did report (field present, even
+  as null). Projection suite 48/48 with the seeded case.
+- [x] **Codex round 5, three P2s, all legitimate and fixed:** (a) a viewport
+  that had only WATCHED another tab's interactive command kept no tail for
+  it, so adopting it after a resumed reconnect showed an unmasked, unfocused
+  password field; the tail is now tracked per command id for every command
+  seen and applied to the bar only when it belongs to the controlled one
+  (which also subsumes round 4b). (b) A running command whose start and
+  output were both evicted had no row for its end to land on; the
+  projection now materializes the snapshot's row at `replay_complete` when
+  none exists. (c) Against an older daemon that reports nothing, a reconnect
+  that fell back to a DIFFERENT session left the old bar mounted; a session
+  change now clears it. Projection suite 49/49.
+- [x] **Codex round 6, two P2s, both legitimate and fixed:** (a) a bar
+  adopted after the command's own output had left the bounded history had
+  no tail to mask a waiting password prompt; the daemon now keeps the last
+  400 characters it actually broadcast for the running command and sends
+  them in the attach snapshot (`bang.tail`, additive; the same head-capped
+  stream every viewport already receives — no new exposure), and the shell
+  seeds the bar's tail from it. (b) The snapshot-only row was appended after
+  newer retained history although the command began before all of it; it
+  now sits at the top with the other orphaned openings.
+- [x] **Codex round 7, two P2s, both legitimate and fixed:** (a) for a
+  command already controlled, the shell kept its own tail even when the
+  snapshot carried a newer one (output shown while the socket was down can
+  be gone from replayable history); a supplied tail now replaces it. (b)
+  The output-cap marker was broadcast but not appended to the saved tail,
+  so a snapshot could report a truncated "Password:" as the last line when
+  the marker was; every broadcast frame now feeds the tail.
+- [x] **Codex round 8, one P2, legitimate and fixed:** the row created from
+  retained output of an evicted start was appended after newer traffic
+  while the snapshot-only row was prepended; both now sit at the top with
+  the other orphaned openings (ordering asserted in the unit test).
+- [x] **Codex round 9, one P2, legitimate and fixed:** the snapshot-only
+  row started with empty output although the snapshot's tail is exactly
+  the last of what the command showed; the row now starts from that tail
+  (a waiting password prompt is visible, not only masking the bar).
+- [x] **Final state (2026-09-18, head 1d37ce7 + this note):** Codex round
+  10 completed with no findings. Gates on that head: `yarn typecheck`
+  clean; `yarn test` 1445/1445; `yarn test:server` 198/198; `yarn test:e2e`
+  164/164 (the two earlier intermittent cases passed this run); CI green
+  on all four checks. PR #129 open into `next`, merge is Kyle's call.
+
+## Phase CU — Component Usage and Reliability
+
+Opened 2026-09-19 by Kyle's implementation assignment. Work branch:
+`feature/component-usage-reliability`, based on freshly fetched `next`
+`5e0dec6a3a4e080bedd1881595ee43febb1e74e7`; no open PRs at kickoff. Existing untracked
+`decks/` belongs to the user and stays untouched. The initial assignment
+ended at a local candidate; the later review-publication continuation is
+recorded below. Merge, version bump, release and production publication
+remain outside this phase.
+
+Contract: successful native edits get at most 12 actual diff rows across 3
+files until the reader chooses open/closed in the existing disclosure map;
+full input stays retained. Writes show content, pending/errors never imply
+success. Corrected same-ID paintings recover without remounting healthy ones.
+Chart validation rejects length mismatch, multiple/negative/all-zero pies,
+and negative stacks at both MCP transports and browser/event boundaries.
+Mixed XY kinds and meaningful equal-valued series stay faithful.
+
+Selection experiment: one common post-fix implementation, installed Codex,
+unchanged provider/model/effort; comparison/check-report/architecture/prose
+control tasks in fresh/advisory/coding/coding+cold-resume contexts (16 targets
+per arm, independent sessions). At most four early diagnostic observations,
+one guidance candidate, eight matched confirmation observations, plus fixed
+setup turns/lifecycle probes. Retain guidance only after repeated useful
+improvement in two distinct task/context pairs (one after coding), with an
+appropriate prose control and no duplication/discovery churn. No forced-tool
+prompt counts as spontaneous selection. Native presentation is counted
+separately. Repair resume only with effective-instruction evidence. Add a
+complete-Mermaid-fence fallback only after an observed need and parser proof.
+Unavailable live work is blocked, never a passed/no-change selection result.
+
+**Current disposition, 2026-09-20 — narrower guidance retained; PR #130 open.**
+CU.16 below records the separately authorized, frozen three-file rewrite and
+its 16-target comparison. It repeatedly reduces full result-row recaps after
+coding, preserves accurate reports and appropriate controls, and removes
+duplicate native-edit diffs in these observations. Independent review agrees
+with retention. This is a targeted improvement, not a general accuracy or
+component-selection guarantee. Local build, typecheck and 1,464 permitted
+unit cases pass on the exact measured source. Full CI and automated review
+must run on the new published head; PR #130 stays open and unmerged.
+CU.17 records the two subsequent presentation corrections from automated
+review, including saved-session coverage. Their local gates pass; the final
+PR description records remote validation of the resulting commit.
+
+**Historical disposition, 2026-09-19 — original candidate discarded.**
+The retained production source is `ca71a44bc75f6cb5bc797b34b58b269b739974dd`;
+this final record also contains the test-only streaming-wait correction below.
+Before that test correction, all 457 source files and 12 rebuilt artifacts
+matched the fully tested unchanged-guidance arm exactly (hashes below). Native previews, provider normalization,
+component recovery, chart/XY correctness and the proven Codex instruction
+refresh are retained. The one guidance candidate was tested on all 16 targets
+and discarded for observed content errors; selection redundancy remains
+unresolved on this model. No Mermaid-fence fallback was justified. The notes
+below preserve earlier checkpoints; they are historical, not current blockers.
+The final full browser run passes 170/170 with the corrected test. The signed
+local commit containing this record completes the phase; all owned validation
+and live-experiment processes have exited. No further model observations are
+planned. Existing untracked `decks/` is untouched.
+
+**2026-09-19 review-publication continuation.** Kyle instructed the agent to
+keep going without waiting for general approval. The verified branch was
+published to `github.com/mirafold/mirafold`, after checking both fetch and push
+destinations and refreshing `origin/next`. Published implementation head:
+`cd47e2853772ff7d6477687761a3c747acb58406`; it is seven signed commits ahead
+and zero behind `next`. The source and all production artifacts are unchanged
+from the completed validation above. Compare:
+https://github.com/mirafold/mirafold/compare/next...feature/component-usage-reliability
+
+Kyle explicitly authorized “allow fixture-only CI reads”: the existing
+GitHub Actions tests may read `.env.example` and synthetic dotenv fixtures.
+This exception is scoped to CI fixtures; real credential files and local
+dotenv inspection remain prohibited. The normal CI workflow runs without
+exclusions or suppression. Local validation still excludes the six cases
+recorded above.
+
+PR #130 is open into `next`:
+https://github.com/mirafold/mirafold/pull/130
+The initial published head is `eb9146ee177a2d165d03a27dc8e3e3f0f16605f3`;
+its DCO and Cloudflare preview checks passed, while typecheck/unit and
+integration/browser checks started. This follow-up commit only updates the
+planning record. Production source/artifacts remain the verified candidate.
+Next: inspect final CI results and every automated review comment, reproduce
+any claimed failure before changing code, and fix verified findings on this
+same branch. Keep the feature PR open; merge and release are separate actions.
+
+**Historical candidate disposition at `64e5da1` — then phase incomplete.**
+Executable/test source and behavior documentation:
+`89e5fa0240a99c959673753593f63fc4fa90f0fd` on the branch above. The following
+planning-only commit records this evidence. No remote
+mutation, dependency addition, wire-shape change or selection-guidance change.
+
+**Verified environment and baseline.** Node 22.23.1, yarn 1.22.22, Codex
+0.154.0, installed Gemini CLI 0.60.0. Native metadata-only calls reported
+`gpt-6-astra`, `xhigh`, default OpenAI provider and ChatGPT account type;
+credentials were not read. Browser launch readiness passed for system Chrome
+153.0.8010.47, managed Chromium 149.0.7827.55, Firefox 151.0 and WebKit 26.5.
+The baseline focused suite passed 320/320 and baseline typecheck passed
+(`/tmp/cu-baseline.log`, `/tmp/cu-baseline-typecheck.log`). Source/probes
+confirmed the collapsed native diff, stuck boundary, Gemini native-name
+mismatch, mixed-kind conversion and accepted unsupported charts before edits.
+
+**Implemented and deterministically verified.** Shared bounded edit
+preparation and compact previews; disclosure uses existing tool/session keys;
+neutral unsuccessful input labels; writes without invented added-line counts;
+Gemini edit/write normalization; failed
+same-ID recovery at inner, transcript and pin boundaries; shared chart
+semantics before either tool transport acknowledges; conservative mixed-XY
+fallback with meaningful same-kind series retained. Browser accessibility
+also exposed theme colors on the wrong surfaces: diff context/newline text
+now uses the pinned code foreground and header counts use theme accents.
+Documentation changes explain these behaviors and source-confirmed provider
+compatibility; tests/fixtures are separate from production code.
+
+The initial `yarn build`, `yarn typecheck`, `yarn test` (1,456/1,456), and
+`yarn test:server` (199/199) passed. Logs: `/tmp/cu-final-build.log`,
+`/tmp/cu-final-typecheck.log`, `/tmp/cu-final-unit.log`,
+`/tmp/cu-final-server.log`. The server tier exercises the rebuilt stdio MCP
+binary. An earlier full server run had 198 passes and one interruption-test
+failure from `fs_changed` while the working repository was being edited;
+the test watches that repository, and the registry sends this notification
+independently of turns. Three unchanged isolated runs passed, then the full
+rerun passed with workspace edits paused. No interruption code/test changed.
+
+**2026-09-19 resumed validation correction.** Kyle explicitly approved
+continuing. Two built-daemon native-preview browser cases then passed
+(`/tmp/cu-approved-native.log`), including keyboard expansion, reload,
+explicit collapse, session switching, child attribution and axe checks.
+Screenshot inspection established that BOTH used the dark application theme:
+the phone case's Playwright `colorScheme: "light"` does not select Mirafold's
+stored theme. The test now selects Standard under Light themes through the
+visible phone Settings controls, asserts `data-theme` before checking the
+preview and after reload, and awaits execution. The desktop screenshot is
+`/tmp/cu-evidence/native-desktop.png`. At that checkpoint `native-phone.png`
+was phone DARK evidence; renewed validation below replaced that path with the
+corrected, inspected phone LIGHT screenshot. The earlier mounted-source light check below
+remains valid. At `64e5da1`, production code had not changed since `89e5fa0`.
+
+The original-repository daemon harness invokes the project dotenv loader,
+and a repository `.env` exists (existence only was checked). The original
+browser suite was stopped after this was discovered, with 57 passing cases
+but no completed-suite result (`/tmp/cu-approved-e2e.log`, exit 130). Those
+earlier daemon runs did invoke the forbidden file-loading path; contents
+were not displayed. Subsequent daemon checks use
+`/tmp/cu-safe-checkout-xzz9dua9`, copied from tracked `763a214` files with all
+four dotenv filename patterns excluded; dependencies and sibling relay
+source are linked, and its frontend/server were rebuilt. This is a disposable
+validation copy, not another project work branch.
+
+The copy's build and typecheck pass (`/tmp/cu-safe-build.log`,
+`/tmp/cu-safe-typecheck.log`). Its permitted unit subset passes 1,450/1,450
+(`/tmp/cu-safe-final-unit.log`): exclude `server/project-env.test.ts` and skip
+the PTY dotenv-loading and Git secret-staging cases. These six existing tests
+read or stage dotenv contents, including synthetic fixtures; they are not
+rerun under the current rule. An earlier isolated full-unit attempt had
+1,452 passes and an import failure because `.env.example` was deliberately
+absent; it is superseded by this bounded result, not claimed as a full pass.
+An initial isolated server run began before its relay link and frontend build
+were ready; all four affected files passed after setup was complete (50/50,
+`/tmp/cu-safe-setup-recheck.log`). The subsequent complete isolated
+`yarn test:server` passed 199/199 (`/tmp/cu-safe-final-server.log`), exercising
+the rebuilt stdio MCP bundle. Final original-source typecheck with the phone
+fixture correction also passed (`/tmp/cu-resumed-typecheck.log`).
+
+Mounted Chrome checks passed 3/3 (`/tmp/cu-mounted-verified.log`): real Codex
+normalization and confirmed Gemini inputs through projection into the source
+OutputZone; desktop 1280 dark and phone 390 light; bounds, long paths,
+keyboard expansion, explicit collapse/replay/session switching, details mode,
+child attribution, pending/error rows and unsigned writes. Inner/outer throws,
+invalid historical chart correction, unchanged failing content, healthy state,
+focus and pins are exercised. Both themed native fixtures passed serious/
+critical axe checks. Inspected screenshots:
+`/tmp/cu-evidence/mounted-native-desktop.png` and
+`/tmp/cu-evidence/mounted-native-phone.png` (inline-render copies under ignored
+`dist/cu-evidence/`). These are mounted-source evidence, not built-daemon
+browser acceptance. No visual baselines were changed.
+
+**Engine-observed lifecycle, not model selection.** Isolated real app-server
+requests to a local synthetic Responses endpoint retained the complete current
+Mirafold developer policy and a repository instruction sentinel on fresh,
+warm and cold-resumed turns, preserving thread identity and the probe's
+model/effort. The probe deliberately used no credentials, local provider,
+`gpt-5.6-terra`/medium and synthetic replies, not the installed hosted model.
+Supplying changed `developerInstructions` on cold resume kept the original
+developer instructions; the supported `config.developer_instructions`
+override did too. At that checkpoint no production lifecycle change was made:
+omitted resume instructions did not cause loss, while refreshing older saved
+instructions remained unresolved. Compaction was not exercised. Evidence:
+`/tmp/cu-lifecycle-policy.mts`, `/tmp/cu-lifecycle-policy.log`,
+`/tmp/cu-lifecycle-eqd5gm/`; alternate override probe
+`/tmp/cu-lifecycle-config.mts`, `/tmp/cu-lifecycle-config.log`,
+`/tmp/cu-lifecycle-GuRH2B/`; installed schema `/tmp/cu-codex-schema/`.
+All probe threads/workspaces and captured requests were synthetic.
+
+A further installed-engine probe established that `thread/inject_items` can
+append a developer message without a user turn and retains that message on
+warm turns and after cold resume. The full current policy and repository
+sentinel, thread identity, model and effort remained present; both the old
+and new developer sentinels remained in the request. Evidence:
+`/tmp/cu-lifecycle-inject.mts`, `/tmp/cu-lifecycle-inject.log`, request bodies
+under `/tmp/cu-lifecycle-dx4hYU/`. That probe established the native mechanism;
+the subsequent implementation and verification are recorded below.
+
+**2026-09-19 autonomous continuation — historical instruction refresh implemented.**
+Retained implementation source:
+`62da0583e3dbdf424dd1935462d5ccadaedc01cf` (signed local commit on the existing
+feature branch, including all earlier CU changes). This subsequent planning
+commit records its final identity; no remote action was taken.
+
+Kyle renewed authorization to complete CU autonomously. Codex now records
+the SHA-256 version of acknowledged Mirafold instructions in the existing
+owner-only session checkpoint. A fresh thread receives the current policy
+at start. An unknown or older saved version receives one native developer
+update before its resumed user prompt; acknowledgment immediately checkpoints
+the version. Warm turns and same-version cold resumes do not append it again.
+Resume also supplies the current developer configuration for future context
+reconstruction. User prompts, provider thread identity and permission settings
+are preserved. The shared render guidance itself has not changed.
+
+Older engines without `thread/inject_items` remain usable with an honest
+notice. The native protocol's exact unknown-method `-32600` response and
+standard `-32601` are recognized; malformed-argument and other errors stop
+the prompt without recording success. Closed/interrupted startup turns cannot
+acknowledge or announce buffered replies. A process crash or failed checkpoint
+after native acknowledgment can cause a repeated update on the next resume;
+there is no cross-process atomic transaction between the native history and
+Mirafold's local checkpoint.
+
+The actual modified `CodexSession`, installed Codex 0.154.0 and synthetic
+Responses endpoint reproduced an older thread, refreshed it, then exercised a
+warm turn, a new adapter/process resuming the same thread/version and a fresh
+thread. Each outgoing request held exactly one copy of the current policy;
+the old thread received one injection total across all three adapter turns,
+and the fresh thread needed none. Repository sentinel, model/effort and
+thread identity checks passed. This used no credentials or hosted model:
+`/tmp/cu-lifecycle-adapter.mts`, `/tmp/cu-lifecycle-adapter.log`, captured
+requests and metadata in `/tmp/cu-lifecycle-tzPNWW/`. Compaction remains
+unobserved; native source/config supports the future-context setting, but
+this is not a claim of an observed compaction run.
+
+The independent review found the native unknown-method error-code difference
+and a buffered-response race around close/interrupt. Both were reproduced
+and fixed. Four faithful buffered success/rejection cases failed before the
+guard fix (`/tmp/cu-instructions-close-before.log`) and passed afterward;
+the final guidance-focused check is 12/12
+(`/tmp/cu-instructions-final-races.log`). The reviewer closed the lifecycle
+review with no additional material finding. Final permitted unit verification
+passes 1,464/1,464 (`/tmp/cu-instructions-verified-unit.log`); the same six
+dotenv-consuming cases remain excluded. Final typecheck passes
+(`/tmp/cu-instructions-final-typecheck.log`). The built frontend and server
+pass (`/tmp/cu-instructions-build.log`); the final server run also rebuilds
+the server after the race corrections.
+Final isolated `yarn test:server` passes 199/199
+(`/tmp/cu-instructions-verified-server.log`). The retained code has passed
+all permitted deterministic checks; the browser/live limits below remain
+separate. Owned validation and probe processes have exited.
+
+**Historical blocked acceptance gates — resolved by renewed validation below.** The initial sandboxed browser navigation failed
+with `net::ERR_ACCESS_DENIED`. Kyle's subsequent approval allowed the two
+built native-preview cases above and the interrupted full run. After moving
+validation away from dotenv files, the execution layer rejected the elevated
+`yarn test:e2e` command in the isolated copy with only “rejected by user”; no
+further reason was supplied, and that rejected action was not retried or
+bypassed. The corrected built phone-light case, integrated
+paint/reject/correct socket-to-browser checks, complete `yarn test:e2e`,
+`yarn test:ui` and visual baseline review remain outstanding. Mounted source
+checks do not replace them. The hosted 16-target unchanged-guidance matrix
+was not started: its required actual-adapter/browser observation remains
+unavailable. There are
+zero scored hosted observations, no candidate arm, no confirmations and no
+evidence of improved discretionary selection. Gemini compatibility is from
+the installed source plus adapter/browser fixtures, not a live Gemini turn.
+
+The latest renewed approval produced another execution-layer rejection of
+the elevated isolated `yarn test:e2e` command with the same “rejected by user”
+message. A safer focused attempt within the existing sandbox required no
+elevation but both native-preview cases failed at navigation with
+`net::ERR_ACCESS_DENIED` (`/tmp/cu-sandbox-native.log`). Neither result is
+a feature assertion failure or permission to bypass the browser restriction.
+
+Selection fixture facts and natural task/setup prompts are prepared in
+`/tmp/cu-selection-fixtures/` (`tasks.json`, retry policies, worker flow,
+scratch edit/check and actual check results: one pass, one deliberate failure,
+one skip). Do not score tool-forcing tests, synthetic lifecycle replies, native
+previews or same-ID updates as voluntary calls. Shared guidance and optional
+Mermaid-fence fallback remain unchanged because their live evidence gate is
+blocked, not because an experiment rejected them.
+
+**Reviewed.** Independent read-only review found and verified fixes for a
+false empty preview at the EOF row budget, completed-action labels on failed/
+pending input and repeated serialization of healthy paintings. A final
+contract check also removed the inherited added-line badge for
+whole-file writes whose old contents are unknown. The follow-up
+reported no additional material finding; its 12 focused regressions passed.
+The new mixed-XY streamed/finalized/replayed source equality test passed too.
+The resumed read-only review caught that the phone hides the status-bar theme
+switch; the corrected fixture uses the existing phone Settings path instead.
+Its final read-only pass accepted that correction and the evidence
+distinctions. All owned validation/probe processes have exited; retained
+temporary evidence is listed above. Existing untracked `decks/` remains
+untouched.
+
+**Renewed validation, 2026-09-19:** Kyle explicitly renewed authorization;
+the elevated browser command started successfully. The first complete
+`yarn test:e2e` run finished with 168/169 passing, including all five CU
+browser cases and the corrected built phone-light case. Its sole failure
+was the existing cockpit assertion measuring the unclipped text range of
+the long isolated checkout name. A browser probe recorded text right
+224.671875, clipped label right 167.21875, and pencil left 171.21875:
+the visible gap is 4 pixels. The test now measures the visible boundary;
+the focused cockpit rerun passes. Product cockpit behavior is unchanged.
+Evidence: `/tmp/cu-e2e-initial-tail.log`,
+`/tmp/cu-cockpit-measurements.json`, `/tmp/cu-evidence/cockpit-probe.png`,
+and `/tmp/cu-evidence/native-phone.png` (built light theme, inspected).
+The added compiled-MCP → Codex adapter → socket/browser chart case passes:
+valid chart, rejected negative-stack update preserving the previous chart,
+same-ID correction, singular replay. Evidence: `/tmp/cu-chart-focused.log`.
+The independent reviewer accepted both that test and the cockpit correction.
+The UI gate's three managed browsers pass; five visual cases initially
+differed only in the unnormalized temporary checkout name in `.sb-cwd`.
+The existing fact-normalization helper now pins that label to the baseline's
+`mirafold/`; the focused comparison passes without changing a baseline PNG.
+Full `yarn test:ui` rerun passes 11/11, including all three browser engines
+and every unchanged visual baseline; `/tmp/cu-ui-final.log`.
+Latest permitted units: 1,464/1,464,
+`/tmp/cu-browser-final-unit.log`; six dotenv-consuming cases remain excluded.
+
+**Experiment and final verification complete.** The temporary runner
+`/tmp/cu-selection-run.mts` drove independent disposable workspaces through
+the actual adapter and browser. Its completed 32 targets are classified below;
+no confirmations are needed after the candidate failed the correctness gate.
+
+**2026-09-19 final browser gates at `ca71a44`:** `yarn test:e2e` passes
+170/170 in the isolated checkout; `/tmp/cu-e2e-final.log`. `yarn test:ui`
+passes 11/11; `/tmp/cu-ui-final.log`. All deterministic gates permitted by
+the dotenv rule now pass. The completed live baseline used this common
+implementation, Codex 0.154.0, ChatGPT subscription, `gpt-6-astra`/`xhigh`.
+All 16 baseline targets used the expected component or appropriate prose,
+including all four cold-resumed threads. The 12 substantive targets had the
+intended visible component; all four short judgments stayed prose. Native-call records, wire events,
+browser DOM/screenshots, source/artifact hashes and setup/target usage live
+under `/tmp/cu-selection-baseline/`. Trials overlapped browser validation,
+so latency is descriptive rather than a controlled causal comparison.
+Observed remaining problem: voluntary duplicate diffs after native edits,
+and target prose repeating component rows. The independent reviewer agrees
+that a single redundancy-focused guidance candidate is within CU.10's
+evidence gate, after all 16 baseline cases are classified; setup-only gains
+cannot replace the required repeated target improvements.
+
+**CU.10 bounded comparison identity and classification, 2026-09-19.**
+Both arms use the same implementation at `ca71a44`, installed Codex 0.154.0,
+ChatGPT subscription, `gpt-6-astra` and `xhigh`. Baseline source digest:
+`72210b32cdc54fbad34aa988c164b94636ba121841c02a943562ef74f3183119`;
+built artifact digest:
+`40022e6710fc531d8e5b9986f1325d2340a50d46aa65f3f69ecfb82c2520055f`.
+The sole candidate changes only shared guidance, Codex's discovery addendum
+policy paragraph, and both tool-description maps. Discovery routes, schemas,
+rendering and lifecycle implementation are identical. Candidate source digest:
+`f50013491394131622c3748ce84adbfb372f0f56a963b6e715696fc4ecf71da3`;
+built artifact digest:
+`432cf47a18ebcbebaece1fcfa5504ea848e3ffda49d38fb5facdb957dfb54c87`.
+Each observation embeds its exact file/artifact hashes, revision, model,
+setup and target usage, native tool results, wire events and browser evidence.
+The isolated checkout's Git snapshot is not the feature revision.
+
+Baseline redundant row recaps occurred in fresh comparison/verification,
+advisory verification, coding comparison/verification and cold comparison.
+Aggregate verdicts and supporting interpretation are not scored as full-row
+repetition. All eight coding setups completed the same rename/check; their
+voluntary duplicate diffs are accounted separately from target selection.
+Cold architecture corrected its own unsupported milliseconds assumption with
+one same-ID update, leaving one correct diagram, not two paintings.
+The completed baseline's owned engine rollouts were inspected only at paths
+returned for these synthetic threads. This adds direct discovery evidence:
+no target repeatedly searched for tools, and no resource-list API was used
+for discovery. Counts separate setup from target turns. No personal history
+or credentials were inspected. Local classification and traces:
+`/tmp/cu-selection-baseline/{classified,discovery}.json`.
+The candidate's 16 targets are now classified in
+`/tmp/cu-selection-candidate/{classified,discovery}.json`; its original source
+and exact manifest remain in `/tmp/cu-guidance-candidate/` and
+`/tmp/cu-selection-candidate/identity.json` for local review.
+
+**CU.10 final decision — discard the sole candidate.** Both matrices delivered
+12 visible structured targets and four appropriate prose controls; all eight
+cold resumes preserved their provider thread while restarting its process.
+Candidate full-row recaps fell from six to zero, and voluntary duplicate edit
+diffs fell from eight coding setups to zero. Those gains did not satisfy the
+correctness gate: fresh- and advisory-verification described numeric callback
+arguments `[100, 200]` as milliseconds. `checks.mjs` only records those arguments;
+`worker.mjs` defines no time units. Matching baseline cards stated the numeric
+facts correctly. Statuses themselves were correct, but these two candidate
+answers are not scored as fully correct improvements. This observation does
+not establish that the wording caused every model error; it does establish
+that this bounded candidate failed the required evidence gate.
+
+Independent review recommended discarding rather than selecting different
+confirmation pairs to conceal the regressions. No confirmation observations
+were spent, no second candidate was attempted, and no per-turn reminder or
+classification service was added. All four edited guidance/description files
+were restored byte-for-byte from the baseline and the server rebuilt; source
+and artifact digests exactly match the tested retained arm. There were zero
+early diagnostic target observations, 16 baseline and 16 candidate targets,
+24 fixed setup turns per arm, and zero confirmations, plus the separately
+recorded native lifecycle probes.
+
+Each arm made 13 target MCP calls for 12 distinct target paintings: one
+same-ID diagram correction in each arm is not an additional painting. Neither
+arm showed repeated target discovery or an unavailable/failed render tool.
+Native setup edits remain separate from voluntary target calls. Target shell
+commands were 41 baseline / 35 candidate, and web searches 1 / 3. Recorded
+aggregate target usage was 1,945,885 input and 16,078 output tokens baseline,
+1,732,030 input and 17,352 output candidate. These are reported request usage,
+not independent context-length measurements. Median target duration was
+34.3 / 39.9 seconds; suites overlapped both arms, so these descriptive timings
+are not a controlled latency result. No population-wide rate is inferred.
+One candidate setup completion had empty native/wire stdout and exit zero;
+the owned rollout's tool result contained `scratch check passed`. Its result
+was checked by execution ID/exit and the original tool result, not invented
+from missing output. All fixture fact hashes match across the two arms.
+
+**CU.11 final decision — no Mermaid-fence fallback.** All four relationship
+tasks in the retained arm used an actual visible diagram. The candidate did
+too. No complete Mermaid relationship fence remained stranded as code under
+the retained configuration, so the optional fallback was not added.
+
+**Final verification boundary.** Retained source at `ca71a44` has passing
+build/typecheck, 1,464 permitted unit tests, 199 server tests, 170 end-to-end
+tests and all 11 cross-browser/visual cases. Six dotenv-consuming unit cases
+remain deliberately excluded; this is not a claim that unfiltered `yarn test`
+was rerun safely. Baseline logs are named above. The discarded candidate also
+passed typecheck, 1,464 units, 199 server cases and 11 UI cases in a separate
+isolated checkout. Its supplementary full browser run finished 169/170;
+the existing noisy-process test missed a briefly visible output line. That
+failure is diagnosed below, not hidden by the discarded-guidance decision. No visual
+baseline was changed and no dependency or wire-shape change was introduced.
+Compaction and a live hosted Gemini turn remain unobserved; installed Codex
+0.154.0 and Gemini CLI 0.60.0 compatibility evidence is recorded above.
+
+**Final browser-wait correction (test only).** The supplementary run failed
+`TF5.1 noisy process` waiting for `módulo 30`; an unchanged focused run failed
+the same way. Before any edit, a browser MutationObserver probe recorded that
+line visibly in the three-line tail at 2,535.3–2,745.2 milliseconds while the
+locator still timed out. The fixture advances every 70 milliseconds, leaving
+a 210-millisecond window that locator retry backoff can miss. Evidence:
+`/tmp/cu-candidate-e2e-tail.log` and `/tmp/cu-noisy-probe.json`.
+The test now observes each animation frame for the same exact text and checks
+visibility. Its later head/tail, omission, UTF-8, bounded-size, silent-running
+and exit assertions are unchanged. No production code changed. Three focused
+runs passed (one isolated, two concurrent), and the independent reviewer
+accepted the causal diagnosis and correction. Final typecheck and all 1,464
+permitted units pass (`/tmp/cu-retained-final-unit.log`). The final full
+`yarn test:e2e` run passes 170/170 in 737.7 seconds:
+`/tmp/cu-retained-e2e-final.log`. This run includes the corrected wait and
+unchanged guidance. Final source digest:
+`913db03bfee5602bd4f5caa4bcc920f298363142efdd85f4cc6dcb778ee2982f`;
+all 12 production artifacts still have the baseline digest
+`40022e6710fc531d8e5b9986f1325d2340a50d46aa65f3f69ecfb82c2520055f`.
+The final commit adds only this test-wait correction and the planning evidence
+to production implementation `ca71a44`; no experimental guidance survives.
+All 72 recorded experiment engine/wrapper processes have exited, as have the
+owned check/probe processes. Temporary evidence remains local for review.
+The independent cold review covered both complete matrices, the restored
+source and evidence, and the final test correction; no material findings remain.
+
+### Stage A — Establish the current behavior
+
+Prerequisites: the implementation assignment explicitly starts Phase CU; the local checkout and installed runtime are accessible.
+
+- [x] **CU.1 — Establish source and tool readiness.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+- [x] **CU.2 — Determine the effective Codex instruction lifecycle.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+- [x] **CU.3 — Prepare selection fixtures and diagnostic evidence.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+**Checkpoint A — Evidence before selection changes.** Confirm source reproductions, lifecycle evidence, prepared fixtures, diagnostic findings, and unavailable checks. Do not turn a suspected resume issue into an unconditional patch. Close any local commit with the project's required sign-off and checks.
+
+### Stage B — Make native work inspectable
+
+- [x] **CU.4 — Implement bounded native edit previews.**
+  Work: Add the preview and reuse existing diff preparation/rendering. Preserve the original event, full retained input, status, and aggregate computation bounds. Integrate untouched-default versus explicit disclosure choices without a new persisted state model.
+  Check: Unit fixtures cover small edits, additions/deletions, multiple files, moves, equal inputs, missing newline, malformed input, and inputs over the existing processing limits. Browser tests cover initial preview, full expansion, explicit collapse, details mode, same-tab reload/session switching, replay, child attribution, and pending/error behavior. At least one fixture sends a real normalized Codex patch through projection into the browser.
+  Status 2026-09-19: Implemented with unit/mounted-browser evidence; built desktop-dark and phone-light cases pass, proving normalized edits, accessible expansion, explicit collapse, reload and session switching. Light-theme phone screenshot inspected; long paths wrap and preview bounds remain visible.
+
+- [x] **CU.5 — Normalize confirmed Gemini edit events.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+**Checkpoint B — Useful default, faithful transcript.** Inspect compact and expanded results on desktop and a phone viewport. The preview must reveal an actual small change without opening unrelated activity; explicit collapse must survive replay. Check local scrolling, keyboard access, long paths, and that routine grouping and full input retention still work.
+
+### Stage C — Make components trustworthy and correctable
+
+- [x] **CU.6 — Recover failed same-ID components.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+- [x] **CU.7 — Validate supported chart semantics at every boundary.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+- [x] **CU.8 — Preserve mixed XY-chart source.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+**Checkpoint C — End-to-end correctness.** Exercise a valid paint, an invalid update, a corrected update, and historical malformed data through the existing daemon/socket/browser harness. Validate both MCP transports separately. No false success acknowledgment for a known unsupported chart; no crash removes the transcript.
+
+### Stage D — Apply only supported selection improvements
+
+- [x] **CU.9 — Repair a proven lifecycle gap, if present.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+- [x] **CU.10 — Evaluate one task-focused guidance revision.**
+  Work: Run the 16-observation unchanged-guidance baseline on the common post-fix implementation. If it demonstrates an available-tool choice gap, implement the concise candidate in the existing guidance and reconcile contradictory descriptions. Run the matching candidate matrix and targeted confirmations with identical implementation and settings apart from guidance. Keep or discard it according to the repeated-usefulness gate above.
+  Check: Evidence distinguishes post-work improvements from initial advisory use, and voluntary calls from native/Markdown rendering. No improvement is credited to guidance when the two arms differ in visibility, recovery, validation, or lifecycle code. The prose control remains prose, content is correct, and tool activity does not become repeated discovery. When the candidate fails, remove it and report the remaining limitation; do not substitute a second unmeasured reminder.
+  Status 2026-09-19: Both 16-target matrices complete. The single candidate reduced repetition but produced two unsupported unit claims; independent review agreed it fails the first-pass correctness gate. All guidance/description edits restored exactly. Zero confirmation observations and no second candidate in that pass. CU.15 below qualifies the accuracy interpretation using a separately authorized repeat study; no causal regression claim is established.
+
+- [x] **CU.11 — Close an observed Mermaid-fence miss, if present.**
+  Work: If authorized evidence establishes this miss, prove the complete-fence/intent boundary and reuse the existing sandboxed renderer. Otherwise record why this optional fallback was not needed.
+  Check: Real browser tests cover complete, partial, invalid, intentionally raw, and replayed fences; source copy remains exact; no duplicate rendering; no agent markup enters the shell origin. Treat this result as automatic presentation, separately from CU.10.
+  Status 2026-09-19: Completed evidence supports no change. All four retained-arm architecture targets rendered visible relationship diagrams; no relevant complete-fence miss was observed. No fallback added.
+
+**Checkpoint D — A justified selection decision.** Record retained code, rejected experiments, tested model/version, and what remains uncertain. A valid “unchanged” decision is allowed for conditional steps. An unavailable live trial is blocked rather than an evidenced no-change decision. Do not mark the overall discretionary-selection goal achieved without actual improvement evidence.
+
+### Stage E — Verify and hand off the actual candidate
+
+- [x] **CU.12 — Verify integrated behavior and compatibility.**
+  Work: Run the complete required checks on final source, inspect changed visual baselines, and correct observed regressions. Update documentation and active plan only where behavior changed. Preserve all four provider paths and existing event shapes.
+  Check: Commands below pass on the identified revision. Built frontend and `dist-server/render-mcp.js` are exercised, not just source imports. Inspect desktop/phone, dark/light, keyboard, reattachment, same-ID updates, and long input behavior in relevant browser tests. Keep provider-live limitations separate from deterministic browser results.
+  Status 2026-09-19: Complete. Retained production source ca71a44 passed all permitted gates; the final test-only polling correction also passes three focused runs, typecheck, 1,464 units and the full 170-case browser suite. All 199 server and 11 UI cases passed on identical production artifacts. Final source/artifact digests and logs are above. Six dotenv-consuming cases remain excluded; no visual baseline changed.
+
+- [x] **CU.13 — Conduct a cold correctness and simplification review.** Completed 2026-09-19; full body and outcome → PLAN-ARCHIVE.md, “Phase CU — completed steps (2026-09-19).”
+
+- [x] **CU.14 — Deliver the verified candidate and honest disposition.**
+  Work: Record the final source identity, checks, screenshot/evidence locations, supported provider versions, retained selection changes, and unverified limits in the project's existing records. Stop only owned test processes and remove owned temporary fixtures that are no longer needed.
+  Check: The handoff separately states implemented, deterministically verified, live-observed, reviewed, committed, and any authorized remote state. If a PR is authorized, target `next`, read automated review findings, fix verified issues, and leave merge approval to the owner. No version bump, tag, main merge, or publication is implied.
+  Status 2026-09-19: Complete in the signed local commit containing this record. All retained implementation gates pass; 32 live targets support rejecting the one guidance candidate and omitting the unnecessary Mermaid fallback. Evidence and limits are recorded, independent review is closed, owned processes exited, and user decks are untouched. No push/PR/release.
+
+**Checkpoint E — Ready for review.** All unconditional steps have passing evidence or an explicitly identified blocker; conditional steps have a passed or evidenced no-change disposition. Delivery must not conceal a missing browser or live-selection gate behind a green unit count.
+
+### Stage F — Recheck the guidance evidence (2026-09-20)
+
+- [x] **CU.15 — Repeat the disputed accuracy cases and useful-selection controls.**
+  Kyle requested more checking after the distinction between an observed
+  unsupported unit claim and a demonstrated causal effect was clarified.
+  This authorizes a separate bounded follow-up beyond CU.10's completed
+  first-pass budget: 16 new targets, two repetitions per guidance arm of
+  fresh verification, advisory-history verification, coding-history
+  comparison, and coding-history/cold-resume prose control. Preserve the
+  original fixture bytes and task/setup prompts, Codex 0.154.0, ChatGPT
+  subscription, gpt-6-astra/xhigh, and common production implementation.
+  Use independent sessions and alternate arm order within matched pairs;
+  both arms run from isolated disposable checkouts without dotenv files.
+  Only the original four candidate guidance/description files may differ.
+  Record the exact schedule and hashes before hosted calls. No API-key
+  billing, additional prompt candidate, or runtime reminder is part of this
+  follow-up. Score fixture correctness, unsupported detail, core result
+  correctness, repeated prose, native-edit duplication, visible component
+  usefulness, and discovery separately. Inspect all outputs, including
+  failures; seek independent review of the classification. Do not infer a
+  causal or population-wide regression rate from these small samples, erase
+  the first-pass errors, or accept a guidance change just because a repeat
+  happens to pass. Finish with a recorded retain/revise/defer recommendation;
+  production guidance remains unchanged during the experiment.
+
+  **Completed 2026-09-20.** All 16 scheduled targets and 24 fixed setup
+  turns completed through the actual adapter and browser; four cold resumes
+  preserved the thread on a new process. Exact schedule, source/artifact
+  manifests, classified answers, discovery traces and screenshots are in
+  `/tmp/cu-recheck-8hf8_x1l/`. Both builds passed. The baseline's 457 source
+  file hashes and 12 artifacts match the retained PR implementation exactly;
+  only the four original guidance/description files differ in the candidate.
+  Fixture hashes match throughout. No production, test or dependency change.
+
+  All eight verification replies reported the correct core outcomes and exit
+  status. Unsupported milliseconds appeared in **2/4 replies in each arm**:
+  baseline advisory verification in both repetitions; candidate fresh
+  verification in repetition 1 and advisory verification in repetition 2.
+  These are unsupported units, not wrong pass/fail results or evidence of
+  elapsed waiting. Policy comparisons legitimately use milliseconds because
+  `policies.json` defines `delayMs`. The new observations do not establish
+  equal underlying error rates, erase the first-pass errors, or support the
+  earlier implication that the candidate caused an accuracy regression.
+
+  Full verification-row recaps occurred in 4/4 baseline replies versus 0/4
+  candidate replies. Duplicate voluntary diffs after the native setup edit
+  occurred in 4/4 baseline coding setups versus 0/4 candidate setups. All
+  four post-resume prose controls stayed concise prose. All four comparison
+  tables were correct; the first candidate comparison was leaner, but the
+  second pair showed no clear target improvement. Partial repetition of a
+  recommended policy is scored consistently in both arms, not inflated into
+  a full-table recap. Setup gains do not substitute for the required repeated
+  improvement on a target after coding work.
+
+  Each arm emitted six distinct target components with no failed calls,
+  browser errors or fallback; no repeated target discovery was observed in
+  the owned synthetic engine traces. Median target times were 36.7 seconds
+  baseline and 37.4 seconds candidate, descriptive only. Target shell/web
+  calls were 24/1 and 26/2 respectively. One sandboxed browser navigation
+  failed before any model prompt; its evidence was archived, and the same
+  schedule entry completed using an approved single-trial command. The
+  rejected batch command was not run. All owned processes have exited.
+
+  **Disposition: revise, with promotion deferred.** Independent review
+  agrees that the repeated verification and native-edit duplication benefits
+  are supported, while the full candidate still lacks repeated clear target
+  superiority after coding under the existing acceptance gate. Keep the PR's
+  production guidance unchanged. The recommended next experiment isolates
+  the anti-duplication instructions and tests verification after coding with
+  both explicitly defined units and deliberately unitless facts. That new
+  candidate was not implemented or run during this fixed follow-up.
+
+- [x] **CU.16 — Implement and evaluate the authorized narrower rewrite.**
+  Kyle explicitly authorized this next candidate on 2026-09-20. Change only
+  the shared instructions about repetition/source fidelity and the matching
+  render_diff/render_code descriptions in both transports. Preserve Codex's
+  discovery addendum, the catalog's existing selection rules, provider
+  injection mechanisms, schemas, and runtime rendering. The source-fidelity
+  sentence responds to unsupported specifics observed in both prior arms;
+  no claim that the first candidate caused them is implied.
+
+  Evaluate one frozen candidate against unchanged guidance in 16 matched,
+  counterbalanced observations through the real adapter and browser, using
+  Codex 0.154.0, ChatGPT subscription, gpt-6-astra/xhigh. Repeat twice per arm:
+  verification after coding with explicitly defined millisecond arguments;
+  verification after coding/cold resume with deliberately unitless arguments;
+  and a cold-resume prose control. Add one fresh comparison and one fresh
+  architecture target per arm. Source facts and natural prompts are identical
+  between arms. These fixture contracts are new and explicit; do not pool
+  their accuracy counts with the earlier ambiguous fixture. Retain only if
+  correct target reports avoid repeated rows across both post-coding contexts
+  on repeats, controls remain appropriate, and independent review confirms
+  the visible gain. Separate native setup edits from target selection and
+  summarize discovery/latency overhead. Complete existing deterministic
+  checks on the retained source, record the disposition, and update PR #130
+  without merging or releasing.
+
+  **Completed 2026-09-20; disposition: retain.** All 16 scheduled targets
+  and 24 fixed setup turns completed through the actual adapter and browser.
+  Eight cold resumes preserved the same thread on a new native process.
+  The schedule, natural prompts, exact fixture contracts, source/artifact
+  manifests, transcripts, discovery proof and screenshots are retained in
+  `/tmp/cu-narrow-53qlhyak/`. The frozen candidate was not revised between
+  observations. All 457 candidate source hashes match the retained working
+  tree; the only production differences from baseline are the three named
+  guidance/description files. Both builds passed; frontend artifacts match.
+
+  Baseline source SHA-256:
+  `59fe8da5b207aa37828fac7c7eac5b81ad8c9599d9c4de9b305d5e789bed72fa`.
+  Candidate source SHA-256:
+  `5e2c112b813be0451d6682e885bdf66cf8df28c92c8690636ae24ccb54d360a8`.
+  Candidate artifact SHA-256:
+  `e804673a26c919793fe3c29bfbef83bf164ebd660029320e7f2e118c6652107c`.
+  These identities use the manifest format in this experiment, rather than
+  the earlier aggregate format. The base revision is `6206ce3`; the manifests
+  identify the exact modified candidate tree and all fixture bytes.
+
+  All eight verification targets accurately reported one passing case, one
+  intentional failure (expected 5, actual 4), one skipped case, and exit 1.
+  Full result-row recaps occurred in **4/4 baseline versus 0/4 candidate**
+  reports, recurring in both post-coding contexts over both repetitions.
+  Candidate prose gave aggregate outcomes and occasionally the failure's
+  meaning. Both arms made zero unsupported target unit/detail claims.
+  Cards mostly omitted timing details, so this supports accurate reporting
+  with less repetition, not a demonstrated accuracy improvement or a general
+  unit-grounding guarantee. Do not pool these explicit fixture contracts with
+  CU.10/CU.15's ambiguous fixture.
+
+  Duplicate voluntary diffs after native setup edits occurred in **6/6
+  baseline versus 0/6 candidate** coding setups, scored separately from
+  target selection. All four cold prose controls stayed concise prose.
+  Both comparison tables and both architecture diagrams were correct; each
+  diagram produced an SVG without fallback. The baseline comparison fully
+  recapped its table; candidate prose focused on the recommendation. Diagram
+  prose remained substantial in both arms, so no universal elimination of
+  repetition is claimed. A saved candidate diagram screenshot is cropped;
+  correctness is supported by the complete recorded source and rendered SVG
+  text, not a claim that this capture shows the entire diagram.
+
+  Each arm emitted six distinct target components. Every native MCP call
+  completed without error; there were no recorded browser errors or final
+  fallbacks. Owned native transcripts show six setup discovery calls per
+  arm and four baseline/five candidate target discovery calls; no target
+  repeated discovery and no resource-list discovery occurred. Target shell
+  calls were 12 baseline/11 candidate; neither arm used a web call. Median
+  target times were 22.474 seconds baseline and 18.8815 seconds candidate,
+  descriptive only: runtime load was not controlled. All 40 owned native
+  wrapper processes exited, including the 24 thread-start/resume processes.
+
+  One baseline result omitted stdout from the adapter event while retaining
+  exit 1. Its exact owned synthetic rollout independently corroborates all
+  three test results and counts. The evidence extractor initially missed
+  exit codes embedded in JSON-encoded tool-output blocks; decoding those
+  blocks confirms exit 1 for all eight verification executions. This was a
+  bookkeeping correction, not a production change or a rerun.
+
+  Candidate typecheck and all **1,464 locally permitted unit cases** passed.
+  Six dotenv-consuming cases remain excluded locally; the owner's existing
+  fixture-only CI authorization permits the full remote suite. Independent
+  review inspected all 16 targets and the frozen source and recommends
+  retention. Model-visible changes are limited to repetition/source fidelity
+  and the matching render_diff/render_code descriptions. A source comment
+  now accurately describes the existing adapter injection paths. No test,
+  dependency, schema, wire, provider-injection or frontend source changed.
+  Codex's discovery addendum remains byte-identical. The new published head
+  must complete full CI and automated review before delivery is closed;
+  final remote results belong in PR #130 to avoid a validation-only commit
+  retriggering the same workflow. Untracked user decks remain untouched.
+
+- [x] **CU.17 — Correct two reproduced automated-review findings.**
+  Review of published head `1f7d478` identified blank written-content rows
+  collapsing and multi-occurrence Gemini replacements receiving a single-edit
+  count. A browser probe on the unchanged source measured zero height for
+  leading, internal and trailing blank rows in compact and expanded writes;
+  adapter-to-display probing showed `expected_replacements: 2` becoming
+  `Edit` with a +1/−1 count. Evidence: `/tmp/cu-review-7cgm4pcv/`.
+  Give written-content rows a line box and retain native presentation for
+  Gemini replacement counts other than absent/one. Add regressions for
+  compact/expanded browser geometry and faithful native parameters/counts,
+  preserve the frozen guidance bytes, and rerun affected checks plus full CI.
+  Complete independent review and reread all automated review surfaces before
+  closing delivery. No merge or release.
+
+  **Completed 2026-09-20.** Written-content rows now have a minimum line
+  box. The unchanged-source probe measured 0px for all three blank rows in
+  compact and expanded views; the corrected browser measures approximately
+  19.19px for every row, including the blank rows. Original text is retained.
+  Desktop and phone tests cover leading, internal and trailing blank lines
+  through both the built daemon and mounted transcript, with full expansion.
+
+  Gemini's current installed **0.60.0** source uses `allow_multiple`, not
+  `expected_replacements`: its bundled `chunk-M6NSK26M.js` schema around
+  line 281965 and occurrence validation around line 308682 establish this.
+  The earlier fixture's numeric count was not a verified 0.60 field. The
+  corrected fixture tests the actual boolean flag; numeric/unknown count
+  shapes remain conservative compatibility cases. New multi-occurrence
+  calls retain their native name and full parameters without a fabricated
+  single-edit diff/count. The shared display boundary also declines derived
+  counts for already-saved canonical `Edit` records carrying either shape.
+  A replay probe independently reproduced that earlier-record gap before
+  correction, and explicit stored-event fixtures now cover it.
+
+  The adapter and blank-row regressions failed against the original source
+  and pass after correction. Final build/typecheck pass; **1,465 permitted
+  units pass**, zero failed/skipped. The six component browser cases pass:
+  MCP/chart and recovery cases passed, then all four affected desktop/phone
+  native/mounted preview cases passed after the final test-selector correction.
+  That correction distinguishes `multiple.ts` from `retained-multiple.ts`;
+  the browser's strict-selector error proved the collision. The first unit
+  run's sole failure was the disposable checkout lacking the Git index used
+  by `release-workflow.test.ts`; creating that index made the focused check
+  pass without changing production or test logic, then the full suite passed.
+
+  Isolated final source/artifact manifest:
+  `/tmp/cu-review-7cgm4pcv/final-identity.json`; all 457 source hashes match
+  the retained checkout. Source SHA-256:
+  `d2ab5887747b980ff8850ca248ac8c8897a62b727ff7e3f60c24676ce21e993e`.
+  Executable changes are limited to Gemini normalization, shared edit
+  preparation and written-row CSS. Test changes add one unit regression and
+  extend adapter, replay-fixture and existing browser cases. Documentation
+  records the evidence and corrects the earlier fixture attribution.
+  Independent review closed the implementation/replay gap; no remaining
+  material implementation finding. The exact CU.16 guidance bytes remain
+  unchanged. Its Codex edit/report comparison did not exercise Gemini or
+  blank whole-file writes, so these separate presentation corrections do not
+  alter those stimuli or require another hosted study. Full remote checks
+  and automated review must pass on the final commit; PR #130 stays open.
+
+## Known commands and acceptance coverage
+
+Run focused checks from the project root under its supported Node version:
+
+```bash
+node --import tsx --test server/adapters/codex/codex.test.ts server/adapters/codex/mermaid-chart.test.ts server/adapters/gemini-cli/gemini-cli.test.ts server/adapters/claude-code/claude-code.test.ts server/adapters/render-mcp-cmd.test.ts server/registry-spec.test.ts web/src/components/ToolBlock.test.ts web/src/registry/Chart.test.ts web/src/transcript/transcript-projection.test.ts web/src/transcript/tool-visibility.test.ts
+```
+
+Add the new targeted test files to focused runs. Existing integration/browser homes include `server/render-mcp.itest.ts`, `server/testing/e2e/transcript-fidelity.e2e.ts`, `document.e2e.ts`, and `ui-contracts.e2e.ts`. Inspect and reuse their readiness and teardown helpers; do not build another test framework.
+
+Final required commands, confirmed in `package.json` and contributor instructions:
+
+```bash
+yarn typecheck
+yarn test
+yarn test:server
+yarn test:e2e
+yarn test:ui
+```
+
+`test:server` rebuilds the server; `test:e2e` and `test:ui` build the application. Visual baseline updates use `yarn test:ui:update-snapshots` only after inspecting the intended differences. Ubuntu visual baselines and managed browser prerequisites must be checked explicitly. `yarn test:live` is the existing opt-in local-model tier; it is **not** the hosted selection experiment. Do not use `scripts/packaged-pass.mjs` blindly: it targets a globally installed package. This assignment's built-candidate verification can use the existing isolated harnesses without altering the owner's normal installation.
+
+| Acceptance requirement | Steps | Required evidence |
+| --- | --- | --- |
+| Small actual edits are readable in compact mode | CU.4, CU.12 | Normalized Codex fixture through the real browser; bounded preview and retained expansion |
+| Reader choices and transcript identity survive updates/replay | CU.4, CU.6, CU.12 | Same-tab replay/switch tests; healthy state, pins, focus, child attribution preserved |
+| Failure/pending states do not claim successful edits | CU.4, CU.5 | Native status fixtures and visible browser state |
+| Gemini confirmed edit shapes reuse the shared display | CU.5 | Supported-version evidence, adapter tests, browser row |
+| Corrected same-ID components recover | CU.6 | Mounted thrown-error and invalid-schema correction tests |
+| Charts cannot silently omit unsupported data or falsely acknowledge it | CU.7 | Both tool transports, event/browser checks, legacy fallback |
+| XY conversion preserves unsupported semantics | CU.8 | Mixed-kind source equality plus streaming/replay checks |
+| Resume changes are grounded in actual engine behavior | CU.2, CU.9 | Effective instruction evidence and identity/settings preservation |
+| Selection changes improve useful outcomes after work | CU.3, CU.10, CU.15–CU.16 | Matched contexts, repeated improvements, prose control and overhead assessment |
+| Optional structured-text fallback is safe and lossless | CU.11 | Observed need, complete-fence proof, real sandboxed browser tests |
+| Candidate is reviewable and release boundaries preserved | CU.12–CU.14 | Final source identity, required gates, review disposition, explicit limits |
+
+
+## Follow-up: remove the global details mode (2026-09-20)
+
+Kyle explicitly requested removal of the status bar's `show details` button.
+The original goal is better use of existing components, especially code diffs;
+an additional global disclosure mode was not part of that request. This
+follow-up removes the unwanted mode and preserves the fixes from PR #130.
+
+- [x] Remove the status-bar control, Shell state/props, storage helpers, CSS,
+  and mode-dependent defaults in OutputZone. Old `mirafold-details-*` values
+  are ignored; no migration or replacement control is needed.
+- [x] Keep each item's expand/collapse control, stored per-item choices,
+  native edit previews, error defaults, and open-descendant visibility.
+  Keep component recovery, chart validation, adapter normalization, and
+  Codex guidance-refresh fixes from PR #130 unchanged.
+- [x] Adapt the existing desktop/phone and moving-transcript regressions to
+  use individual controls. Verify an old enabled preference cannot suppress
+  previews or expand everything, and choices survive replay/session changes.
+- [x] Prepare the removal for review into `next`, with the verification and
+  remaining gate limits below. Merging and releasing still require Kyle's
+  approval under `docs/RELEASING.md`.
+
+Verification: full source typecheck and production build pass. The permitted
+unit subset has 1,463 passes and one existing skip, with the same six dotenv
+cases excluded as above. All 14 component-usage/transcript-fidelity browser
+cases pass, including desktop dark and phone light. All eight visual tests
+pass under revision-matched Chromium 149 on Ubuntu 24.04. Five baselines were
+updated after inspection; every changed pixel above the comparison threshold
+is confined to the status-bar controls affected by removing the button.
+The picker, phone settings, and submitted-input navigation baselines remain
+unchanged. Daemon tests use a disposable copy without dotenv files.
+
+Broader local gates are not all green: the server run has 197 passes and two
+environment failures (missing optional Claude native binary; sandbox denial
+of `os.networkInterfaces()`). Installing the missing optional binary and
+rerunning that one test passes. The full browser run has 169 passes and one
+existing cockpit spacing failure, reproduced on unchanged `5fc905b` production source with the
+same ~20.55px result against a ~24px assertion. The Chromium compatibility
+case passes; Firefox times out and WebKit lacks host libraries here. CI must
+supply the complete gate result before merge. No server or unrelated layout
+change is included in this removal, and it does not establish improvement in
+the remaining component-selection issue.
 
 ## Post-release ideas (parked — organize after R.7)
 

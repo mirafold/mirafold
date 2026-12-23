@@ -1,0 +1,2140 @@
+{
+  "formatVersion": 1,
+  "overallStatus": "Performance acceptance unmet; numerical failures remain and causal attribution is unresolved.",
+  "archive": "response-presentation-measurements.json.gz",
+  "archiveSha256": "af1a96fb4d7e99472b236443bb467b5c99bcaaa7478af5f8643390f26a30a329",
+  "archiveBytes": 984907,
+  "uncompressedBytes": 2760934,
+  "baselineCommit": "dd66015a2ca5b2f4280ade932bb20d13c1048cdd",
+  "candidateProductionCommit": "b475c716beea1a0c7fb788bf1c360534cc3ca0ec",
+  "finalDriverCommit": "a19b1693c45c9c015163f122a781bef110e0f67a",
+  "driverProvenance": "Earlier complete runs preceded optional retention of all traces and the asset-filename guard. Timed instrumentation, workloads, and numerical gates are identical to the final driver.",
+  "sampleFields": [
+    "total",
+    "style",
+    "layout",
+    "paint",
+    "script",
+    "firstFrameMs",
+    "commitMs",
+    "frameMs",
+    "firstCommitFrame",
+    "lastCommitFrame"
+  ],
+  "sources": [
+    {
+      "directory": "final-desktop",
+      "conditions": [
+        {
+          "case": "prose",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        },
+        {
+          "case": "long-row",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        },
+        {
+          "case": "history",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        },
+        {
+          "case": "code-table",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        },
+        {
+          "case": "tools",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-paintings-1",
+      "conditions": [
+        {
+          "case": "paintings",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "confirm-long-row-1",
+      "conditions": [
+        {
+          "case": "long-row",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "extend-long-row-1",
+      "conditions": [
+        {
+          "case": "long-row",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "confirm-paintings-1-retry",
+      "conditions": [
+        {
+          "case": "paintings",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-prose-4",
+      "conditions": [
+        {
+          "case": "prose",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-long-row-4",
+      "conditions": [
+        {
+          "case": "long-row",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-history-4",
+      "conditions": [
+        {
+          "case": "history",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-code-table-4",
+      "conditions": [
+        {
+          "case": "code-table",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-tools-4",
+      "conditions": [
+        {
+          "case": "tools",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "final-paintings-4",
+      "conditions": [
+        {
+          "case": "paintings",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "confirm-long-row-4",
+      "conditions": [
+        {
+          "case": "long-row",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "control-settled-prose-1",
+      "conditions": [
+        {
+          "case": "prose",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "control-settled-history-4",
+      "conditions": [
+        {
+          "case": "history",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "control-long-row-1",
+      "conditions": [
+        {
+          "case": "long-row",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "control-paintings-1",
+      "conditions": [
+        {
+          "case": "paintings",
+          "cpu": 1,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    },
+    {
+      "directory": "control-long-row-4",
+      "conditions": [
+        {
+          "case": "long-row",
+          "cpu": 4,
+          "runPairs": 20,
+          "samplesPerSide": 1000
+        }
+      ]
+    }
+  ],
+  "analyses": {
+    "prose-1": {
+      "kind": "prose",
+      "cpu": 1,
+      "sources": [
+        {
+          "file": "final-desktop/prose-1x.samples.json",
+          "sha256": "c96313214c8b6db7d2e0bfbaf97530811a4e0f1aa6c07d03fed8af232ebb0dee",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 8.297,
+        "p95": 23.722,
+        "p99": 28.793,
+        "max": 36.985
+      },
+      "candidate": {
+        "p50": 8.411,
+        "p95": 23.227,
+        "p99": 28.015,
+        "max": 36.296
+      },
+      "differences": {
+        "p50": 0.11399999999999899,
+        "p95": -0.495000000000001,
+        "p99": -0.7779999999999987
+      },
+      "worstSeparateBatchMedianDifference": 2.943999999999999,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 6.754,
+            "p95": 20.232,
+            "p99": 26.465,
+            "max": 34.385
+          },
+          "style": {
+            "p50": 0.107,
+            "p95": 0.376,
+            "p99": 0.701,
+            "max": 0.988
+          },
+          "layout": {
+            "p50": 0.562,
+            "p95": 1.359,
+            "p99": 1.797,
+            "max": 2.457
+          },
+          "paint": {
+            "p50": 0.872,
+            "p95": 2.282,
+            "p99": 2.753,
+            "max": 3.434
+          }
+        },
+        {
+          "script": {
+            "p50": 6.817,
+            "p95": 19.942999999999998,
+            "p99": 25.756000000000004,
+            "max": 33.042
+          },
+          "style": {
+            "p50": 0.106,
+            "p95": 0.287,
+            "p99": 0.364,
+            "max": 0.794
+          },
+          "layout": {
+            "p50": 0.543,
+            "p95": 1.333,
+            "p99": 1.653,
+            "max": 2.007
+          },
+          "paint": {
+            "p50": 0.896,
+            "p95": 2.202,
+            "p99": 2.748,
+            "max": 4.102
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.5369999999999999,
+            1.2469999999999999
+          ],
+          "p95": [
+            -2.0229999999999997,
+            2.333000000000002
+          ],
+          "p99": [
+            -3.058,
+            1.4640000000000022
+          ],
+          "worstSeparateBatchMedianDifference": [
+            2.026,
+            13.472000000000001
+          ]
+        }
+      }
+    },
+    "long-row-1": {
+      "kind": "long-row",
+      "cpu": 1,
+      "sources": [
+        {
+          "file": "final-desktop/long-row-1x.samples.json",
+          "sha256": "f5ed452be1d839b8da4e68634dd9d6bb9f6b1e76fa650a27985e396554db3e29",
+          "runPairs": 20
+        },
+        {
+          "file": "confirm-long-row-1/long-row-1x.samples.json",
+          "sha256": "ab2fac7ad90714d55b2a8baff1ff5b06fbac2c4246a30e311939fd8e3736bd3e",
+          "runPairs": 20
+        },
+        {
+          "file": "extend-long-row-1/long-row-1x.samples.json",
+          "sha256": "4c2f6e62e8816d09ba48e1ece6ca15ba305988100e5a4c7ac87ca1a26f705d55",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 60,
+      "samplesPerSide": 3000,
+      "baseline": {
+        "p50": 22.923,
+        "p95": 42.421,
+        "p99": 48.165,
+        "max": 95.715
+      },
+      "candidate": {
+        "p50": 22.521,
+        "p95": 42.441,
+        "p99": 47.222,
+        "max": 124.923
+      },
+      "differences": {
+        "p50": -0.40199999999999747,
+        "p95": 0.020000000000003126,
+        "p99": -0.9429999999999978
+      },
+      "worstSeparateBatchMedianDifference": 3.767999999999997,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 20.898,
+            "p95": 40.169999999999995,
+            "p99": 45.916,
+            "max": 92.734
+          },
+          "style": {
+            "p50": 0.121,
+            "p95": 0.256,
+            "p99": 0.375,
+            "max": 0.907
+          },
+          "layout": {
+            "p50": 0.707,
+            "p95": 1.267,
+            "p99": 1.655,
+            "max": 2.977
+          },
+          "paint": {
+            "p50": 1.18,
+            "p95": 2.069,
+            "p99": 2.833,
+            "max": 4.962
+          }
+        },
+        {
+          "script": {
+            "p50": 20.547,
+            "p95": 40.204,
+            "p99": 44.695,
+            "max": 121.62200000000001
+          },
+          "style": {
+            "p50": 0.122,
+            "p95": 0.267,
+            "p99": 0.382,
+            "max": 1.188
+          },
+          "layout": {
+            "p50": 0.658,
+            "p95": 1.213,
+            "p99": 1.594,
+            "max": 4.918
+          },
+          "paint": {
+            "p50": 1.054,
+            "p95": 1.868,
+            "p99": 2.36,
+            "max": 3.718
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -1.4889999999999972,
+            0.49799999999999756
+          ],
+          "p95": [
+            -0.8919999999999959,
+            0.6219999999999999
+          ],
+          "p99": [
+            -3.378999999999998,
+            1.899000000000001
+          ],
+          "worstSeparateBatchMedianDifference": [
+            3.6350000000000016,
+            10.305
+          ]
+        }
+      }
+    },
+    "history-1": {
+      "kind": "history",
+      "cpu": 1,
+      "sources": [
+        {
+          "file": "final-desktop/history-1x.samples.json",
+          "sha256": "0ea6c3e4656d9499f2651ca050ea24f26ece53b0b84ecde7de0c58e4b04edf4f",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 20.389,
+        "p95": 38.23,
+        "p99": 44.407,
+        "max": 65.564
+      },
+      "candidate": {
+        "p50": 16.93,
+        "p95": 35.1,
+        "p99": 42.111,
+        "max": 80.521
+      },
+      "differences": {
+        "p50": -3.4589999999999996,
+        "p95": -3.1299999999999955,
+        "p99": -2.2959999999999994
+      },
+      "worstSeparateBatchMedianDifference": 2.514999999999999,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 11.022000000000002,
+            "p95": 23.854999999999997,
+            "p99": 31.285,
+            "max": 51.239
+          },
+          "style": {
+            "p50": 0.115,
+            "p95": 0.515,
+            "p99": 1.27,
+            "max": 3.265
+          },
+          "layout": {
+            "p50": 6.216,
+            "p95": 11.697,
+            "p99": 14.917,
+            "max": 20.771
+          },
+          "paint": {
+            "p50": 2.829,
+            "p95": 5.139,
+            "p99": 6.685,
+            "max": 9.291
+          }
+        },
+        {
+          "script": {
+            "p50": 10.260999999999997,
+            "p95": 23.668999999999997,
+            "p99": 29.854000000000003,
+            "max": 49.81000000000001
+          },
+          "style": {
+            "p50": 0.112,
+            "p95": 0.294,
+            "p99": 0.388,
+            "max": 3.084
+          },
+          "layout": {
+            "p50": 4.25,
+            "p95": 8.898,
+            "p99": 10.561,
+            "max": 23.008
+          },
+          "paint": {
+            "p50": 2.245,
+            "p95": 4.229,
+            "p99": 5.048,
+            "max": 7.504
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -5.027000000000001,
+            -2.0919999999999987
+          ],
+          "p95": [
+            -7.097000000000001,
+            0.2880000000000038
+          ],
+          "p99": [
+            -7.883999999999993,
+            1.3320000000000007
+          ],
+          "worstSeparateBatchMedianDifference": [
+            2.085000000000001,
+            11.276
+          ]
+        }
+      }
+    },
+    "code-table-1": {
+      "kind": "code-table",
+      "cpu": 1,
+      "sources": [
+        {
+          "file": "final-desktop/code-table-1x.samples.json",
+          "sha256": "829666c1cf4c1afc31bfc843ae3db3a14ffc733fec3f83abd32f3f078c6a6091",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 29.767,
+        "p95": 64.609,
+        "p99": 91.183,
+        "max": 223.32
+      },
+      "candidate": {
+        "p50": 25.66,
+        "p95": 59.473,
+        "p99": 83.038,
+        "max": 138.361
+      },
+      "differences": {
+        "p50": -4.106999999999999,
+        "p95": -5.135999999999996,
+        "p99": -8.14500000000001
+      },
+      "worstSeparateBatchMedianDifference": 2.2330000000000005,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 24.965,
+            "p95": 56.05799999999999,
+            "p99": 80.077,
+            "max": 213.082
+          },
+          "style": {
+            "p50": 0.37,
+            "p95": 0.907,
+            "p99": 1.38,
+            "max": 2.218
+          },
+          "layout": {
+            "p50": 0.893,
+            "p95": 2.061,
+            "p99": 2.94,
+            "max": 4.713
+          },
+          "paint": {
+            "p50": 3.2,
+            "p95": 8.323,
+            "p99": 11.848,
+            "max": 15.539
+          }
+        },
+        {
+          "script": {
+            "p50": 22.201999999999998,
+            "p95": 53.068,
+            "p99": 77.045,
+            "max": 125.91699999999999
+          },
+          "style": {
+            "p50": 0.355,
+            "p95": 0.764,
+            "p99": 1.034,
+            "max": 2.621
+          },
+          "layout": {
+            "p50": 0.822,
+            "p95": 1.888,
+            "p99": 2.691,
+            "max": 3.72
+          },
+          "paint": {
+            "p50": 2.04,
+            "p95": 4.821,
+            "p99": 6.339,
+            "max": 9.16
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -7.066999999999997,
+            -1.9399999999999977
+          ],
+          "p95": [
+            -19.845,
+            8.515999999999998
+          ],
+          "p99": [
+            -30.812000000000012,
+            9.671000000000006
+          ],
+          "worstSeparateBatchMedianDifference": [
+            1.213000000000001,
+            21.023000000000003
+          ]
+        }
+      }
+    },
+    "tools-1": {
+      "kind": "tools",
+      "cpu": 1,
+      "sources": [
+        {
+          "file": "final-desktop/tools-1x.samples.json",
+          "sha256": "02d7dc7499b5ee2da13a7b922fd51d24698178adf39795bd4ae01d7384ed0c75",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 16.283,
+        "p95": 27.721,
+        "p99": 34.499,
+        "max": 44.716
+      },
+      "candidate": {
+        "p50": 13.035,
+        "p95": 22.272,
+        "p99": 30.457,
+        "max": 37.858
+      },
+      "differences": {
+        "p50": -3.248000000000001,
+        "p95": -5.449000000000002,
+        "p99": -4.042000000000002
+      },
+      "worstSeparateBatchMedianDifference": -1.4900000000000002,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 8.051,
+            "p95": 14.792000000000002,
+            "p99": 20.066,
+            "max": 27.533000000000005
+          },
+          "style": {
+            "p50": 1.87,
+            "p95": 3.444,
+            "p99": 5.158,
+            "max": 6.669
+          },
+          "layout": {
+            "p50": 2.363,
+            "p95": 4.89,
+            "p99": 7.098,
+            "max": 10.14
+          },
+          "paint": {
+            "p50": 3.481,
+            "p95": 6.418,
+            "p99": 8,
+            "max": 12.835
+          }
+        },
+        {
+          "script": {
+            "p50": 7.097,
+            "p95": 13.043000000000001,
+            "p99": 17.882000000000005,
+            "max": 28.376000000000005
+          },
+          "style": {
+            "p50": 0.34,
+            "p95": 0.66,
+            "p99": 1.928,
+            "max": 6.218
+          },
+          "layout": {
+            "p50": 1.701,
+            "p95": 3.365,
+            "p99": 4.727,
+            "max": 14.467
+          },
+          "paint": {
+            "p50": 3.629,
+            "p95": 7.026,
+            "p99": 8.755,
+            "max": 13.602
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -4.116999999999999,
+            -2.6720000000000006
+          ],
+          "p95": [
+            -7.302,
+            -3.056000000000001
+          ],
+          "p99": [
+            -8.139999999999997,
+            -0.054999999999999716
+          ],
+          "worstSeparateBatchMedianDifference": [
+            -1.0030000000000001,
+            2.7760000000000016
+          ]
+        }
+      }
+    },
+    "paintings-1": {
+      "kind": "paintings",
+      "cpu": 1,
+      "sources": [
+        {
+          "file": "final-paintings-1/paintings-1x.samples.json",
+          "sha256": "0b278d4f095639771a704020a91036b0f36f807336cbf0cc19f939131f77dd08",
+          "runPairs": 20
+        },
+        {
+          "file": "confirm-paintings-1-retry/paintings-1x.samples.json",
+          "sha256": "f66b4543ca0b33226379678bea2494647bf5e7545a20ed3367415d4011b2ea72",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 40,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 9.3,
+        "p95": 23.504,
+        "p99": 28.863,
+        "max": 34.575
+      },
+      "candidate": {
+        "p50": 9.521,
+        "p95": 23.798,
+        "p99": 29.165,
+        "max": 56.682
+      },
+      "differences": {
+        "p50": 0.22100000000000009,
+        "p95": 0.29399999999999693,
+        "p99": 0.3019999999999996
+      },
+      "worstSeparateBatchMedianDifference": 3.0980000000000008,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 7.459999999999998,
+            "p95": 19.955000000000005,
+            "p99": 25.740999999999996,
+            "max": 30.764
+          },
+          "style": {
+            "p50": 0.118,
+            "p95": 0.425,
+            "p99": 0.762,
+            "max": 1.088
+          },
+          "layout": {
+            "p50": 0.63,
+            "p95": 1.464,
+            "p99": 1.884,
+            "max": 2.541
+          },
+          "paint": {
+            "p50": 1.06,
+            "p95": 2.426,
+            "p99": 2.962,
+            "max": 4.24
+          }
+        },
+        {
+          "script": {
+            "p50": 7.656999999999999,
+            "p95": 20.284000000000002,
+            "p99": 25.921,
+            "max": 53.822
+          },
+          "style": {
+            "p50": 0.114,
+            "p95": 0.29,
+            "p99": 0.366,
+            "max": 1.526
+          },
+          "layout": {
+            "p50": 0.599,
+            "p95": 1.363,
+            "p99": 1.702,
+            "max": 2.571
+          },
+          "paint": {
+            "p50": 1.056,
+            "p95": 2.444,
+            "p99": 3.087,
+            "max": 6.189
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.41999999999999993,
+            0.7710000000000008
+          ],
+          "p95": [
+            -0.9269999999999996,
+            1.7069999999999972
+          ],
+          "p99": [
+            -2.3000000000000007,
+            2.6690000000000005
+          ],
+          "worstSeparateBatchMedianDifference": [
+            2.4890000000000008,
+            9.738999999999999
+          ]
+        }
+      }
+    },
+    "prose-4": {
+      "kind": "prose",
+      "cpu": 4,
+      "sources": [
+        {
+          "file": "final-prose-4/prose-4x.samples.json",
+          "sha256": "c990e479227a779cce23a68be21e38fbad313c0c138c74fd2d63c4c758a4879a",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 26.67,
+        "p95": 43.56,
+        "p99": 72.061,
+        "max": 104.336
+      },
+      "candidate": {
+        "p50": 26.77,
+        "p95": 41.267,
+        "p99": 49.565,
+        "max": 93.209
+      },
+      "differences": {
+        "p50": 0.09999999999999787,
+        "p95": -2.2929999999999993,
+        "p99": -22.49600000000001
+      },
+      "worstSeparateBatchMedianDifference": 4.524000000000001,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 21.352999999999998,
+            "p95": 36.798,
+            "p99": 62.96,
+            "max": 91.87799999999999
+          },
+          "style": {
+            "p50": 0.163,
+            "p95": 1.244,
+            "p99": 2.069,
+            "max": 4.808
+          },
+          "layout": {
+            "p50": 1.649,
+            "p95": 3.336,
+            "p99": 4.609,
+            "max": 13.968
+          },
+          "paint": {
+            "p50": 2.915,
+            "p95": 5.088,
+            "p99": 6.626,
+            "max": 18.435
+          }
+        },
+        {
+          "script": {
+            "p50": 21.801,
+            "p95": 35.026999999999994,
+            "p99": 42.413999999999994,
+            "max": 77.80100000000002
+          },
+          "style": {
+            "p50": 0.121,
+            "p95": 0.98,
+            "p99": 1.668,
+            "max": 4.701
+          },
+          "layout": {
+            "p50": 1.538,
+            "p95": 3.08,
+            "p99": 4.299,
+            "max": 6.095
+          },
+          "paint": {
+            "p50": 2.776,
+            "p95": 4.9,
+            "p99": 6.062,
+            "max": 7.248
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -1.2059999999999995,
+            1.5890000000000022
+          ],
+          "p95": [
+            -10.384,
+            2.2759999999999962
+          ],
+          "p99": [
+            -35.714000000000006,
+            0.9450000000000003
+          ],
+          "worstSeparateBatchMedianDifference": [
+            3.2729999999999997,
+            9.974
+          ]
+        }
+      }
+    },
+    "long-row-4": {
+      "kind": "long-row",
+      "cpu": 4,
+      "sources": [
+        {
+          "file": "final-long-row-4/long-row-4x.samples.json",
+          "sha256": "557121847df0522dffaa82594b70b6ab10f0c485139ee0ffb345764dcb7d931c",
+          "runPairs": 20
+        },
+        {
+          "file": "confirm-long-row-4/long-row-4x.samples.json",
+          "sha256": "9d8f4d50f32dbe8affaf683d70f34ef003ccdc56427475dcfece477922797cde",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 40,
+      "samplesPerSide": 2000,
+      "baseline": {
+        "p50": 81.373,
+        "p95": 141.21,
+        "p99": 173.095,
+        "max": 360.46
+      },
+      "candidate": {
+        "p50": 82.224,
+        "p95": 143.506,
+        "p99": 210.11,
+        "max": 341.692
+      },
+      "differences": {
+        "p50": 0.8509999999999991,
+        "p95": 2.2959999999999923,
+        "p99": 37.015000000000015
+      },
+      "worstSeparateBatchMedianDifference": 13.879999999999995,
+      "numericalWorkGatePassed": false,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [
+        {
+          "index": 0,
+          "separateMedianDifference": 12.312000000000012,
+          "pairedMedianDifference": 5.3030000000000115,
+          "pairsAbove5ms": 22
+        },
+        {
+          "index": 1,
+          "separateMedianDifference": 10.236000000000004,
+          "pairedMedianDifference": 5.971999999999994,
+          "pairsAbove5ms": 22
+        },
+        {
+          "index": 6,
+          "separateMedianDifference": 10.626000000000005,
+          "pairedMedianDifference": 4.347999999999999,
+          "pairsAbove5ms": 19
+        },
+        {
+          "index": 9,
+          "separateMedianDifference": 10.820999999999998,
+          "pairedMedianDifference": 9.560999999999993,
+          "pairsAbove5ms": 23
+        },
+        {
+          "index": 27,
+          "separateMedianDifference": 5.244,
+          "pairedMedianDifference": 1.4150000000000063,
+          "pairsAbove5ms": 17
+        },
+        {
+          "index": 33,
+          "separateMedianDifference": 5.135999999999996,
+          "pairedMedianDifference": 10.912999999999997,
+          "pairsAbove5ms": 21
+        },
+        {
+          "index": 40,
+          "separateMedianDifference": 5.085000000000008,
+          "pairedMedianDifference": 7.073999999999998,
+          "pairsAbove5ms": 20
+        },
+        {
+          "index": 46,
+          "separateMedianDifference": 6.849999999999994,
+          "pairedMedianDifference": 11.294999999999995,
+          "pairsAbove5ms": 23
+        },
+        {
+          "index": 47,
+          "separateMedianDifference": 13.879999999999995,
+          "pairedMedianDifference": 7.698999999999998,
+          "pairsAbove5ms": 21
+        },
+        {
+          "index": 48,
+          "separateMedianDifference": 9.213999999999999,
+          "pairedMedianDifference": 0.20900000000000318,
+          "pairsAbove5ms": 16
+        },
+        {
+          "index": 49,
+          "separateMedianDifference": 7.8700000000000045,
+          "pairedMedianDifference": 7.546999999999997,
+          "pairsAbove5ms": 22
+        }
+      ],
+      "phases": [
+        {
+          "script": {
+            "p50": 73.403,
+            "p95": 127.445,
+            "p99": 153.053,
+            "max": 336.56899999999996
+          },
+          "style": {
+            "p50": 0.381,
+            "p95": 1.199,
+            "p99": 2.147,
+            "max": 12.537
+          },
+          "layout": {
+            "p50": 2.662,
+            "p95": 5.861,
+            "p99": 8.393,
+            "max": 16.274
+          },
+          "paint": {
+            "p50": 4.837,
+            "p95": 10.145,
+            "p99": 12.653,
+            "max": 19.625
+          }
+        },
+        {
+          "script": {
+            "p50": 74.714,
+            "p95": 130.446,
+            "p99": 189.756,
+            "max": 329.12899999999996
+          },
+          "style": {
+            "p50": 0.414,
+            "p95": 1.256,
+            "p99": 3.219,
+            "max": 6.178
+          },
+          "layout": {
+            "p50": 2.576,
+            "p95": 6.231,
+            "p99": 9.256,
+            "max": 30.365
+          },
+          "paint": {
+            "p50": 4.403,
+            "p95": 8.899,
+            "p99": 13.46,
+            "max": 38.666
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -2.7620000000000005,
+            4.061999999999998
+          ],
+          "p95": [
+            -6.213999999999999,
+            12.41500000000002
+          ],
+          "p99": [
+            -0.48400000000000887,
+            93.832
+          ],
+          "worstSeparateBatchMedianDifference": [
+            12.545000000000002,
+            34.17200000000001
+          ]
+        }
+      }
+    },
+    "history-4": {
+      "kind": "history",
+      "cpu": 4,
+      "sources": [
+        {
+          "file": "final-history-4/history-4x.samples.json",
+          "sha256": "202f482421e271c75b4dd1b4327b8e837435d8ab1f38171867a0249ceba32a52",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 62.341,
+        "p95": 84.437,
+        "p99": 109.811,
+        "max": 152.399
+      },
+      "candidate": {
+        "p50": 53.197,
+        "p95": 78.725,
+        "p99": 95.325,
+        "max": 126.276
+      },
+      "differences": {
+        "p50": -9.143999999999998,
+        "p95": -5.712000000000003,
+        "p99": -14.486000000000004
+      },
+      "worstSeparateBatchMedianDifference": -2.343999999999994,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 33.59100000000001,
+            "p95": 51.413,
+            "p99": 70.962,
+            "max": 85.14899999999999
+          },
+          "style": {
+            "p50": 0.134,
+            "p95": 1.464,
+            "p99": 3.444,
+            "max": 4.83
+          },
+          "layout": {
+            "p50": 18.888,
+            "p95": 26.515,
+            "p99": 31.457,
+            "max": 57.464
+          },
+          "paint": {
+            "p50": 9.006,
+            "p95": 13.868,
+            "p99": 18.109,
+            "max": 25.549
+          }
+        },
+        {
+          "script": {
+            "p50": 32.766000000000005,
+            "p95": 53.151,
+            "p99": 68.83000000000001,
+            "max": 81.69900000000001
+          },
+          "style": {
+            "p50": 0.201,
+            "p95": 1.017,
+            "p99": 1.422,
+            "max": 2.141
+          },
+          "layout": {
+            "p50": 12.612,
+            "p95": 18.705,
+            "p99": 23.535,
+            "max": 38.127
+          },
+          "paint": {
+            "p50": 6.805,
+            "p95": 10.192,
+            "p99": 12.188,
+            "max": 19.572
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -10.643,
+            -7.409999999999997
+          ],
+          "p95": [
+            -11.75699999999999,
+            -2.1159999999999997
+          ],
+          "p99": [
+            -19.882000000000005,
+            -1.6020000000000039
+          ],
+          "worstSeparateBatchMedianDifference": [
+            -2.3029999999999973,
+            8.488
+          ]
+        }
+      }
+    },
+    "code-table-4": {
+      "kind": "code-table",
+      "cpu": 4,
+      "sources": [
+        {
+          "file": "final-code-table-4/code-table-4x.samples.json",
+          "sha256": "883c4e86fd67cefaabf6f36cd362fcc3c6c749fc2f589641eeb5d51466016692",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 114.675,
+        "p95": 252.94,
+        "p99": 302.616,
+        "max": 648.417
+      },
+      "candidate": {
+        "p50": 116.318,
+        "p95": 246.904,
+        "p99": 336.09,
+        "max": 449.132
+      },
+      "differences": {
+        "p50": 1.6430000000000007,
+        "p95": -6.036000000000001,
+        "p99": 33.47399999999999
+      },
+      "worstSeparateBatchMedianDifference": 26.92500000000001,
+      "numericalWorkGatePassed": false,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 2
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 2
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [
+        {
+          "index": 0,
+          "separateMedianDifference": 12.43,
+          "pairedMedianDifference": 15.530999999999999,
+          "pairsAbove5ms": 11
+        },
+        {
+          "index": 3,
+          "separateMedianDifference": 9.184999999999995,
+          "pairedMedianDifference": 12.948999999999998,
+          "pairsAbove5ms": 10
+        },
+        {
+          "index": 6,
+          "separateMedianDifference": 5.838999999999999,
+          "pairedMedianDifference": -0.2510000000000048,
+          "pairsAbove5ms": 9
+        },
+        {
+          "index": 7,
+          "separateMedianDifference": 7.606000000000002,
+          "pairedMedianDifference": -0.46999999999999886,
+          "pairsAbove5ms": 8
+        },
+        {
+          "index": 8,
+          "separateMedianDifference": 11.189999999999998,
+          "pairedMedianDifference": 3.3189999999999955,
+          "pairsAbove5ms": 9
+        },
+        {
+          "index": 11,
+          "separateMedianDifference": 5.209999999999994,
+          "pairedMedianDifference": 4.484999999999999,
+          "pairsAbove5ms": 9
+        },
+        {
+          "index": 16,
+          "separateMedianDifference": 12.399999999999991,
+          "pairedMedianDifference": 2.3840000000000003,
+          "pairsAbove5ms": 8
+        },
+        {
+          "index": 24,
+          "separateMedianDifference": 6.436999999999998,
+          "pairedMedianDifference": 11.885000000000005,
+          "pairsAbove5ms": 11
+        },
+        {
+          "index": 27,
+          "separateMedianDifference": 23.15599999999999,
+          "pairedMedianDifference": 0.12000000000000455,
+          "pairsAbove5ms": 9
+        },
+        {
+          "index": 31,
+          "separateMedianDifference": 26.92500000000001,
+          "pairedMedianDifference": 4.338999999999999,
+          "pairsAbove5ms": 9
+        },
+        {
+          "index": 32,
+          "separateMedianDifference": 20.458,
+          "pairedMedianDifference": -4.27300000000001,
+          "pairsAbove5ms": 8
+        },
+        {
+          "index": 33,
+          "separateMedianDifference": 18.812000000000012,
+          "pairedMedianDifference": 2.7039999999999935,
+          "pairsAbove5ms": 9
+        },
+        {
+          "index": 34,
+          "separateMedianDifference": 11.484000000000009,
+          "pairedMedianDifference": 2.987000000000009,
+          "pairsAbove5ms": 8
+        },
+        {
+          "index": 45,
+          "separateMedianDifference": 7.302000000000021,
+          "pairedMedianDifference": -17.876000000000005,
+          "pairsAbove5ms": 7
+        },
+        {
+          "index": 49,
+          "separateMedianDifference": 6.146999999999991,
+          "pairedMedianDifference": -4.006,
+          "pairsAbove5ms": 8
+        }
+      ],
+      "phases": [
+        {
+          "script": {
+            "p50": 94.90599999999999,
+            "p95": 216.207,
+            "p99": 265.871,
+            "max": 619.406
+          },
+          "style": {
+            "p50": 1.474,
+            "p95": 3.729,
+            "p99": 5.593,
+            "max": 33.495
+          },
+          "layout": {
+            "p50": 3.697,
+            "p95": 8.237,
+            "p99": 12.579,
+            "max": 21.456
+          },
+          "paint": {
+            "p50": 13.656,
+            "p95": 31.008,
+            "p99": 39.557,
+            "max": 68.323
+          }
+        },
+        {
+          "script": {
+            "p50": 100.79699999999998,
+            "p95": 223.02599999999998,
+            "p99": 303.799,
+            "max": 370.514
+          },
+          "style": {
+            "p50": 1.517,
+            "p95": 3.863,
+            "p99": 5.33,
+            "max": 9.162
+          },
+          "layout": {
+            "p50": 3.802,
+            "p95": 8.887,
+            "p99": 12.766,
+            "max": 33.758
+          },
+          "paint": {
+            "p50": 9.399,
+            "p95": 19.757,
+            "p99": 25.789,
+            "max": 74.598
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -9.295999999999992,
+            15.616
+          ],
+          "p95": [
+            -30.212999999999994,
+            21.65299999999999
+          ],
+          "p99": [
+            -72.16399999999999,
+            73.35400000000004
+          ],
+          "worstSeparateBatchMedianDifference": [
+            16.283999999999992,
+            74.84800000000001
+          ]
+        }
+      }
+    },
+    "tools-4": {
+      "kind": "tools",
+      "cpu": 4,
+      "sources": [
+        {
+          "file": "final-tools-4/tools-4x.samples.json",
+          "sha256": "6e490142f41f677ad818fb2443a0665535504e076f6a869cb46fcd179790577e",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 40.376,
+        "p95": 55.383,
+        "p99": 74.264,
+        "max": 168.451
+      },
+      "candidate": {
+        "p50": 32.555,
+        "p95": 50.804,
+        "p99": 61.981,
+        "max": 122.306
+      },
+      "differences": {
+        "p50": -7.820999999999998,
+        "p95": -4.579000000000001,
+        "p99": -12.282999999999994
+      },
+      "worstSeparateBatchMedianDifference": -2.8660000000000068,
+      "numericalWorkGatePassed": true,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [],
+      "phases": [
+        {
+          "script": {
+            "p50": 20.476,
+            "p95": 28.155,
+            "p99": 38.683,
+            "max": 99.21099999999998
+          },
+          "style": {
+            "p50": 4.475,
+            "p95": 6.913,
+            "p99": 8.817,
+            "max": 17.425
+          },
+          "layout": {
+            "p50": 5.499,
+            "p95": 10.834,
+            "p99": 15.238,
+            "max": 20.64
+          },
+          "paint": {
+            "p50": 9.149,
+            "p95": 14.714,
+            "p99": 19.583,
+            "max": 44.458
+          }
+        },
+        {
+          "script": {
+            "p50": 17.589,
+            "p95": 25.995000000000005,
+            "p99": 33.813,
+            "max": 48.099999999999994
+          },
+          "style": {
+            "p50": 0.926,
+            "p95": 1.862,
+            "p99": 2.327,
+            "max": 4.16
+          },
+          "layout": {
+            "p50": 4.386,
+            "p95": 7.979,
+            "p99": 10.682,
+            "max": 17.167
+          },
+          "paint": {
+            "p50": 9.4,
+            "p95": 16.634,
+            "p99": 21.449,
+            "max": 55.536
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -9.408000000000001,
+            -6.5219999999999985
+          ],
+          "p95": [
+            -10.969999999999999,
+            0.3680000000000021
+          ],
+          "p99": [
+            -44.833000000000006,
+            8.422999999999995
+          ],
+          "worstSeparateBatchMedianDifference": [
+            -3.2040000000000006,
+            7.042999999999999
+          ]
+        }
+      }
+    },
+    "paintings-4": {
+      "kind": "paintings",
+      "cpu": 4,
+      "sources": [
+        {
+          "file": "final-paintings-4/paintings-4x.samples.json",
+          "sha256": "b279cf8d3d7bae1a61c2578a18ec3647f35e9391ef81b660dd052f63ee051de9",
+          "runPairs": 20
+        }
+      ],
+      "runPairs": 20,
+      "samplesPerSide": 1000,
+      "baseline": {
+        "p50": 26.878,
+        "p95": 43.564,
+        "p99": 56.227,
+        "max": 76.801
+      },
+      "candidate": {
+        "p50": 27.293,
+        "p95": 45.423,
+        "p99": 63.339,
+        "max": 112.994
+      },
+      "differences": {
+        "p50": 0.41499999999999915,
+        "p95": 1.8590000000000018,
+        "p99": 7.112000000000002
+      },
+      "worstSeparateBatchMedianDifference": 5.550999999999998,
+      "numericalWorkGatePassed": false,
+      "frameCounts": [
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        },
+        {
+          "firstCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "lastCommitFrame": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          }
+        }
+      ],
+      "frameGatePassed": true,
+      "batchAlerts": [
+        {
+          "index": 39,
+          "separateMedianDifference": 5.550999999999998,
+          "pairedMedianDifference": 5.9460000000000015,
+          "pairsAbove5ms": 10
+        }
+      ],
+      "phases": [
+        {
+          "script": {
+            "p50": 21.544,
+            "p95": 37.386,
+            "p99": 46.884,
+            "max": 66.89800000000001
+          },
+          "style": {
+            "p50": 0.266,
+            "p95": 1.327,
+            "p99": 2.295,
+            "max": 3.342
+          },
+          "layout": {
+            "p50": 1.726,
+            "p95": 3.424,
+            "p99": 4.344,
+            "max": 5.119
+          },
+          "paint": {
+            "p50": 3.057,
+            "p95": 5.616,
+            "p99": 7.134,
+            "max": 9.453
+          }
+        },
+        {
+          "script": {
+            "p50": 21.925,
+            "p95": 38.587,
+            "p99": 56.498999999999995,
+            "max": 99.954
+          },
+          "style": {
+            "p50": 0.126,
+            "p95": 1.029,
+            "p99": 1.365,
+            "max": 3.591
+          },
+          "layout": {
+            "p50": 1.613,
+            "p95": 3.373,
+            "p99": 5.162,
+            "max": 7.843
+          },
+          "paint": {
+            "p50": 3.029,
+            "p95": 5.449,
+            "p99": 7.353,
+            "max": 11.213
+          }
+        }
+      ],
+      "pairedClusterBootstrap": {
+        "method": "Resample complete matched run pairs, preserving all 50 batch positions. Diagnostic 95% percentile intervals; no budget relaxation or noise subtraction.",
+        "seed": 20261220,
+        "resamples": 2000,
+        "intervals": {
+          "p50": [
+            -0.7240000000000002,
+            1.4130000000000003
+          ],
+          "p95": [
+            -3.418999999999997,
+            8.997
+          ],
+          "p99": [
+            -8.241,
+            16.660999999999994
+          ],
+          "worstSeparateBatchMedianDifference": [
+            4.858999999999998,
+            12.100000000000001
+          ]
+        }
+      }
+    }
+  },
+  "conditionStatus": {
+    "prose-1": "supports the budget in this recorded condition",
+    "long-row-1": "supports the budget in this recorded condition",
+    "history-1": "supports the budget in this recorded condition",
+    "code-table-1": "numerical pass; tail precision unresolved",
+    "tools-1": "supports the budget in this recorded condition",
+    "paintings-1": "supports the budget in this recorded condition",
+    "prose-4": "supports the budget in this recorded condition",
+    "long-row-4": "numerical failure; cause unresolved",
+    "history-4": "supports the budget in this recorded condition",
+    "code-table-4": "numerical failure; cause unresolved",
+    "tools-4": "numerical pass; tail precision unresolved",
+    "paintings-4": "numerical failure; cause unresolved"
+  },
+  "limitations": [
+    "First-content samples use a warm cache.",
+    "Streaming samples exclude turn_end; completion is covered by existing fidelity tests and source review.",
+    "Mutation frames are scheduling observations, not physical display timestamps.",
+    "The frame gate compares median/p95/p99. One candidate code/table 4x sample has first/last offsets of two frames versus one for all baseline samples; this maximum outlier remains unresolved.",
+    "No physical-phone timing or universal device guarantee.",
+    "Selected maximum batch-median differences are conservative alerts, not proof of reproducibility.",
+    "Thread-clock diagnosis does not replace the elapsed-work acceptance gate.",
+    "Interrupted painting traces and superseded fixed-timer controls are excluded from acceptance."
+  ]
+}

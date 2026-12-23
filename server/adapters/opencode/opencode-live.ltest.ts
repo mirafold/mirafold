@@ -159,7 +159,7 @@ test("OC.5: real engine — render, permission, edit, subagent, usage, and resum
     }),
   );
   const jailedEnv = {
-    ...process.env,
+    PATH: process.env.PATH,
     HOME: home,
     XDG_CONFIG_HOME: path.join(home, ".config"),
     XDG_DATA_HOME: path.join(home, ".local", "share"),
@@ -192,6 +192,10 @@ test("OC.5: real engine — render, permission, edit, subagent, usage, and resum
   const seenTypes = (s: { msgs: { type: string }[] }) =>
     "saw: " + (s.msgs.map((m) => m.type).join(",") || "nothing");
   try {
+    const versions = JSON.parse(readFileSync(new URL("../../testing/agent-versions.json", import.meta.url), "utf8"));
+    const installed = spawnSync(BIN as string, ["--version"], { cwd: work, env: jailedEnv, encoding: "utf8", timeout: 20_000 });
+    assert.equal(installed.status, 0, installed.stderr);
+    assert.equal(installed.stdout.trim(), versions.opencode.version, "OpenCode must be the recorded, reviewed version");
     const published: { kind: string; provider?: string }[] = [];
     first.session.onBackendKind?.((u) => published.push(u));
 
@@ -331,7 +335,7 @@ test("OpenCode's published API lists no event or part kind the adapter hasn't cl
     bin: BIN as string,
     cwd: work,
     configContent: {},
-    env: { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), XDG_DATA_HOME: path.join(home, ".local", "share"), XDG_CACHE_HOME: path.join(home, ".cache"), XDG_STATE_HOME: path.join(home, ".state") },
+    env: { PATH: process.env.PATH, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), XDG_DATA_HOME: path.join(home, ".local", "share"), XDG_CACHE_HOME: path.join(home, ".cache"), XDG_STATE_HOME: path.join(home, ".state") },
   });
   try {
     await transport.start(() => {});

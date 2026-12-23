@@ -5,16 +5,17 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import type { WireMsg } from "../../protocol";
-import { CODEX_DEVELOPER_INSTRUCTIONS, CodexSession, describePermissionProfile } from "./codex";
+import { CODEX_DEVELOPER_INSTRUCTIONS, CODEX_INSTRUCTIONS_VERSION, CodexSession, describePermissionProfile } from "./codex";
 import { describePatchChange, normalizePatchChanges } from "./codex-patch";
 import { waitFor as waitForCond } from "../../testing/wait-for";
-import type { AppServerClient, AppServerSpawn, JsonRpcId } from "./codex-app-server";
+import { AppServerRpcError, type AppServerClient, type AppServerSpawn, type JsonRpcId } from "./codex-app-server";
 import { MIRAFOLD_MCP, renderMcpCommand } from "../render-mcp-cmd";
 import { codexRenderMcpConfig } from "./codex-binding";
 import { MIRAFOLD_CONTEXT } from "../../render-guidance";
 import { OUTPUT_CAP_BYTES } from "../types";
 import { CodexEventMapper, STREAM_CAP_MARKER, streamCapMarker } from "./codex-events";
 import { CODEX_CHILD_THREAD_SEQUENCE } from "../../testing/fixtures/codex-child-thread-fixture";
+import { createTranscriptProjection } from "../../../web/src/transcript/transcript-projection";
 
 // The Codex app-server notification→WireMsg mapping and the turn grammar, on
 // a scripted in-memory app-server — no engine, no network. The session is
@@ -106,6 +107,8 @@ function fakeAppServer(opts: {
   turnStartGate?: Promise<void>;
   omitTurnId?: boolean | "once";
   interruptCompletes?: boolean;
+  injectError?: Error;
+  killDefersExit?: boolean;
 } = {}) {
   const requests: { method: string; params: any }[] = [];
   const specs: AppServerSpawn[] = [];
@@ -178,6 +181,9 @@ function fakeAppServer(opts: {
           case "thread/resume":
             threadId = params.threadId;
             return { thread: { id: threadId }, model: opts.model ?? "gpt-test" } as any;
+          case "thread/inject_items":
+            if (opts.injectError) throw opts.injectError;
+            return {} as any;
           case "turn/start": {
             const turnId = `turn-${++turnSeq}`;
             activeTurn = turnId;
@@ -224,7 +230,7 @@ function fakeAppServer(opts: {
       },
       stderrTail: "",
       kill() {
-        client.exit();
+        if (!opts.killDefersExit) client.exit();
       },
       exit() {
         if (exited) return;
@@ -427,6 +433,8 @@ test("the render guidance rides thread/start as developerInstructions; turns car
   assert.equal(starts[0].params.sandbox, undefined);
   assert.equal(starts[0].params.approvalPolicy, undefined);
   assert.deepEqual(prompts(), ["first ask", "second ask"]);
+  assert.equal(s.instructionsVersion, CODEX_INSTRUCTIONS_VERSION);
+  assert.equal(server.requests.filter((r) => r.method === "thread/inject_items").length, 0);
   s.close();
 });
 
@@ -475,6 +483,30 @@ test("streamed prose flows live until a fence opens; the held remainder is conve
   assert.ok(texts.some((t) => t.includes("Outro.")));
   assert.equal(msgs.filter((m) => m.type === "render" && m.component === "chart").length, 1);
   s.close();
+});
+
+test("mixed XY chart text survives streaming, finalization and replay verbatim", async () => {
+  for (const line of ["1, 2", "3, 4"]) {
+    const full = `Before\n\`\`\`mermaid\nxychart-beta\nx-axis [A,B]\nbar [1, 2]\nline [${line}]\n\`\`\`\nAfter`;
+    const { s, msgs, awaitTurnEnd } = makeSession([
+      ["item/agentMessage/delta", { itemId: "mixed", delta: full.slice(0, 30) }],
+      ["item/agentMessage/delta", { itemId: "mixed", delta: full.slice(30) }],
+      ["item/completed", { item: { type: "agentMessage", id: "mixed", text: full } }],
+      DONE,
+    ]);
+    try {
+      s.pushPrompt("explain");
+      await awaitTurnEnd();
+      assert.equal(msgs.filter((m) => m.type === "render").length, 0);
+      assert.equal(msgs.filter((m) => m.type === "text_delta").map((m) => m.text).join(""), full);
+      const projection = createTranscriptProjection();
+      const { snapshot } = projection.apply([
+        ...msgs.map((message, i) => ({ ...message, seq: i + 1, replay: true as const })),
+        { type: "replay_complete" },
+      ], () => 0);
+      assert.equal(snapshot.rows.filter((r) => r.kind === "text").map((r) => r.kind === "text" ? r.text : "").join(""), full);
+    } finally { s.close(); }
+  }
 });
 
 test("a Mermaid opener split across prose deltas is held and converted", async () => {
@@ -556,6 +588,183 @@ test("Codex announces its provider resume id when the thread starts", async () =
   assert.equal(s.resumeId, "codex-thread-new");
   s.close();
 });
+
+for (const action of ["close", "interrupt"] as const) for (const cancel of [false, true]) {
+  test(`Codex ${action} waits for the retiring writer before ${cancel ? "cancelling resume" : "resuming"}`, async () => {
+    const server = fakeAppServer({ threadId: `writer-${action}-${cancel}`, killDefersExit: true, interruptCompletes: false });
+    server.turns.push(action === "close" ? [DONE] : async () => {}, [DONE]);
+    const first = new CodexSession({ workspaceDir: tmp, makeAppServer: server.makeAppServer, interruptGraceMs: 5 });
+    const firstMessages: Any[] = [];
+    first.onMessage((message) => firstMessages.push(message as Any));
+    let resumed = first;
+    try {
+      first.pushPrompt("initial turn");
+      await waitForCond(() => server.turnStarts().length === 1, "initial turn accepted");
+      if (action === "close") {
+        await waitForTurnEnds(firstMessages);
+        first.close();
+        resumed = new CodexSession({ workspaceDir: tmp, resumeId: first.resumeId, makeAppServer: server.makeAppServer });
+      } else {
+        first.interrupt();
+        await waitForTurnEnds(firstMessages);
+      }
+      const resumedMessages: Any[] = [];
+      resumed.onMessage((message) => resumedMessages.push(message as Any));
+      resumed.pushPrompt("resume while the old process is still exiting");
+      await waitForCond(() => server.clients.length === 2, "replacement client initialized");
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 0, "a signalled writer can still own the native thread lock");
+      if (cancel) {
+        resumed.interrupt();
+        await waitForTurnEnds(resumedMessages);
+      }
+      server.clients[0]!.exit();
+      if (cancel) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 0, "Stop while waiting must not resume a ghost turn");
+      } else {
+        await waitForTurnEnds(resumedMessages);
+        assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 1);
+        assert.equal(server.turnStarts().length, 2);
+        assert.ok(!resumedMessages.some((message) => message.type === "error"));
+      }
+    } finally {
+      first.close();
+      resumed.close();
+      for (const client of server.clients) client.exit();
+    }
+  });
+}
+
+test("relative Codex homes share retiring writers across workspaces", async () => {
+  const previousHome = process.env.CODEX_HOME;
+  const previousCwd = process.cwd();
+  process.chdir(tmp);
+  process.env.CODEX_HOME = "codex-home";
+  const server = fakeAppServer({ threadId: "relative-home-writer", killDefersExit: true });
+  server.turns.push([DONE], [DONE]);
+  const first = new CodexSession({ workspaceDir: path.join(tmp, "writer-a"), makeAppServer: server.makeAppServer });
+  const messages: Any[] = [];
+  first.onMessage((message) => messages.push(message as Any));
+  let resumed: CodexSession | undefined;
+  try {
+    first.pushPrompt("initial turn");
+    await waitForTurnEnds(messages);
+    first.close();
+    resumed = new CodexSession({ workspaceDir: path.join(tmp, "writer-b"), resumeId: first.resumeId, makeAppServer: server.makeAppServer });
+    resumed.onMessage((message) => messages.push(message as Any));
+    resumed.pushPrompt("resume from another workspace");
+    await waitForCond(() => server.clients.length === 2, "replacement client initialized");
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 0);
+    server.clients[0]!.exit();
+    await waitForTurnEnds(messages, 2);
+    assert.equal(server.requests.filter((request) => request.method === "thread/resume").length, 1);
+    assert.ok(!messages.some((message) => message.type === "error"));
+  } finally {
+    first.close();
+    resumed?.close();
+    for (const client of server.clients) client.exit();
+    process.env.CODEX_HOME = previousHome;
+    process.chdir(previousCwd);
+  }
+});
+
+for (const action of ["close", "interrupt"] as const) for (const accepted of [true, false]) {
+  test(`a buffered guidance ${accepted ? "acknowledgment" : "rejection"} before ${action} cannot update a closed session`, async () => {
+    let reply: (() => void) | undefined;
+    const server = fakeAppServer({ killDefersExit: true });
+    const s = new CodexSession({ workspaceDir: tmp, resumeId: "saved-thread", makeAppServer(spec) {
+      const client = server.makeAppServer(spec);
+      const request = client.request.bind(client);
+      client.request = (method, params) => method !== "thread/inject_items" ? request(method, params) : new Promise<any>((resolve, reject) => {
+        reply = () => accepted ? resolve({}) : reject(new AppServerRpcError("Method not found", -32601));
+      });
+      return client;
+    } });
+    const seen: Any[] = [];
+    s.onMessage((msg) => seen.push(msg as Any));
+    try {
+      s.pushPrompt("continue");
+      await waitForCond(() => !!reply, "guidance request");
+      // The native reply is buffered before close; kill only signals the
+      // process, so its exit notification has not arrived yet.
+      reply!();
+      s[action]();
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      assert.equal(seen.filter((msg) => msg.type === "notice").length, 0);
+      assert.equal(server.turnStarts().length, 0);
+      assert.equal(s.instructionsVersion, undefined);
+    } finally { reply?.(); s.close(); for (const client of server.clients) client.exit(); }
+  });
+}
+
+for (const savedVersion of [undefined, "0".repeat(64), CODEX_INSTRUCTIONS_VERSION]) {
+  test(`saved Codex guidance refreshes only when needed: ${savedVersion ?? "legacy"}`, async () => {
+    const { s, server, awaitTurnEnd } = makeSessionWithOptions({
+      resumeId: "saved-thread", instructionsVersion: savedVersion,
+    }, [DONE], [DONE], [DONE]);
+    const versions: string[] = [];
+    s.onInstructionsVersion((version) => versions.push(version));
+    try {
+      s.pushPrompt("first resumed ask");
+      await awaitTurnEnd();
+      s.pushPrompt("warm ask");
+      await awaitTurnEnd(2);
+      server.clients[0]!.exit();
+      s.pushPrompt("cold ask");
+      await awaitTurnEnd(3);
+      assert.equal(s.resumeId, "saved-thread");
+      assert.equal(s.instructionsVersion, CODEX_INSTRUCTIONS_VERSION);
+      const updates = server.requests.filter((r) => r.method === "thread/inject_items");
+      assert.equal(updates.length, savedVersion === CODEX_INSTRUCTIONS_VERSION ? 0 : 1);
+      if (updates[0]) {
+        assert.equal(updates[0].params.threadId, "saved-thread");
+        assert.equal(updates[0].params.items[0].role, "developer");
+        assert.ok(updates[0].params.items[0].content[0].text.endsWith(CODEX_DEVELOPER_INSTRUCTIONS));
+        assert.ok(server.requests.indexOf(updates[0]) < server.requests.findIndex((r) => r.method === "turn/start"));
+      }
+      assert.equal(versions.filter((v) => v === CODEX_INSTRUCTIONS_VERSION).length, 1);
+      for (const start of server.threadStarts()) {
+        assert.equal(start.method, "thread/resume");
+        assert.equal(start.params.developerInstructions, CODEX_DEVELOPER_INSTRUCTIONS);
+        assert.equal(start.params.approvalPolicy, undefined);
+        assert.equal(start.params.sandbox, undefined);
+        assert.equal(start.params.config, undefined);
+      }
+      assert.deepEqual(server.prompts(), ["first resumed ask", "warm ask", "cold ask"]);
+    } finally { s.close(); }
+  });
+}
+
+for (const [code, message, unsupported] of [
+  [-32601, "Method not found", true],
+  [-32600, "Invalid request: unknown variant `thread/inject_items`, expected one of ...", true],
+  [-32600, "Invalid request: unknown variant `different/method`, expected one of ...", false],
+  [-32600, "Invalid request: missing field `items`", false],
+  [-32603, "injected error", false],
+] as const) {
+  test(`a guidance refresh error never records success: ${message}`, async () => {
+    const server = fakeAppServer({ injectError: new AppServerRpcError(message, code) });
+    server.turns.push([DONE], [DONE]);
+    const s = new CodexSession({ workspaceDir: tmp, resumeId: "saved-thread", makeAppServer: server.makeAppServer });
+    const seen: Any[] = [];
+    s.onMessage((msg) => seen.push(msg as Any));
+    try {
+      s.pushPrompt("continue");
+      await waitForTurnEnds(seen);
+      assert.equal(s.instructionsVersion, undefined);
+      assert.equal(s.resumeId, "saved-thread");
+      assert.equal(server.turnStarts().length, unsupported ? 1 : 0);
+      if (unsupported) {
+        assert.match(seen.find((msg) => msg.type === "notice")?.text ?? "", /cannot refresh/);
+        s.pushPrompt("warm turn");
+        await waitForTurnEnds(seen, 2);
+        assert.equal(server.requests.filter((r) => r.method === "thread/inject_items").length, 1);
+      } else assert.ok((seen.find((msg) => msg.type === "error")?.message ?? "").includes(message));
+    } finally { s.close(); }
+  });
+}
 
 test("the engine's resolved model becomes the label; a configured model is never overridden", async () => {
   const unconfigured = makeSession([DONE]);
@@ -1747,6 +1956,42 @@ test("a retried engine error and a warning are attributed notices; the turn keep
   s.close();
 });
 
+test("provider authentication recovery is attributed progress and preserves the turn", async () => {
+  const { s, msgs, awaitTurnEnd } = makeSession([
+    ["turn/started", {}],
+    ["modelProvider/authRecoveryStarted", { provider: "fixture", message: "Refreshing credentials." }],
+    ["modelProvider/authRecoveryCompleted", { provider: "fixture", message: "Credentials refreshed." }],
+    ["modelProvider/authRecoveryStarted", { message: "" }],
+    ["modelProvider/authRecoveryCompleted", { message: { unsafe: "not text" } }],
+    ["item/completed", { item: { type: "agentMessage", id: "recovered", text: "The answer." } }],
+    DONE,
+  ]);
+  s.pushPrompt("go");
+  await awaitTurnEnd();
+  assert.deepEqual(msgs.filter((m) => m.type === "notice").map((m) => [m.text, m.kind, m.source]), [
+    ["Refreshing credentials.", "retry", "codex"],
+    ["Credentials refreshed.", "info", "codex"],
+  ]);
+  assert.ok(msgs.some((m) => m.type === "text_delta" && m.text === "The answer."));
+  assert.equal(msgs.filter((m) => m.type === "turn_end").length, 1);
+  assert.ok(!msgs.some((m) => m.type === "error"));
+  s.close();
+});
+
+test("both authentication recovery diagnostics use the provider redactor", () => {
+  const emitted: WireMsg[] = [];
+  const mapper = new CodexEventMapper({
+    emit: (m) => emitted.push(m as WireMsg), workspaceDir: tmp, modelName: () => undefined,
+    providerDiagnostic: (value) => String(value).replaceAll("private-endpoint", "[selected endpoint]"),
+  });
+  for (const state of ["Started", "Completed"]) {
+    mapper.handle(`modelProvider/authRecovery${state}`, { message: "provider private-endpoint" });
+  }
+  assert.deepEqual(emitted.map((m) => m.type === "notice" ? m.text : m.type), [
+    "provider [selected endpoint]", "provider [selected endpoint]",
+  ]);
+});
+
 test("a failed Mirafold MCP startup surfaces Codex's exact diagnostic", async () => {
   const { s, msgs, awaitTurnEnd } = makeSession([
     ["mcpServer/startupStatus/updated", {
@@ -2605,6 +2850,9 @@ test("agent-message prose carries the engine's phase; a plan streams as commenta
     ["item/started", { item: { type: "plan", id: "p1", text: "" } }],
     ["item/plan/delta", { itemId: "p1", delta: "1. read 2. fix" }],
     ["item/completed", { item: { type: "plan", id: "p1", text: "1. read 2. fix" } }],
+    ["item/started", { item: { type: "agentMessage", id: "pa1", text: "", phase: "partial_answer" } }],
+    ["item/agentMessage/delta", { itemId: "pa1", delta: "First finding. " }],
+    ["item/completed", { item: { type: "agentMessage", id: "pa1", text: "First finding. More follows.", phase: "partial_answer" } }],
     ["item/started", { item: { type: "agentMessage", id: "f1", text: "", phase: "final_answer" } }],
     ["item/agentMessage/delta", { itemId: "f1", delta: "Fixed: " }],
     ["item/completed", { item: { type: "agentMessage", id: "f1", text: "Fixed: the flush waits.", phase: "final_answer" } }],
@@ -2621,6 +2869,8 @@ test("agent-message prose carries the engine's phase; a plan streams as commenta
       ["Checking the watcher. ", "commentary"],
       ["Done.", "commentary"],
       ["1. read 2. fix", "commentary"],
+      ["First finding. ", "partial"],
+      ["More follows.", "partial"],
       ["Fixed: ", "final"],
       ["the flush waits.", "final"],
     ],
@@ -2633,6 +2883,25 @@ test("agent-message prose carries the engine's phase; a plan streams as commenta
       ["config key x is unknown", "warning", "codex"],
     ],
   );
+  s.close();
+});
+
+test("a child's partial answer keeps its phase without becoming its terminal report", async () => {
+  const { s, msgs, awaitTurnEnd } = makeSession([
+    spawned("CHILD"),
+    childItem("CHILD", { type: "agentMessage", id: "cp", text: "", phase: "partial_answer" }, "started"),
+    ["item/agentMessage/delta", { threadId: "CHILD", itemId: "cp", delta: "One finding. " }],
+    childItem("CHILD", { type: "agentMessage", id: "cp", text: "One finding. Still working.", phase: "partial_answer" }),
+    settled("CHILD"),
+    DONE,
+  ]);
+  s.pushPrompt("go");
+  await awaitTurnEnd();
+  assert.deepEqual(
+    msgs.filter((m) => m.type === "text_delta").filter((m) => m.text.includes("finding") || m.text === "Still working.").map((m) => [m.text, m.phase, m.parentId]),
+    [["One finding. ", "partial", "codex-agent:CHILD"], ["Still working.", "partial", "codex-agent:CHILD"]],
+  );
+  assert.equal(msgs.find((m) => m.type === "task_update" && m.state === "completed")?.report, undefined);
   s.close();
 });
 

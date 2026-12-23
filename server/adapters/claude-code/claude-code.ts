@@ -48,17 +48,10 @@ export const CLAUDE_MESSAGE_LEDGER = {
   result: "handled",
   rate_limit_event: "handled",
   auth_status: "ignored", // login plumbing; the picker classifies credentials
-  status: "ignored", // the registry derives status from the stream itself
-  files_persisted: "ignored", // bookkeeping for the SDK's own file store
   prompt_suggestion: "ignored", // a suggestion Mirafold's prompt box does not surface
-  hook_started: "ignored", // hooks run silently in the terminal too
-  hook_response: "ignored",
-  hook_progress: "ignored",
-  compact_boundary: "handled", // the compaction notice, via handleSystemMsg (it also arrives as a system subtype)
+  tool_use_summary: "ignored", // individual calls and results already have inspectable rows
+  conversation_reset: "handled",
   tool_progress: "handled", // Phase TF: the engine's elapsed clock for a running call → tool_update.elapsedMs (never stdout)
-  task_started: "handled", // Phase TF: task lifecycle → task_update (system subtypes, via handleSystemMsg)
-  task_progress: "handled",
-  task_notification: "handled",
 } satisfies Record<SDKMessage["type"], "handled" | "ignored" | "unmapped">;
 
 // The in-process render-tools MCP server's registered name — the SDK exposes
@@ -447,11 +440,11 @@ export class ClaudeCodeSession implements AgentSession {
     // A pending permission prompt would keep the aborted turn hanging —
     // interrupt means the user walked away from it: deny.
     this.permissions.denyAll();
-    // The SDK also emits a result for the aborted turn; the extra turn_end
-    // after the abort settles is a client-side no-op, kept as a guarantee.
+    // The acknowledgment precedes the aborted turn's result. Only that
+    // result may end the turn: ending here lets its later result/error close
+    // a newly submitted prompt instead (SDK 0.3.353 native probe).
     this.engine
       ?.interrupt()
-      .then(() => this.emit({ type: "turn_end" }))
       .catch(() => {}); // interrupting an idle session is not an error
   }
 
@@ -685,8 +678,24 @@ export class ClaudeCodeSession implements AgentSession {
             break;
           }
           case "system":
-          case "compact_boundary":
             this.handleSystemMsg(msg);
+            break;
+          case "conversation_reset":
+            if (typeof msg.new_conversation_id === "string" && msg.new_conversation_id) {
+              this.providerSessionId = msg.new_conversation_id;
+              this.resumeIdState.publish(msg.new_conversation_id);
+              this.tasks.clear();
+              this.taskSeq = 0;
+              this.tasks_.clear();
+              this.hiddenTasks.clear();
+              this.permissions.denyAll("moot");
+              this.checklist.reset();
+              this.subagentProse.clear();
+              this.announcedTools.clear();
+              this.pendingRenderTools.clear();
+              this.streamedText = false;
+              this.emit({ type: "notice", text: "Claude Agent reset the conversation context.", kind: "info" });
+            }
             break;
           case "rate_limit_event":
             this.handleRateLimitMsg(msg);
@@ -755,7 +764,8 @@ export class ClaudeCodeSession implements AgentSession {
   private handleResultMsg(msg: SDKResultMessage) {
     // Spawns don't outlive their turn; the narration ledger resets with it.
     this.subagentProse.clear();
-    if (msg.is_error) {
+    const cancelled = msg.terminal_reason === "aborted_streaming" || msg.terminal_reason === "aborted_tools";
+    if (msg.is_error && !cancelled) {
       const detail = "result" in msg ? msg.result : msg.subtype;
       this.emit({ type: "error", message: this.safeEngineText(detail) });
     }

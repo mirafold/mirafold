@@ -30,12 +30,10 @@ const SCREENSHOT_OPTIONS = {
       transition-delay: 0s !important;
       transition-duration: 0s !important;
     }
-    body, button, input, textarea { font-family: "Liberation Sans", sans-serif !important; }
-    .agent-picker-card, .agent-picker-card *, .settings-card, .settings-card *,
-    .status-bar, .status-bar *, .prompt-box, .prompt-box *, .rc, .rc * {
-      font-family: "Liberation Mono", monospace !important;
+    :root {
+      --font-ui: "Liberation Sans", sans-serif !important;
+      --font-mono: "Liberation Mono", monospace !important;
     }
-    .agent-picker-title, .agent-picker-sub { font-family: "Liberation Sans", sans-serif !important; }
   `,
 };
 

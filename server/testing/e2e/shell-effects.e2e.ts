@@ -124,7 +124,7 @@ test("provider completions open before submit, transcript click focuses, and set
       const failing = page2.locator(".tool-group .tool-block.is-error");
       assert.match(await failing.innerText(), /No matching test file/);
       assert.equal(
-        await page2.locator(".thinking-block", { hasText: "Thinking" }).count(),
+        await page2.locator(".thinking-block").count(),
         0,
         "the reasoning between two routine calls rides inside the group, not loose",
       );
@@ -147,7 +147,6 @@ test("provider completions open before submit, transcript click focuses, and set
       assert.equal(await page2.locator(".tool-activity-calls .tool-block").count(), 3);
       const thinkingInGroup = page2.locator(".tool-activity-calls .thinking-block");
       assert.equal(await thinkingInGroup.count(), 1, "the group's expansion replays the reasoning in place");
-      await thinkingInGroup.locator(".thinking-head").click();
       assert.match(await thinkingInGroup.locator(".thinking-text").innerText(), /Weighing which check/);
       assert.equal(
         await page2.locator(".tool-block", { hasText: "yarn typecheck" }).locator(".tool-body").count(),
@@ -262,6 +261,45 @@ test("a rejected second bang leaves the first PTY's controls usable", async () =
       0,
       "the rejected second command ran",
     );
+  });
+});
+
+test("a reload mid-command gets the running PTY's controls back and can replace it", async () => {
+  await withFreshMockSession(browser, "e2e-bang-reclaim-9c2f", async (page) => {
+    const prompt = page.locator(".prompt-box textarea");
+    const bar = page.locator(".bang-bar");
+    const command = `node -e "console.log('reclaim-pty-ready'); process.stdin.on('data', d => console.log('typed:' + String(d).trim())); setInterval(() => {}, 1000)"`;
+
+    await prompt.fill(`!! ${command}`);
+    await prompt.press("Enter");
+    const firstStart = Date.now();
+    await bar.waitFor();
+    await page.locator(".bang-output", { hasText: "reclaim-pty-ready" }).waitFor();
+
+    // The page's own memory of "this is my command" is gone; the daemon's
+    // attach acknowledgement restores the controls for the still-running PTY.
+    await page.reload();
+    await prompt.waitFor();
+    await bar.waitFor({ timeout: 10_000 });
+    assert.equal(await bar.locator(".bang-bar-cmd").getAttribute("title"), command);
+    await page.locator(".bang-output", { hasText: "reclaim-pty-ready" }).waitFor();
+
+    // Stdin still reaches it, and the stop control still ends it.
+    await bar.locator("input").fill("hello-after-reload");
+    await bar.locator("input").press("Enter");
+    await page.locator(".bang-output", { hasText: "typed:hello-after-reload" }).waitFor();
+    await bar.locator(".bang-bar-kill").click();
+    await bar.waitFor({ state: "detached" });
+
+    // And a new command is accepted afterwards — once the daemon's burst
+    // throttle (BANG_MIN_INTERVAL_MS, 400 ms since the last accepted start)
+    // has passed: this whole sequence runs in ~400 ms on a fast machine,
+    // and a second `!` inside the window is refused as "arriving too fast".
+    await new Promise((r) => setTimeout(r, Math.max(0, 600 - (Date.now() - firstStart))));
+    await prompt.fill("!! echo after-reclaim-ok");
+    await prompt.press("Enter");
+    await page.locator(".bang-output", { hasText: "after-reclaim-ok" }).waitFor();
+    await bar.waitFor({ state: "detached" });
   });
 });
 
@@ -481,7 +519,7 @@ test("diagram component: mermaid renders as SVG inside the sandbox; broken sourc
 
     const block = page2.locator(".rc-diagram", { hasText: "Relay pairing flow" });
     await block.waitFor({ timeout: 20_000 });
-    // The runtime is a lazy ~3.6 MB chunk — give the first render room.
+    // The runtime is a large lazy chunk — give the first render room.
     const frame = block.locator("iframe.rc-diagram-frame");
     await frame.waitFor({ timeout: 20_000 });
     const svg = page2
@@ -493,6 +531,19 @@ test("diagram component: mermaid renders as SVG inside the sandbox; broken sourc
     assert.ok(h > 130, `frame did not grow to the diagram (h=${h})`);
     // The shell-drawn chrome badges the sandbox, outside the frame.
     assert.match(await block.locator(".rc-diagram-badge").innerText(), /sandboxed/);
+
+    // Exercise additional lazy renderer modules and the overridden KaTeX
+    // dependency inside the real opaque iframe, with its no-network CSP.
+    const rendered = await svg.evaluate(async () => {
+      const runtime = (globalThis as unknown as {
+        mermaid: { render(id: string, source: string): Promise<{ svg: string }> };
+      }).mermaid;
+      const sequence = await runtime.render("sequence-check", "sequenceDiagram\nAlice->>Bob: Hello");
+      const math = await runtime.render("math-check", 'flowchart TD\nA["$$x^2$$"]-->B["Done"]');
+      return { sequence: sequence.svg, math: math.svg };
+    });
+    assert.match(rendered.sequence, /Hello/);
+    assert.match(rendered.math, /katex/);
 
     // Broken source: the failure state carries the message AND the source text.
     const failed = page2.locator(".rc-diagram-failed", { hasText: "broken diagram" });

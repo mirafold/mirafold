@@ -74,6 +74,22 @@ The daemon delegates by responsibility:
 The server is bundled to `dist-server/` for the published package. The browser
 bundle is emitted to `dist/` and served by the same daemon outside development.
 
+The server build includes its JavaScript dependencies from `yarn.lock`, so an
+existing npm consumer's lock cannot substitute older transitive versions.
+`dist-server/runtime-dependencies.json` records the packages actually included.
+The Claude SDK's files are copied unchanged to `dist-server/vendor/claude-agent-sdk/`;
+its eight platform executables remain ordinary optional npm dependencies,
+pinned to the SDK version. The PTY and filesystem-watcher native packages also
+remain npm-installed. `THIRD-PARTY-NOTICES.md` covers the compiled dependencies;
+the SDK retains its own README and notices. Audit the complete source lock:
+an installed consumer's `npm audit` cannot inspect code compiled into bundles.
+
+`yarn test:package` installs a fresh tarball and upgrades an actual older npm
+lock, checks that the old dependency trees are removed, and loads the SDK and
+native modules. Desktop must package the complete `dist-server/` tree. Test
+clients should declare their own dependencies rather than import Mirafold's
+transitive packages from a hoisted `node_modules` directory.
+
 ### Agent adapters
 
 [`AgentSession`](../server/adapters/types.ts) is the provider-neutral seam. Its
@@ -121,16 +137,39 @@ the stream-derived activity state — status, turn counters, pending
 permissions, usage — computed by the pure reducer in
 [`session-state.ts`](../server/sessions/persistence/session-state.ts).
 
-Measured costs (2026-08-25, one machine, for sizing decisions): a checkpoint
-of a 4,000-message text ring (0.6 MB) takes ~14 ms; a ring holding fifteen
-2 MB image renders (30 MB, near the byte cap) takes ~300 ms synchronously
-(~156 ms `JSON.stringify` + ~181 ms write and fsync), and the debounced
-interior checkpoint can run every 250 ms while such a session streams.
-Boundary checkpoints are synchronous on purpose (a `turn_end` must not be
-observable before its record is durable); moving the interior ones off the
-loop would need a generation guard so an older async write can never land
-over a newer boundary write, and has not been done because only image-heavy
-sessions pay the cost. Streamed deltas are coalesced twice before the
+Checkpoints take two paths (Phase CPERF, 2026-09-17). Boundary checkpoints —
+`user_prompt`, `turn_end`, `error`, permission frames, `bang_start`/`bang_end`,
+plus activation, metadata, rename, detach, idle unload, and End Session —
+are synchronous on purpose: a `turn_end` must not be observable before its
+record is durable, and a failed rename or delete must roll back in place.
+Interior stream frames share the 250 ms debounce, and that routine save
+serializes on the loop but prepares its temp file with asynchronous I/O
+(exclusive owner-only open, write, fsync, close) and commits with the
+same synchronous rename — only if no synchronous save or delete for that
+session ran meanwhile. Every `write()`/`delete()` invalidates the routine
+save still preparing, the validity check and the rename share one
+uninterrupted turn (an asynchronous rename after the check could still land
+after a newer boundary save), and a superseded save is an expected
+cancellation, not a success or a disk error. One routine save per session
+is in flight at a time; requests during it only mark newer state dirty, and
+a save that settles with dirty state schedules one further attempt through
+the same timer, so continuous output still saves and the last message after
+a boundary is never stranded. A failed routine save logs once and waits for
+the next stream event or boundary — no retry loop.
+
+Measured (2026-09-17, one machine, `checkpoint-load.bench.ts`: five mock
+sessions with fixed histories, one delta each every 20 ms for 6 s, three
+paired runs): with ~5 MB rings the run took 14.2–14.9 s and the loop stalled
+up to 405–507 ms (p99 331–358 ms) before, versus 8.8–9.0 s and 149–172 ms
+(p99 96–109 ms) after; with ~20 MB rings, 38.4–39.0 s and stalls of
+1.5–1.7 s (p99 ~1.4 s) before, versus 12.2–13.7 s and 444–585 ms (p99
+145–289 ms) after. Of the checkpoint time that used to occupy the loop
+(~8 s at 5 MB, ~32 s at 20 MB), the write-and-fsync share (~75 %) left the
+loop; what remains on it is `JSON.stringify` of the whole ring (~20 ms per
+5 MB save, ~150 ms per 20 MB save), plus the rename. That serialization —
+and the boundary saves — are the remaining synchronous cost; the 2026-08-25
+sizing note (a 30 MB image-heavy ring costs ~156 ms to stringify) still
+applies to it. Streamed deltas are coalesced twice before the
 projection sees them: the registry merges same-lane deltas for
 `DELTA_COALESCE_MS` (33 ms by default) before broadcasting, and the browser's
 [`delta-queue.ts`](../web/src/transcript/delta-queue.ts) batches what arrives
@@ -154,6 +193,10 @@ that provider policy forbids over the paid relay.
 owner-only checkpoints and strictly validates them before recovery. A closed
 tab detaches its viewport; it does not end the session. An idle active engine
 can unload while the checkpoint remains available for lazy recovery.
+Codex checkpoints also retain the acknowledged presentation-instruction
+version. The adapter publishes it after native acknowledgment, so restoring
+the same version does not insert the guidance again. It is local recovery
+metadata and never a browser transcript record.
 
 ### Browser client
 
@@ -181,6 +224,47 @@ tool activity, errors, and shell boundaries visible. The output zone delegates
 structured content to [`web/src/registry/`](../web/src/registry/) and arbitrary
 HTML to the sandboxed [`Artifact`](../web/src/components/Artifact.tsx) host.
 
+#### Response presentation (Phase RP)
+
+The transparent response document uses a 44rem reading measure and a 1160px
+maximum technical measure, both limited by the available output width.
+The reading length is independent of each child's font size: headings,
+paragraphs, and text paintings align without a heading's `ch` unit widening
+its column. Direct Markdown code fences and tables can use the technical
+measure; nested content stays within its list, quote, or component. CSS
+sets these widths without reparenting nodes or reparsing the response.
+
+Ordinary submitted requests use proportional text in a neutral band, retain
+literal whitespace, and keep their input-navigation controls. Bang commands
+retain their command treatment. Headings establish hierarchy through type
+and spacing; actual Markdown rules and quotes preserve their own meaning.
+Activity labels use UI type while commands, paths, and raw output retain
+monospace. Existing Show/Hide behavior and persisted choices are unchanged.
+
+Output entries and paintings appear without decorative arrival fades or
+slides. Live-state indicators and interaction feedback remain.
+
+For a growing assistant row, [streaming-markdown.ts](../web/src/transcript/streaming-markdown.ts)
+wraps the existing ReactMarkdown parser. It retains one parsed prefix per
+transcript, ending after a top-level paragraph, heading or table followed
+by a blank line. It compares the exact source before reusing any nodes,
+parses the suffix with the same GFM parser and restores its document
+positions. Possible reference definitions or footnotes, carriage returns,
+byte order marks and inputs over 65,536 UTF-16 code units use a full parse.
+The ordinary HTML conversion, URL policy, workspace links and React tree
+still apply to the entire row on each render.
+
+The syntax highlighter reuses tokens for top-level fences only when position
+in the tree, language and full code text match the preceding render.
+Changed and nested fences still run through the highlighter. Oversized
+sources bypass both caches. Session changes replace the caches. Neither
+cache introduces a delay or a separate completion pass.
+
+Pin-dock layout and the sandbox frame remain independent. The design
+and performance acceptance criteria are in
+[`RESPONSE-PRESENTATION.md`](RESPONSE-PRESENTATION.md); verification status
+is recorded in `PLAN.md`.
+
 #### The compact transcript (Phase TF, 2026-09-15)
 
 The projection in
@@ -198,10 +282,18 @@ deliberately narrow:
   shell text) collapses to one line such as "Read 8 files · 3 searches"
   ([`tool-visibility.ts`](../web/src/transcript/tool-visibility.ts)). Reasoning
   between two routine calls rides inside that group; leading or trailing
-  reasoning is its own collapsed "Thinking" control.
+  reasoning is its own collapsed "Show reasoning" control.
 - **Command rows carry outcomes.** `tool_result.exitCode` and `durationMs`
   are independent of `isError` (a nonzero exit that ran is not an error); a
   collapsed row previews the last non-empty lines.
+- **Successful edits are inspectable by default.** An untouched compact edit
+  shows at most 12 diff rows across 3 files, starting at changed text and
+  limiting trailing context. Preparation shares the existing aggregate
+  200,000-character/200-item guard with the change counts. Full input remains
+  available in details; an explicit collapse also hides the preview and
+  survives replay through the existing disclosure store. Writes show content
+  without inventing old contents or added-line counts. Pending and failed calls label their
+  expanded input without claiming completion.
 - **Evidence is bounded and says so.** A large result keeps a UTF-8-safe head
   and tail within one 64,000-byte budget (`OUTPUT_CAP_BYTES` in
   [`server/adapters/types.ts`](../server/adapters/types.ts)); `omittedBytes`
@@ -225,9 +317,16 @@ deliberately narrow:
 - **Disclosure is the viewer's.** Expand/collapse choices are keyed by wire
   identity (`tool:<id>`, `think:seq:<n>`, `fold:<anchor>`, `deck:<id>`) and
   kept per session in `sessionStorage`
-  ([`disclosure-store.ts`](../web/src/transcript/disclosure-store.ts)); the
-  status bar's `show details` mode opens everything for that tab only.
+  ([`disclosure-store.ts`](../web/src/transcript/disclosure-store.ts)). Each
+  item's own default applies until the reader opens or closes it.
   Nothing about disclosure reaches other viewers or the daemon.
+  Response controls use explicit Show/Hide reasoning or details labels,
+  without triangle markers. Opening a routine group reveals untouched calls
+  and interior reasoning immediately; saved child choices still win. A
+  parent can be closed even with open descendants. Task details show the
+  report first and retain each child tool's normal preview/default. Original
+  edit arguments use a separate Show/Hide original input button, leaving the
+  readable diff primary.
 
 Browser modules follow the same ownership boundaries:
 [`transport/`](../web/src/transport/) owns daemon and relay connectivity;

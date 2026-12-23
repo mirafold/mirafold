@@ -91,8 +91,9 @@ Inside a session:
   durations, a preview of the last lines), routine reads and searches group
   into one line, reasoning collapses to a single "Thinking" control, and a
   subagent or background task shows its state and its retained report.
-  `show details` in the status bar opens everything — reasoning, each
-  routine call, inputs, and the retained output — for this browser tab only.
+  Supported successful edits show a bounded native preview. Expand any individual
+  item to inspect its reasoning, calls, inputs, or retained output; each
+  choice is remembered for this session in this browser tab.
   Large outputs keep their beginning and end; the transcript says how much
   fell between them rather than implying it kept it all. If you reattach after
   the daemon's replay buffer has dropped older history, the transcript says
@@ -132,8 +133,10 @@ The main verification commands are:
 | `yarn test` | Unit tests |
 | `yarn test:server` | Real daemon and WebSocket integration tests using mock agents |
 | `yarn test:e2e` | Production build and end-to-end browser tests |
+| `yarn test:package` | Build, then test fresh npm installs and upgrades from an older consumer lock |
 | `yarn test:ui` | Managed-browser compatibility and visual baselines |
 | `yarn test:live` | Opt-in tests against installed agent binaries and local models |
+| `yarn test:agents` | Native compatibility with scripted local providers; [versions and limits](docs/AGENT-COMPATIBILITY.md) |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules and the required
 test tier for a change.
@@ -166,7 +169,7 @@ should also read the normative [adapter specification](docs/ADAPTERS.md).
 ## License
 
 Mirafold's own code is licensed under the [MIT License](LICENSE). Integrated
-agent engines and third-party packages retain their own licenses; bundled web
+agent engines and third-party packages retain their own licenses; bundled web and server
 dependencies are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 All product names and trademarks belong to their respective owners. Mirafold is

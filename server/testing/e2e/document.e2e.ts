@@ -30,7 +30,7 @@ function readLiveDocumentPresentation(p: Page) {
   return p.evaluate(() => {
     const userTurn = document.querySelector(".turn-user") as HTMLElement | null;
     const response = document.querySelector(".response-document") as HTMLElement | null;
-    const prose = response?.querySelector(".turn-assistant") as HTMLElement | null;
+    const prose = response?.querySelector(".turn-assistant > p") as HTMLElement | null;
     const card = response?.querySelector(".rc-card") as HTMLElement | null;
     const wideTable = document.querySelector(".response-document .rc-table") as HTMLElement | null;
     const h1 = document.querySelector(".response-document h1") as HTMLElement | null;
@@ -98,7 +98,7 @@ function readResponsiveDocumentLayout(p: Page) {
   return p.evaluate(() => {
     const zone = document.querySelector(".output-zone") as HTMLElement | null;
     const response = document.querySelector(".response-document") as HTMLElement | null;
-    const prose = response?.querySelector(".turn-assistant") as HTMLElement | null;
+    const prose = response?.querySelector(".turn-assistant > p") as HTMLElement | null;
     const code = document.querySelector(
       ".response-document .markdown pre code.hljs",
     ) as HTMLElement | null;
@@ -268,15 +268,15 @@ test("LD.2: document measure, hierarchy, rich lane, local overflow, and short-an
     );
     assert.equal(metrics.userLabels, 0);
     assert.notEqual(metrics.userBackground, "rgba(0, 0, 0, 0)");
-    assert.ok(metrics.userAccentRule >= 3);
-    assert.equal(metrics.userRightBorder, 0);
-    assert.match(metrics.userOutline, /linear-gradient/);
+    assert.equal(metrics.userAccentRule, 1);
+    assert.equal(metrics.userRightBorder, 1);
+    assert.equal(metrics.userOutline, "none");
     assert.ok(metrics.proseWidth < metrics.documentWidth);
     assert.ok(metrics.cardWidth < metrics.documentWidth);
     assert.ok(Math.abs(metrics.wideTableWidth - metrics.documentWidth) <= 1);
     assert.ok(metrics.h1Size > metrics.h2Size && metrics.h2Size > metrics.h3Size);
-    assert.ok(metrics.h1Divider >= 1);
-    assert.ok(metrics.h2Marker >= 2);
+    assert.equal(metrics.h1Divider, 0);
+    assert.equal(metrics.h2Marker, 0);
     assert.ok(metrics.quoteRule >= 2);
     assert.notEqual(metrics.quoteBackground, "rgba(0, 0, 0, 0)");
     assert.equal(metrics.proseBackground, "rgba(0, 0, 0, 0)");

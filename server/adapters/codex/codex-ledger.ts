@@ -27,6 +27,21 @@ export const CODEX_IGNORED_ITEMS: Record<string, string> = {
   functionCallOutput: "the raw output of a call already represented by its own item",
   hookPrompt: "a hook's prompt fragments are the engine's input, not its output",
 };
+// Unsupported request surfaces receive JSON-RPC -32601, never an approval.
+export const CODEX_HANDLED_REQUESTS = [
+  "item/commandExecution/requestApproval",
+  "item/fileChange/requestApproval",
+  "item/permissions/requestApproval",
+] as const;
+export const CODEX_REJECTED_REQUESTS: Record<string, string> = {
+  "item/tool/requestUserInput": "interactive structured questions are not implemented by this adapter",
+  "mcpServer/elicitation/request": "MCP elicitation is not implemented by this adapter",
+  "item/tool/call": "Mirafold injects MCP tools, not client-executed dynamic tools",
+  "account/chatgptAuthTokens/refresh": "Codex manages native login; Mirafold does not supply external auth tokens",
+  "attestation/generate": "Mirafold does not implement client attestation",
+  "applyPatchApproval": "legacy v1 request; this adapter starts v2 threads",
+  "execCommandApproval": "legacy v1 request; this adapter starts v2 threads",
+};
 export const CODEX_HANDLED_METHODS = [
   "turn/started",
   "turn/completed",
@@ -49,12 +64,20 @@ export const CODEX_HANDLED_METHODS = [
   "configWarning",
   "guardianWarning",
   "model/rerouted",
+  "modelProvider/authRecoveryStarted",
+  "modelProvider/authRecoveryCompleted",
   "mcpServer/startupStatus/updated",
 ] as const;
 export const CODEX_IGNORED_METHODS: Record<string, string> = {
   "thread/started": "the session consumes it on thread/start",
   "thread/status/changed": "the registry derives status from the stream itself",
   "thread/name/updated": "Mirafold names sessions by folder",
+  "thread/attachment/updated": "attachment metadata for Codex's own UI; model output arrives as items",
+  "thread/prediction/updated": "speculative next-turn suggestions for Codex's own UI",
+  "thread/readState/changed": "read/unread bookkeeping for Codex's own UI",
+  "thread/section/changed": "section organization for Codex's own UI",
+  "thread/sample/textDelta": "output of thread/sample requests, which Mirafold does not issue",
+  "thread/search/partial": "results of thread/search/stream requests, which Mirafold does not issue",
   "thread/goal/updated": "goal bookkeeping for Codex's own UI",
   "thread/goal/cleared": "goal bookkeeping for Codex's own UI",
   "thread/queue/changed": "Mirafold serializes prompts itself",
@@ -86,6 +109,7 @@ export const CODEX_IGNORED_METHODS: Record<string, string> = {
   "mcpServer/event/stream/notification": "MCP server administration",
   "account/updated": "account administration",
   "account/login/completed": "account administration",
+  "account/gatewayOAuth/changed": "gateway OAuth administration; Mirafold does not initiate gateway login",
   "app/list/updated": "Codex apps administration",
   "remoteControl/status/changed": "remote-control administration",
   "externalAgentConfig/import/progress": "config import administration",

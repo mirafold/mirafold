@@ -10,8 +10,7 @@ import {
   useState,
 } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeHighlight from "rehype-highlight";
+import { createStreamingMarkdown } from "../transcript/streaming-markdown";
 import type { Action, AgentCapabilities } from "@protocol";
 import type { ZoneMsg } from "../transport/session-bus";
 import { loadDisclosure, saveDisclosure, withChoice } from "../transcript/disclosure-store";
@@ -50,18 +49,15 @@ import {
 /** One explicit open/closed choice, keyed by wire identity (Phase TF R6). */
 type Toggle = (key: string, expanded: boolean) => void;
 
-/** The reader's disclosure, resolved per item: an explicit choice wins;
- *  otherwise the mode decides (details opens everything; compact opens
- *  only what its own default says). */
+/** The reader's explicit choice overrides each item's default. */
 type Disclosure = {
   choices: ReadonlyMap<string, boolean>;
-  details: boolean;
   toggle: Toggle;
   capabilities?: AgentCapabilities;
 };
 
-const isOpen = (d: Disclosure, key: string, compactDefault = false): boolean =>
-  d.choices.get(key) ?? (d.details ? true : compactDefault);
+const isOpen = (d: Disclosure, key: string, defaultOpen = false): boolean =>
+  d.choices.get(key) ?? defaultOpen;
 
 /** Stable disclosure keys — wire identity, never mount position. */
 const toolKey = (toolId: string) => `tool:${toolId}`;
@@ -105,14 +101,14 @@ const toolBlockProps = (call: {
   orphaned: call.orphaned,
 });
 
-/** One tool row under the reader's disclosure: errors open by default in
- *  compact mode; everything opens in details mode; an explicit choice wins. */
-function DisclosedTool({ row, d }: { row: ToolRow; d: Disclosure }) {
+/** Errors open by default; an explicit choice wins. */
+function DisclosedTool({ row, d, defaultOpen = false }: { row: ToolRow; d: Disclosure; defaultOpen?: boolean }) {
   const key = toolKey(row.toolId);
   return (
     <ToolBlock
       toggleKey={key}
-      expanded={isOpen(d, key, row.output !== undefined && row.isError === true)}
+      expanded={isOpen(d, key, defaultOpen || (row.output !== undefined && row.isError === true))}
+      previewDefault={!d.choices.has(key)}
       onToggle={d.toggle}
       liveOutputAvailable={d.capabilities?.liveOutput}
       {...toolBlockProps(row)}
@@ -122,7 +118,7 @@ function DisclosedTool({ row, d }: { row: ToolRow; d: Disclosure }) {
 
 // Memoized on the entry's text: a settled block's markdown tree is reused
 // as-is while later entries stream.
-type AssistantMarkdown = ReturnType<typeof workspaceMarkdown>;
+type AssistantMarkdown = ReturnType<typeof workspaceMarkdown> & ReturnType<typeof createStreamingMarkdown>;
 
 const AssistantTurn = memo(function AssistantTurn({
   text,
@@ -137,24 +133,15 @@ const AssistantTurn = memo(function AssistantTurn({
 }) {
   return (
     <div className={narration ? "turn turn-assistant turn-narration markdown" : "turn turn-assistant markdown"}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHighlight]}
-        urlTransform={markdown.urlTransform}
-        components={markdown.components}
-      >
-        {text}
-      </ReactMarkdown>
+      <ReactMarkdown {...markdown}>{text}</ReactMarkdown>
     </div>
   );
 });
 
 // Untouched entries keep their object identity across state updates, so the
 // memo comparison is the entry reference itself. Reasoning is collapsed
-// from its first delta (Phase TF R1): one quiet "Thinking" control, opened
-// by click or keyboard; the text never grows a paragraph in the default
-// view, and it is never re-titled — no engine here supplies a reasoning
-// title, so the label is the plain word.
+// from its first delta outside an opened routine group. The control names
+// the action, never an invented title for the engine's reasoning.
 const ThinkingBlock = memo(function ThinkingBlock({
   entry,
   expanded,
@@ -179,8 +166,8 @@ const ThinkingBlock = memo(function ThinkingBlock({
         aria-expanded={expanded}
         title={expanded ? "Hide the reasoning" : "Show the reasoning"}
       >
-        <span className="thinking-glyph" aria-hidden="true">✳</span>
-        <span>{entry.done ? "Thinking" : "Thinking…"}</span>
+        <span className="response-disclosure-label">{expanded ? "Hide reasoning" : "Show reasoning"}</span>
+        {!entry.done && <span className="thinking-state">Thinking…</span>}
       </button>
       {expanded && <div className="thinking-text">{entry.text}</div>}
     </div>
@@ -243,7 +230,7 @@ const SubagentDeck = memo(function SubagentDeck({
   // An explicitly opened descendant keeps its deck open until the reader
   // closes the deck itself (R6).
   const childOpen = items.some((item) => item.kind === "tool" && d.choices.get(toolKey(item.toolId)) === true);
-  const open = d.choices.get(key) ?? (d.details || childOpen);
+  const open = d.choices.get(key) ?? childOpen;
   const running = s.state === "running";
   const [, tick] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
@@ -267,15 +254,17 @@ const SubagentDeck = memo(function SubagentDeck({
         title={open ? "Hide this task's report and activity" : "Show this task's report and activity"}
       >
         <span className="subagent-dot" aria-hidden="true" />
-        {s.agentType && <span className="subagent-type">{s.agentType}</span>}
-        <span className="subagent-desc">{s.description}</span>
-        <span
-          className={"subagent-live" + (s.reported ? "" : " subagent-live-inferred")}
-          title={s.reported ? undefined : "inferred from the spawn call's result — the engine reported no task state"}
-        >
-          {stateWord}
+        <span className="subagent-heading">
+          {s.agentType && <span className="subagent-type">{s.agentType}</span>}
+          <span className="subagent-desc">{s.description}</span>
+          <span
+            className={"subagent-live" + (s.reported ? "" : " subagent-live-inferred")}
+            title={s.reported ? undefined : "inferred from the spawn call's result — the engine reported no task state"}
+          >
+            {stateWord}
+          </span>
         </span>
-        <span className="subagent-caret" aria-hidden="true">{open ? "▾" : "▸"}</span>
+        <span className="response-disclosure-label">{open ? "Hide details" : "Show details"}</span>
       </button>
       <div className="subagent-deck-meta">
         <GearGlyph size="1em" /> {s.toolCount} tool{s.toolCount === 1 ? "" : "s"}
@@ -336,7 +325,7 @@ function ToolActivityGroup({ row, d }: { row: ToolFoldRow; d: Disclosure }) {
       (item.kind === "tool" && d.choices.get(toolKey(item.tool.toolId)) === true) ||
       (item.kind === "thinking" && d.choices.get(thinkKey(item.thinking)) === true),
   );
-  const open = d.choices.get(key) ?? (d.details || childOpen);
+  const open = d.choices.get(key) ?? childOpen;
   const label = `${row.live ? "working" : "worked"} · ${row.actionCount} action${row.actionCount === 1 ? "" : "s"}`;
   return (
     <div className={"tool-activity-group" + (row.live ? " tool-activity-live" : "")}>
@@ -344,28 +333,30 @@ function ToolActivityGroup({ row, d }: { row: ToolFoldRow; d: Disclosure }) {
         className="tool-activity-head"
         onClick={() => d.toggle(key, !open)}
         aria-expanded={open}
-        aria-label={`${label}: ${row.summary}`}
+        aria-label={`${open ? "Hide details" : "Show details"}: ${label}, ${row.summary}`}
         title={open ? "Hide the individual calls" : "Show the individual calls"}
       >
-        <span className="subagent-caret" aria-hidden="true">{open ? "▾" : "▸"}</span>
-        <span className="tool-activity-label">
-          <GearGlyph size="1em" /> {label}
+        <span className="tool-activity-overview">
+          <span className="tool-activity-label">
+            <GearGlyph size="1em" /> {label}
+          </span>
+          <span className="tool-activity-summary">{row.summary}</span>
+          {row.targets.length > 0 && (
+            <span className="tool-activity-targets">{row.targets.map(visibleControls).join(" · ")}</span>
+          )}
         </span>
-        <span className="tool-activity-summary">{row.summary}</span>
-        {row.targets.length > 0 && (
-          <span className="tool-activity-targets">{row.targets.map(visibleControls).join(" · ")}</span>
-        )}
+        <span className="response-disclosure-label">{open ? "Hide details" : "Show details"}</span>
       </button>
       {open && (
         <div className="tool-activity-calls">
           {items.map((item) =>
             item.kind === "tool" ? (
-              <DisclosedTool key={item.tool.id} row={item.tool} d={d} />
+              <DisclosedTool key={item.tool.id} row={item.tool} d={d} defaultOpen />
             ) : (
               <ThinkingBlock
                 key={item.thinking.id}
                 entry={item.thinking}
-                expanded={isOpen(d, thinkKey(item.thinking))}
+                expanded={isOpen(d, thinkKey(item.thinking), true)}
                 onToggle={d.toggle}
               />
             ),
@@ -392,8 +383,6 @@ type OutputZoneProps = {
   onInputNavigationChange?: (state: InputNavigationState) => void;
   /** Session identity for per-session viewer state (pins); absent = don't persist. */
   sessionKey?: string;
-  /** The transcript's detail mode (Phase TF R6): compact by default. */
-  details?: boolean;
   /** What this session's agent can report — decides what silence means. */
   capabilities?: AgentCapabilities;
   /** The agent's display name, for honest capability notes in shell chrome. */
@@ -414,7 +403,6 @@ export const OutputZone = forwardRef<InputNavigationHandle, OutputZoneProps>(fun
   onOpenWorkspaceFile,
   onInputNavigationChange,
   sessionKey,
-  details = false,
   capabilities,
   agent,
 }, navigationRef) {
@@ -471,8 +459,8 @@ export const OutputZone = forwardRef<InputNavigationHandle, OutputZoneProps>(fun
     saveDisclosure(sessionKey, choices.map);
   }, [sessionKey, choices]);
   const assistantMarkdown = useMemo(
-    () => workspaceMarkdown(workspaceRoot, onOpenWorkspaceFile),
-    [workspaceRoot, onOpenWorkspaceFile],
+    () => ({ ...workspaceMarkdown(workspaceRoot, onOpenWorkspaceFile), ...createStreamingMarkdown() }),
+    [workspaceRoot, onOpenWorkspaceFile, sessionKey],
   );
 
   useEffect(() => {
@@ -501,7 +489,7 @@ export const OutputZone = forwardRef<InputNavigationHandle, OutputZoneProps>(fun
   // later, so a session switch's whole-buffer replay painted top-anchored
   // for a frame and the reader saw the transcript flash-scroll to the
   // bottom (cockpit follow-up, 2026-08-31; pinned in follow-tail.e2e.ts).
-  useLayoutEffect(tail.followTail, [transcript, choices, details]);
+  useLayoutEffect(tail.followTail, [transcript, choices]);
 
   const togglePin = useCallback(
     (renderId: string) =>
@@ -534,8 +522,8 @@ export const OutputZone = forwardRef<InputNavigationHandle, OutputZoneProps>(fun
     [sessionKey],
   );
   const disclosure = useMemo<Disclosure>(
-    () => ({ choices: choices.map, details, toggle, capabilities }),
-    [choices, details, toggle, capabilities],
+    () => ({ choices: choices.map, toggle, capabilities }),
+    [choices, toggle, capabilities],
   );
 
   // Dock items reference the same painting objects the transcript holds, so an
@@ -585,7 +573,7 @@ export const OutputZone = forwardRef<InputNavigationHandle, OutputZoneProps>(fun
   };
 
   const outputZoneEntry = (entry: OutputZoneRow) => (
-    <RenderBoundary key={entry.id} fallback={<ZoneRowFallback entry={entry} />}>
+    <RenderBoundary key={entry.id} resetKey={entry.kind === "render" ? entry : undefined} fallback={<ZoneRowFallback entry={entry} />}>
       <ZoneEntry
         entry={entry}
         disclosure={disclosure}
@@ -924,7 +912,6 @@ function ZoneEntry({
   }
   return entry.role === "user" ? (
     <InputNavigationStop className="turn turn-user" navigation={inputNavigation}>
-      <span className="glyph" aria-hidden="true">❯</span>
       <span className="turn-user-text">{entry.text}</span>
     </InputNavigationStop>
   ) : (
