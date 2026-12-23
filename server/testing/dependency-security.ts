@@ -6,6 +6,7 @@ export const securityFloors: Record<string, string> = {
   "cross-spawn": "7.1.1",
   dompurify: "3.5.0",
   electron: "43.8.1",
+  "es-toolkit": "1.53.1",
   "fast-uri": "3.1.9",
   hono: "4.13.16",
   "ip-address": "10.7.4",
